@@ -48,7 +48,6 @@
       @changeBarg="changeBarg"
       @goDetail="goDetail"
     ></PageDesign>
-    <image :src="copyRightPic" alt="" class="support"></image>
     <editUserModal
       :isShow="editModal"
       @closeEdit="closeEdit"
