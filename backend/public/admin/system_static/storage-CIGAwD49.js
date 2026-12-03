@@ -1,0 +1,1 @@
+import{Ju as e,Mu as t,yd as n}from"./common-CSGsB83G.js";import r from"./uploadDriver-D7pzLQvZ.js";t();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(t){return(t,i)=>(n(),e(r))}});export{i as default};

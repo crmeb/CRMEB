@@ -1,51 +1,66 @@
 <template>
   <div>
-    <el-dialog v-model="addressModal" title="选择可配送区域" width="50%" class="modal">
-      <el-row :gutter="24">
-        <el-col :xl="24" :lg="24" :md="24" :sm="24" :xs="24" class="item">
-          <div class="acea-row row-right row-middle">
-            <el-checkbox v-model="iSselect" @change="allCheckbox">全选</el-checkbox>
-            <div class="empty" @click="empty">清空</div>
-          </div>
-        </el-col>
-      </el-row>
-      <el-row :gutter="24" v-loading="loading">
+    <el-dialog
+      v-model="addressModal"
+      title="选择可配送区域"
+      width="1000px"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div class="city-toolbar">
+        <div class="city-toolbar__summary">
+          已选 <span class="city-toolbar__num">{{ selectedCount }}</span> 个地区，悬停省份可精确选择城市
+        </div>
+        <div class="city-toolbar__actions">
+          <el-checkbox v-model="iSselect" @change="allCheckbox">全选</el-checkbox>
+          <span class="city-toolbar__divider"></span>
+          <el-button link type="primary" @click="empty">清空</el-button>
+        </div>
+      </div>
+      <div class="city-list" v-loading="loading">
         <template v-for="(item, index) in cityList" :key="index">
-          <el-col :xl="6" :lg="6" :md="6" :sm="8" :xs="6" class="item" v-if="item.isShow">
-            <el-popover placement="top-start" width="600" trigger="hover" :open-delay="600">
-              <div>
-                <div class="city">
-                  <div class="checkBox">
-                    <div class="arrow"></div>
-                    <div>
-                      <el-checkbox v-model="city.checked"
-                        :label="city.name"
-                        @change="primary(index, indexn)"
-                        class="itemn"
-                        v-for="(city, indexn) in item.children"
-                        :key="indexn"
-                        v-show="city.isShow">{{ city.name }}</el-checkbox>
-                    </div>
-                  </div>
-                </div>
+          <el-popover v-if="item.isShow" placement="top-start" :width="520" trigger="hover" :open-delay="300">
+            <div class="city-popover__head">
+              <span class="city-popover__title">{{ item.name }}</span>
+              <span class="city-popover__tip">已选 {{ item.count || 0 }}/{{ item.childNum }}</span>
+            </div>
+            <div class="city-popover__list">
+              <el-checkbox
+                v-for="(city, indexn) in item.children"
+                :key="indexn"
+                v-show="city.isShow"
+                v-model="city.checked"
+                :label="city.name"
+                @change="primary(index, indexn)"
+              >
+                {{ city.name }}
+              </el-checkbox>
+            </div>
+            <template #reference>
+              <div class="city-list__item">
+                <el-checkbox v-model="item.checked" :label="item.name" @change="checkedClick(index)">
+                  {{ item.name }}
+                </el-checkbox>
+                <span class="city-list__count" :class="{ 'is-active': item.count > 0 }">
+                  {{ item.count || 0 }}/{{ item.childNum }}
+                </span>
               </div>
-              <template #reference><el-checkbox v-model="item.checked" :label="item.name" @change="checkedClick(index)">{{
-                  item.name
-                }}</el-checkbox></template><span class="red">({{ (item.count || 0) + '/' + item.childNum }})</span>
-            </el-popover>
-          </el-col>
+            </template>
+          </el-popover>
         </template>
-      </el-row>
-      <template #footer><div>
+      </div>
+      <template #footer>
+        <div>
           <el-button @click="close">取消</el-button>
           <el-button type="primary" v-db-click @click="confirm">确定</el-button>
-        </div></template>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { templatesCityListApi } from '@/api/freight';
 
@@ -69,6 +84,8 @@ const addressModal = ref(false);
 const cityList = ref([]);
 const activeCity = ref(-1);
 const loading = ref(false);
+// 弹窗顶部汇总：当前已勾选的市/区数量
+const selectedCount = computed(() => cityList.value.reduce((total, item) => total + (item.count || 0), 0));
 
 function enter(index) {
   activeCity.value = index;
@@ -85,7 +102,7 @@ function getCityList() {
       el.isShow = true;
       el.children.forEach((child, j) => {
         child.isShow = true;
-        if (selectArr.length> 0) {
+        if (selectArr.length > 0) {
           selectArr.forEach((sel, sindex) => {
             sel.children.forEach((sitem, sj) => {
               if (child.city_id == sitem.city_id) {
@@ -228,59 +245,113 @@ defineExpose({ getCityList, addressModal });
 </script>
 
 <style lang="scss" scoped>
-.modal .item {
-  margin-bottom: 20px;
+.city-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--prev-border-color-lighter);
+
+  &__summary {
+    font-size: 12px;
+    color: var(--prev-color-text-secondary);
+  }
+
+  &__num {
+    margin: 0 2px;
+    font-weight: 500;
+    color: var(--prev-color-primary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  &__divider {
+    width: 1px;
+    height: 12px;
+    margin: 0 12px;
+    background: var(--prev-border-color-lighter);
+  }
 }
-.modal .item .city {
-  position: absolute;
-  z-index: 9;
-  top: 17px;
-  width: 100%;
-  padding-top: 18px;
+
+.city-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px 8px;
+  min-height: 120px;
 }
-.modal .item .city .checkBox {
-  width: 97%;
-  padding: 10px;
-  border: 1px solid var(--prev-border-color-lighter);
-  background-color: var(--prev-bg-white);
-  max-height: 100px;
-  overflow-x: hidden;
-  overflow-y: auto;
+
+.city-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: var(--prev-bg-color);
+  }
+
+  :deep(.el-checkbox) {
+    min-width: 0;
+    margin-right: 0;
+  }
+
+  :deep(.el-checkbox__label) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
-.modal .item .city .checkBox .arrow {
-  position: absolute;
-  top: 3px;
-  width: 0;
-  height: 0;
-  border: 8px solid transparent;
-  border-bottom-color: #ddd;
-}
-.modal .item .city .checkBox .arrow:before {
-  position: absolute;
-  bottom: -8px;
-  right: -7px;
-  content: '';
-  width: 0;
-  height: 0;
-  border: 7px solid transparent;
-  border-bottom-color: #fff;
-}
-.modal .item .city .checkBox .itemn {
-  margin-bottom: 14px;
-}
-.radio {
-  padding: 5px 0;
-  font-size: 14px !important;
-}
-.red {
-  color: #ff0000;
-}
-.empty {
-  cursor: pointer;
+
+.city-list__count {
+  flex-shrink: 0;
   font-size: 12px;
-  margin-left: 10px;
-  line-height: 19px;
-  color: var(--prev-color-text-primary);
+  color: var(--prev-color-text-placeholder);
+  font-variant-numeric: tabular-nums;
+
+  &.is-active {
+    color: var(--prev-color-primary);
+  }
+}
+
+.city-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--prev-border-color-lighter);
+}
+
+.city-popover__title {
+  font-size: 12px;
   font-weight: 500;
+  color: var(--prev-color-text-regular);
+}
+
+.city-popover__tip {
+  font-size: 12px;
+  color: var(--prev-color-text-secondary);
+}
+
+.city-popover__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  max-height: 264px;
+  overflow-y: auto;
+
+  :deep(.el-checkbox) {
+    margin-right: 0;
+  }
 }
 </style>

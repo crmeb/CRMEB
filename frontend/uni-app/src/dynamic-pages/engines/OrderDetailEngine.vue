@@ -86,6 +86,7 @@ import { getCenterOrderDetail, takeOrder, cancelOrder, delOrder } from '@/api/or
 import routes from '../api/routes.js';
 import { useColorTheme } from '@/composables/useColorTheme';
 import i18n from '@/utils/lang.js';
+import { getCustomer } from '@/utils/index.js';
 import giftModal from '@/pages/goods/order_pay_status/components/giftModal.vue';
 import invoiceModal from '@/pages/goods/components/invoiceModal/index.vue';
 import invoicePicker from '@/pages/goods/components/invoicePicker/index.vue';
@@ -531,7 +532,7 @@ function onActionCardClick(payload) {
  * @param {string} link 跳转链接
  */
 function handleActionCard(action, link) {
-  // 客服：跳转客服聊天页
+  // 客服：按后台客服设置分流（系统客服/客服电话/客服链接）
   if (action === 'goGoodCall') {
     goGoodCall();
     return;
@@ -612,11 +613,11 @@ function openContract(url) {
   });
   // #endif
 }
-/** 跳转客服聊天页 */
+/** 联系客服：跟随后台「客服类型」配置，系统客服时带上订单号进入聊天页 */
 function goGoodCall() {
   var orderNo = ((sectionPropsMap.value['order_info'] && sectionPropsMap.value['order_info'].fields)
     && sectionPropsMap.value['order_info'].fields.order_no) || '';
-  uni.navigateTo({ url: routes.customerChat + '?orderId=' + orderNo });
+  getCustomer(routes.customerChat + '?orderId=' + orderNo);
 }
 /** H5 分享面板回调（giftModal） */
 function shareH5() {

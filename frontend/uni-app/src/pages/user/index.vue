@@ -151,9 +151,6 @@ const sysHeight = ref(uni.getWindowInfo().statusBarHeight + "px");
 const mpHeight = ref(0);
 const showStatus = ref(1);
 const activeRouter = ref("");
-// #ifdef H5 || MP
-const routineContact = ref(0);
-// #endif
 // 原 data 中 pageHeight 双声明（H5||MP 为 '100%'，APP-PLUS 取 globalData）
 // #ifdef H5 || MP
 const pageHeight = ref("100%");

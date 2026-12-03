@@ -259,6 +259,7 @@
 import { computed } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getCustomer } from "@/utils/index.js";
+import util from "@/utils/util.js";
 import i18n from "@/utils/lang.js";
 
 defineOptions({ name: "productBottom" });
@@ -465,14 +466,8 @@ function goCustomer() {
 }
 function goPage(url) {
   if (!url) return;
-  uni.navigateTo({
-    url: url,
-    fail: () => {
-      uni.switchTab({
-        url: url,
-      });
-    },
-  });
+  // 统一走 JumpPath：外链进 web_view，指向「联系客服」页时跟随后台客服类型配置
+  util.JumpPath(url);
 }
 function setCollect() {
   emit("setCollect");

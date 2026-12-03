@@ -134,6 +134,7 @@
 	import { storeToRefs } from 'pinia';
 	import util from '@/utils/util.js';
 	import i18n from '@/utils/lang.js';
+	import { getCustomer } from '@/utils/index.js';
 	// #ifdef MP
 	import authorize from '@/components/Authorize';
 	// #endif
@@ -235,10 +236,9 @@
 			url: `/pages/activity/integral/index?id=${id}&activity_id=${activityId || 0}`
 		})
 	}
+	/** 联系客服：跟随后台「客服类型」配置，系统客服时带上订单号进入聊天页 */
 	function goGoodCall() {
-		uni.navigateTo({
-			url: `/pages/extension/customer_list/chat?orderId=${order_id.value}`
-		})
+		getCustomer(`/pages/extension/customer_list/chat?orderId=${order_id.value}`)
 	}
 	function openSubcribe(e) {
 		let page = e;

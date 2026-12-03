@@ -183,6 +183,7 @@ import {
 import { useAppStore } from "@/store/modules/app";
 import CommonWrapper from "./commonWrapper.vue";
 import i18n from "@/utils/lang.js";
+import util from "@/utils/util.js";
 
 defineOptions({ name: "customComponent" });
 
@@ -1000,12 +1001,8 @@ function goDetail(dataItem, item) {
       });
     }
   } else {
-    uni.navigateTo({
-      url: item.propValue.link,
-      fail: () => {
-        uni.switchTab({ url: item.propValue.link });
-      },
-    });
+    // 统一走 JumpPath：指向「联系客服」页时跟随后台客服类型配置
+    util.JumpPath(item.propValue.link);
   }
 }
 function receiveCoupon(item) {
@@ -1024,12 +1021,8 @@ function receiveCoupon(item) {
 function handleUserClick(item) {
   if (item.propValue.link) {
     if (item.propValue.linkType === "url") {
-      uni.navigateTo({
-        url: item.propValue.link,
-        fail: () => {
-          uni.switchTab({ url: item.propValue.link });
-        },
-      })
+      // 统一走 JumpPath：指向「联系客服」页时跟随后台客服类型配置
+      util.JumpPath(item.propValue.link);
     }
   } else if (!isLogin.value) {
     emit("changeLogin"); // Trigger login modal via parent

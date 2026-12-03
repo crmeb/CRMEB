@@ -1,0 +1,1 @@
+import{Ju as e,Mu as t,Rd as n,yd as r}from"./common-CSGsB83G.js";import{t as i}from"./error-content-BogZvKID.js";t();var a=`/admin/system_static/error-500-_U3ethY6.svg`,o=Object.assign({name:`error_500`},{__name:`index`,setup(t){let o=a;return(t,a)=>(r(),e(i,{code:`500`,desc:`抱歉，服务器出错了`,src:n(o)},null,8,[`src`]))}});export{o as default};

@@ -53,11 +53,12 @@ trait ModelTrait
                         [$startTime, $endTime] = $this->getMonth();
                         $query->whereBetween($timeKey, [strtotime($startTime), strtotime($endTime)]);
                         break;
+                    // 「最近N天」与前端快捷项同口径：含今天共 N 天，起点为 today-(N-1) 的 0 点
                     case 'lately7':
-                        $query->whereBetween($timeKey, [strtotime("-7 day"), time()]);
+                        $query->whereBetween($timeKey, [strtotime('today -6 day'), time()]);
                         break;
                     case 'lately30':
-                        $query->whereBetween($timeKey, [strtotime("-30 day"), time()]);
+                        $query->whereBetween($timeKey, [strtotime('today -29 day'), time()]);
                         break;
                     default:
                         if (strstr($value, '-') !== false) {

@@ -24,18 +24,13 @@ import Routine from '@/libs/routine';
 import Verify from '@/components/Verify/index.vue';
 import Cache from '@/utils/cache';
 import {
-	loginMobile,
 	registerVerify,
 	getCodeApi,
-	getUserInfo as getUserInfoApi,
-	phoneSilenceAuth,
-	phoneWxSilenceAuth
+	getUserInfo as getUserInfoApi
 } from "@/api/user";
 import {
-	bindingPhone
-} from '@/api/api.js'
-import {
-	silenceAuth
+	phoneLogin,
+	wechatBindingPhone
 } from '@/api/public.js'
 import { useSendVerifyCode } from '@/composables/useSendVerifyCode';
 import { useAppStore } from '@/store/modules/app';
@@ -143,7 +138,7 @@ function loginBtn() {
 	});
 	Routine.getCode()
 		.then(code => {
-			phoneSilenceAuthFn(code);
+			phoneCodeLogin(code);
 		})
 		.catch(error => {
 			uni.hideLoading();
@@ -174,9 +169,7 @@ function loginBtn() {
 	// #endif
 }
 function phoneAuth(key) {
-	phoneWxSilenceAuth({
-		spid: app.globalData.spid,
-		spread: app.globalData.code,
+	wechatBindingPhone({
 		phone: account.value,
 		captcha: codeNum.value,
 		key
@@ -195,8 +188,8 @@ function phoneAuth(key) {
 	})
 }
 // #ifdef MP
-function phoneSilenceAuthFn(code) {
-	phoneSilenceAuth({
+function phoneCodeLogin(code) {
+	phoneLogin({
 		code: code,
 		spread_spid: app.globalData.spid,
 		spread_code: app.globalData.code,

@@ -205,29 +205,27 @@ function closeModel(params) {
       userInfoStore.setVersion(data.version);
       userInfoStore.setNewOrderAudioLink(data.newOrderAudioLink);
       login_captcha.value = 0;
-      try {
-        if (data.queue === false) {
+      if (data.queue === false) {
+        ElNotification.warning({
+          title: '温馨提示',
+          dangerouslyUseHTMLString: true,
+          message:
+            '您的【消息队列】未开启，没有开启会导致异步任务无法执行。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
+          duration: 30000,
+        });
+      }
+      if (data.timer === false) {
+        setTimeout(() => {
           ElNotification.warning({
             title: '温馨提示',
             dangerouslyUseHTMLString: true,
             message:
-              '您的【消息队列】未开启，没有开启会导致异步任务无法执行。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
+              '您的【定时任务】未开启，没有开启会导致自动收货、未支付自动取消订单、订单自动好评、拼团到期退款等任务无法正常执行。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
             duration: 30000,
           });
-        }
-        if (data.timer === false) {
-          setTimeout(() => {
-            ElNotification.warning({
-              title: '温馨提示',
-              dangerouslyUseHTMLString: true,
-              message:
-                '您的【定时任务】未开启，没有开启会导致自动收货、未支付自动取消订单、订单自动好评、拼团到期退款等任务无法正常执行。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
-              duration: 30000,
-            });
-          }, 0);
-        }
-        checkSocket();
-      } catch (e) {}
+        }, 0);
+      }
+      checkSocket();
       PrevLoading.start();
       router.push({
         path: data.menus.length ? findFirstNonNullChildren(data.menus).path : Setting.routePre + '/',
@@ -260,26 +258,30 @@ function checkSocket() {
   getWorkermanUrl()
     .then((res) => {
       const url = res.data.admin;
-      let isNotice = false;
       const socket = new window.WebSocket(url);
-      socket.onopen = () => {
-        isNotice = true;
+      let settled = false;
+      const finishCheck = (isAvailable) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
         socket.close();
+        if (!isAvailable) notifyLongLinkUnavailable();
       };
-      socket.onerror = socket.onclose = () => {
-        if (!isNotice) {
-          isNotice = true;
-          ElNotification.warning({
-            title: '温馨提示',
-            message:
-              '您的【长连接】未开启，没有开启会导致系统默认客服无法使用,后台订单通知无法收到。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
-            dangerouslyUseHTMLString: true,
-            duration: 30000,
-          });
-        }
-      };
+      const timeoutId = window.setTimeout(() => finishCheck(false), 8000);
+      socket.onopen = () => finishCheck(true);
+      socket.onerror = () => finishCheck(false);
+      socket.onclose = () => finishCheck(false);
     })
-    .catch(() => {});
+    .catch(() => notifyLongLinkUnavailable());
+}
+function notifyLongLinkUnavailable() {
+  ElNotification.warning({
+    title: '温馨提示',
+    message:
+      '您的【长连接】未开启，没有开启会导致系统默认客服无法使用,后台订单通知无法收到。请尽快执行命令开启！！<a href="https://doc.crmeb.com/single/v54/13667" target="_blank">点击查看开启方法</a>',
+    dangerouslyUseHTMLString: true,
+    duration: 30000,
+  });
 }
 function getExpiresTime(expiresTime) {
   const nowTimeNum = Math.round(Date.now() / 1000);

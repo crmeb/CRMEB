@@ -188,8 +188,8 @@ class Authenticator extends BaseChannelAuthenticator
     }
 
     /**
-     * 手机号登录（验证码）
-     * @param array $credentials ['key'=>string, 'phone'=>string, 'spread'=>int, 'spid'=>string, 'code'=>string]
+     * 手机号登录（短信验证码）
+     * @param array $credentials ['key'=>string, 'phone'=>string, 'captcha'=>string, 'spread'=>int, 'spid'=>string, 'code'=>string]
      * @return array
      * @throws \Psr\SimpleCache\InvalidArgumentException
      */
@@ -200,10 +200,14 @@ class Authenticator extends BaseChannelAuthenticator
         $spread = $credentials['spread'] ?? '';
         $spid = $credentials['spid'] ?? '';
         $code = $credentials['code'] ?? '';
+        $captcha = $credentials['captcha'] ?? '';
 
         if (!$phone) {
             throw new ApiException('缺少手机号');
         }
+
+        // 手机号登录必须先通过短信验证码，避免凭授权缓存 key 直接登录任意手机号
+        app()->make(RoutineServices::class)->checkPhoneCaptcha(trim((string)$phone), trim((string)$captcha));
 
         if ($code === '') {
             // 从缓存取已授权数据

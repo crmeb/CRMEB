@@ -1,0 +1,1 @@
+import{Ju as e,Mu as t,Rd as n,yd as r}from"./common-CSGsB83G.js";import{t as i}from"./error-content-BogZvKID.js";t();var a=`/admin/system_static/error-404-DHVJrDpZ.svg`,o=Object.assign({name:`error_404`},{__name:`index`,setup(t){let o=a;return(t,a)=>(r(),e(i,{code:`404`,desc:`抱歉，你访问的页面不存在`,src:n(o)},null,8,[`src`]))}});export{o as default};

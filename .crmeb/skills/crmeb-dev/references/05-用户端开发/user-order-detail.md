@@ -563,6 +563,7 @@ GET /api/center/order/detail/{orderNo}
 
 > **payment 数据来源**：`trade_no`/`pay_method` 从 `extra_info` 读取（缺失留空），`pay_time`/`pay_price` 从实体列读取。
 > **service_contact 可见性**：扩展模块注入 `extensions.service_contact` 时按其值判断；未注入时读取 `sys_config('customer_service_switch', 1)` 全局开关，默认显示。
+> **service_contact 小程序客服**：`props.routine_contact_type` 取自 `sys_config('routine_contact_type', 0)`，仅在小程序端生效——为 1 时渲染原生客服按钮（`open-type=contact`，拉起微信小程序客服）；为 0 时点击按 `get_customer_type` 分流（系统客服 / 客服电话 / 客服链接）。
 
 ### 2.6 数据源优先级规则
 
@@ -875,7 +876,7 @@ protected function resolveFulfillmentComponent(array $detail): string
 | `download_link` | 下载链接/网盘信息 | `fulfillment` |
 | `activity_card` | 活动进度卡片 | `activity` |
 | `custom_form` | 自定义表单回显 | `items[]` |
-| `action_card` | 行动入口卡片（抽奖/领券/促销/分享/客服） | `title`, `image`, `link`, `type` |
+| `action_card` | 行动入口卡片（抽奖/领券/促销/分享/客服） | `title`, `image`, `icon`, `action`, `link`, `routine_contact_type` |
 
 > **FulfillmentCard 双格式支持**：`card_list` / `download_link` 组件底层使用 `FulfillmentCard.vue`，兼容两种数据格式：
 > 1. **fields 数组格式**（推荐）：`{title, fields: [{label, value, type, selectable}]}`，后端直接下发字段数组
@@ -893,7 +894,7 @@ protected function resolveFulfillmentComponent(array $detail): string
 > 2. **通用对象渲染**：其他 key（如 `discount` / `agent`）走 `getInfoListRows()` 通用分支，将 `fields` 对象遍历为 `[{label, value}]` 行数组，标签经 `getInfoLabel()` 映射为中文
 > 3. **降级**：`fields` 为空或非对象时渲染空内容
 
-> **action_card 图片/链接支持**：`action_card` 组件支持 `image`（图片）和 `icon`（图标）两种左侧标识，`image` 优先。带 `link` 的行动入口（抽奖/促销/分享）由 `handleActionCard(action, link)` 统一跳转到 `link` 页面；客服入口（`action=goGoodCall`）跳转客服聊天页；领券/积分奖励等无 `link` 的入口提示"功能开发中"，由插件扩展具体逻辑。
+> **action_card 图片/链接支持**：`action_card` 组件支持 `image`（图片）和 `icon`（图标）两种左侧标识，`image` 优先。带 `link` 的行动入口（抽奖/促销/分享）由 `handleActionCard(action, link)` 统一跳转到 `link` 页面；客服入口（`action=goGoodCall`）按后台客服类型分流（系统客服/客服电话/客服链接），小程序端 `routine_contact_type=1` 时改为原生客服按钮；领券/积分奖励等无 `link` 的入口提示"功能开发中"，由插件扩展具体逻辑。
 
 ### 4.2 特殊组件（7个，按需实现）
 

@@ -466,7 +466,7 @@ function del(row, tit, num) {
 |---|---|
 | `<pagination>` | 分页（`:total` 必填，`v-model:page/limit`，`@pagination`，默认 pageSizes `[15,20,30,50]`，翻页自动回顶） |
 | `<pages-header>` | 页面标题头（统一 52px 紧凑标准；props `title` / `backUrl` / `description`）：description 渲染于标题右侧、12px 次要色、前置 14px 主色 `InfoFilled` 图标、与标题基线对齐；默认 slot 置于最右侧（动作按钮等）；描述文案仅说明性内容，不放操作 |
-| `<date-range-picker>` | 日期范围搜索统一入口（v-model 值为 `[start, end]`）：内置 `libs/timeOptions` 快捷项（今天/昨天/本月/上月/最近N天/本年/去年）、分隔符「至」、默认 220px（弹窗等非筛选场景兜底）并强制 `flex-grow: 0`（EP `.el-input__wrapper` 自带 `flex-grow: 1`，不压制会在 flex 搜索行内被拉伸占满）；**筛选行一律显式传 `width` 对齐同行控件**（250px 基准，2026-09-29 起全站 47 处消费方均已显式传宽；SchemaPage 搜索栏随其 200px 体系传 200px、`plugin/virtual/product` 随其 220px 体系传 220px）。组件行内样式的优先级高于 class，给组件挂 `.form_content_width` 等宽度类是死代码，禁止。`format`/`value-format`/`clearable` 等经 attrs 透传可覆盖。时间范围筛选**不要直接裸写 `el-date-picker` daterange**，避免快捷项缺失与宽度不一（快捷项数据唯一真源在 `libs/timeOptions.js`，Element Plus 格式 `{text, value: () => [start, end]}`） |
+| `<date-range-picker>` | 日期范围搜索统一入口（v-model 值为 `[start, end]`）：内置 `libs/timeOptions` 快捷项（今天/昨天/本月/上月/最近N天/本年/去年）、分隔符「至」、默认 220px（弹窗等非筛选场景兜底）并强制 `flex-grow: 0`（EP `.el-input__wrapper` 自带 `flex-grow: 1`，不压制会在 flex 搜索行内被拉伸占满）；**筛选行一律显式传 `width` 对齐同行控件**（250px 基准，2026-09-29 起全站 47 处消费方均已显式传宽；SchemaPage 搜索栏随其 200px 体系传 200px、`plugin/virtual/product` 随其 220px 体系传 220px）。组件行内样式的优先级高于 class，给组件挂 `.form_content_width` 等宽度类是死代码，禁止。`format`/`value-format`/`clearable` 等经 attrs 透传可覆盖。时间范围筛选**不要直接裸写 `el-date-picker` daterange**，避免快捷项缺失与宽度不一（快捷项数据唯一真源在 `libs/timeOptions.js`，Element Plus 格式 `{text, value: () => [start, end]}`）。**「最近N天」是自然日闭区间口径：含今天共 N 天，起点 today-(N-1)**，与后端统计 `days=日期差+1`、统计页默认区间 `today-29` 起的 30 天一致；改快捷项时不要再按「减满 N 天」写，否则整体多统计一天 |
 | `<icon>` | iView/EP 兼容图标组件（菜单/面包屑/DIY 历史模板用） |
 | EP 全部图标 | `@element-plus/icons-vue` 逐个全局注册 |
 
@@ -527,6 +527,14 @@ function del(row, tit, num) {
 | 页面 `<style scoped>` | 仅本页面样式，穿透用 `:deep()` | 低 |
 
 ### 13.2 巡检整改记录（2026-09-09）
+
+**已修复**（2026-12-01，`src/components/freightTemplate/city.vue` 运费模板「选择可配送区域」弹窗）：
+
+- 原实现问题：`el-row/el-col` + 手写 `position: absolute` 浮层与三角箭头；计数写死 `#ff0000`；省份列表无 hover 反馈、行距靠 `margin-bottom: 20px` 撑开；`width="50%"` 下 4 列紧贴边界；全选/清空与列表之间无分隔，弹窗内是「一片复选框」的观感。
+- 改动：弹窗 `1000px` + `append-to-body`（嵌套在 1000px 运费模板弹窗内，需要自己的遮罩，否则父弹窗边框与关闭按钮会露在两侧；teleport 后 scoped 样式对插槽内容仍生效）；顶部增加工具栏（「已选 N 个地区」汇总 + `全选` + `清空` 文字链按钮，底部 1px 分隔线）；省份列表改 CSS Grid 4 列等宽，单项整行 hover 浅底、计数 `0/12` 右对齐且选中后转主色；省份浮层重做为 520px 卡片（标题 + 已选统计头、3 列城市、`max-height: 264px` 滚动），移除手写箭头。
+- 样式全部走 `--prev-*` 令牌（`--prev-bg-color` hover、`--prev-border-color-lighter` 分割、`--prev-color-text-placeholder` 未选计数、`--prev-color-primary` 选中态），深色模式可辨识；删除 `.modal`/`.red`/`.empty`/`.radio`/`.itemn` 等失效 scoped 规则。
+- 验证：1440 / 1280 / 1024 视口、亮色与 `data-theme=dark`、全选（369 个市）→ 清空、单选回填父级表格、悬停浮层展开，均无控制台告警。
+- 遗留（非本次引入，未处理）：`getCityList()` 内 `const selectArr = []` 局部变量遮蔽同名 prop，导致「已被其他规则占用的城市不再显示」的逻辑自始未生效；如要修复需改为消费 `props.selectArr`。
 
 **已修复**（2026-09-23，全站页面标题头补充描述）：
 

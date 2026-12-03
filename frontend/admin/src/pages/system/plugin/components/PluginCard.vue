@@ -21,6 +21,20 @@
       <el-tag size="small" type="warning" effect="plain">可升级至 v{{ item.online_version }}</el-tag>
     </div>
 
+    <!-- 安装后按插件包里的菜单显示入口；没有对应菜单则不展示该按钮 -->
+    <div v-if="item.installed && (item.admin_path || item.mobile_path)" class="plugin-card__entries">
+      <el-button v-if="item.admin_path" class="plugin-card__entry" @click="openAdmin">
+        <el-icon><Monitor /></el-icon>
+        <span>前往管理端</span>
+        <el-icon class="plugin-card__entry-arrow"><ArrowRight /></el-icon>
+      </el-button>
+      <el-button v-if="item.mobile_path" class="plugin-card__entry" @click="openMobile">
+        <el-icon><Iphone /></el-icon>
+        <span>前往移动端</span>
+        <el-icon class="plugin-card__entry-arrow"><ArrowRight /></el-icon>
+      </el-button>
+    </div>
+
     <!-- 底部：版本（左下角）+ 操作区（按安装/启用状态渲染） -->
     <div class="plugin-card__footer">
       <span class="plugin-card__version">
@@ -78,8 +92,13 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { ArrowRight, Iphone, Monitor } from '@element-plus/icons-vue';
+import Setting from '@/setting';
 
 defineOptions({ name: 'PluginCard' });
+
+const router = useRouter();
 
 const props = defineProps({
   // 插件数据项（后端 getStatusList 返回结构）
@@ -116,6 +135,25 @@ function compareVersion(a, b) {
     if (na < nb) return -1;
   }
   return 0;
+}
+
+/**
+ * 打开插件管理端菜单页
+ */
+function openAdmin() {
+  const path = String(props.item.admin_path || '');
+  if (!path.startsWith('/')) return;
+  router.push(Setting.routePre + path);
+}
+
+/**
+ * 在新窗口打开插件移动端页面
+ */
+function openMobile() {
+  const path = String(props.item.mobile_path || '');
+  if (!path.startsWith('/pages')) return;
+  const base = String(Setting.h5BaseURL || location.origin).replace(/\/$/, '');
+  window.open(`${base}${path}`, '_blank', 'noopener');
 }
 </script>
 
@@ -181,7 +219,43 @@ function compareVersion(a, b) {
   align-items: center;
   gap: 6px;
 }
+.plugin-card__entries {
+  margin-top: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plugin-card__entries .plugin-card__entry {
+  margin-left: 0;
+  height: 30px;
+  padding: 0 10px;
+  gap: 6px;
+  color: var(--prev-color-primary);
+  background: var(--prev-bg-white);
+  border: 1px solid var(--prev-border-color-light);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.plugin-card__entries .plugin-card__entry:hover {
+  color: var(--prev-color-primary);
+  background: var(--prev-color-primary-light-9);
+  border-color: var(--prev-color-primary);
+}
+.plugin-card__entry .el-icon {
+  font-size: 14px;
+}
+.plugin-card__entries .plugin-card__entry-arrow {
+  margin-left: 2px;
+  font-size: 12px;
+  opacity: 0.7;
+}
 .plugin-card__footer {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 43px;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--prev-border-color-lighter);
@@ -201,8 +275,9 @@ function compareVersion(a, b) {
 .plugin-card__actions {
   display: flex;
   flex-wrap: wrap;
+  flex: 0 0 160px;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 8px;
 }
 .plugin-card__actions .el-button {
   margin-left: 0;

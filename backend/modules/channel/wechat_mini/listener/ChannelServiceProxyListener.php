@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace modules\channel\wechat_mini\listener;
 
+use crmeb\exceptions\ApiException;
 use crmeb\interfaces\ListenerInterface;
 use modules\channel\wechat_mini\service\Authenticator;
 use modules\channel\wechat_mini\service\LiveGoodsServices;
@@ -97,6 +98,9 @@ class ChannelServiceProxyListener implements ListenerInterface
                 }
                 return $class::$action(...$args);
             }
+        } catch (ApiException $e) {
+            // 业务异常（验证码错误、授权过期等）透传给调用方，不被统一入口吞成通用失败
+            throw $e;
         } catch (\Throwable $e) {
             Log::warning('[WechatMini] ChannelServiceProxy failed: ' . $e->getMessage());
             return null;

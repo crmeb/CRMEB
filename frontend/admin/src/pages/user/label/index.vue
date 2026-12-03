@@ -58,12 +58,12 @@
                 <span>{{ scope.row.id }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="标签名称" width="80">
+            <el-table-column label="标签名称" min-width="180">
               <template #default="scope">
                 <span>{{ scope.row.label_name }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="分类名称" min-width="80">
+            <el-table-column label="分类名称" min-width="180">
               <template #default="scope">
                 <span>{{ scope.row.cate_name }}</span>
               </template>

@@ -141,7 +141,7 @@ class AuthController
         // 验证码校验
         $verifyCode = CacheService::get('code_' . $account);
         if (!$verifyCode) {
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($account));
         }
         if (!is_string($captcha) || !hash_equals(substr((string)$verifyCode, 0, 6), $captcha)) {
             return app('json')->fail('验证码错误');

@@ -77,7 +77,7 @@ class Installer extends BaseModuleInstaller
                 'icon'         => 'CRMEB-380-yidongduan-xianxing',
                 'menu_name'    => 'H5浏览器',
                 'menu_path'    => '/setting/system_config/' . $this->getH5TabId(),
-                'sort'         => 3,
+                'sort'         => 100,
                 'is_show'      => 1,
                 'is_show_path' => 1,
                 'access'       => 1,

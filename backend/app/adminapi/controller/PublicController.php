@@ -153,11 +153,26 @@ class PublicController
 
             return false;
         };
+        $isQueueWorkerRunning = static function (): bool {
+            if (!function_exists('exec')) {
+                return false;
+            }
+
+            $processes = [];
+            exec('ps -ef', $processes);
+            foreach ($processes as $process) {
+                if (preg_match('/\bphp(?:[0-9.]*)?\s+.*\bthink\s+queue:(?:work|listen)\b/', $process)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
         $runtime = root_path('runtime');
         $info['process'] = [
             ['name' => '长链接', 'require' => '开启', 'value' => $isHeartbeatFresh($runtime . '.workerman') || $checkLegacyPid('workerman')],
             ['name' => '定时任务', 'require' => '开启', 'value' => $isHeartbeatFresh($runtime . '.timer') || $checkLegacyPid('timer')],
-            ['name' => '消息队列', 'require' => '开启', 'value' => sys_config('queue_open', 0) == 1 && $isHeartbeatFresh($runtime . '.queue_heartbeat')],
+            ['name' => '消息队列', 'require' => '开启', 'value' => sys_config('queue_open', 0) == 1 && $isQueueWorkerRunning()],
         ];
 
         return app('json')->success($info);

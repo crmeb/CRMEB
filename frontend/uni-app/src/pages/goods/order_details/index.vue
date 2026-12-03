@@ -575,8 +575,6 @@ import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app';
 import { storeToRefs } from 'pinia';
 import { getOrderDetail, refundOrderDetail, orderAgain, orderTake, orderDel, refundOrderDel, orderCancel, refundExpress, cancelRefundOrder as cancelRefundOrderApi } from '@/api/order.js';
 import { openOrderRefundSubscribe } from '@/utils/subscribeMessage.js';
-// 导入重命名 getCustomerTypeApi：与本地方法 getCustomerType 同名冲突
-import { getCustomerType as getCustomerTypeApi } from '@/api/api.js';
 import { getCustomer } from '@/utils/index.js';
 // 导入重命名 getUserInfoApi：与本地方法 getUserInfo 同名冲突
 import { getUserInfo as getUserInfoApi, invoiceList, makeUpinvoice } from '@/api/user.js';
@@ -728,7 +726,6 @@ const invShow = ref(false);
 const aleartStatus = ref(false); //发票弹窗
 const special_invoice = ref(false);
 const invList = ref([]);
-const customerInfo = ref({});
 const userInfo = ref({});
 const isReturn = ref('');
 const urlQuery = ref('');
@@ -805,7 +802,6 @@ onShow(() => {
 	if (isLogin.value) {
 		getOrderInfo();
 		getUserInfo();
-		getCustomerType();
 		let opt = wx.getEnterOptionsSync();
 		if (opt.scene == '1038' && opt.referrerInfo.appId == 'wxef277996acc166c3') {
 			// 代表从收银台小程序返回
@@ -936,17 +932,6 @@ function refundInput() {
 	uni.navigateTo({
 		url: `/pages/goods/order_refund_goods/index?orderId=` + order_id.value
 	});
-}
-function getCustomerType() {
-	getCustomerTypeApi()
-		.then((res) => {
-			customerInfo.value = res.data;
-		})
-		.catch((err) => {
-			util.Tips({
-				title: err
-			});
-		});
 }
 function goGoodCall() {
 	getCustomer(`/pages/extension/customer_list/chat?orderId=${order_id.value}&isReturn=${isReturn.value}`);

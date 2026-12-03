@@ -16,6 +16,7 @@ use app\model\order\OrderCenter;
 use app\model\user\User;
 use app\dao\order\OrderCenterDao;
 use crmeb\exceptions\AdminException;
+use crmeb\plugin\ModuleStateChecker;
 
 
 class OrderStatisticServices extends BaseService
@@ -151,15 +152,22 @@ class OrderStatisticServices extends BaseService
         /** @var OrderCenterDao $orderService */
         $orderService = app()->make(OrderCenterDao::class);
 
-        // 渠道统计：中台订单无渠道字段，按下单用户的注册渠道（eb_user.user_type）统计已支付订单分布
-        $channelMap = ['wechat', 'routine', 'h5', 'app'];
-        $bing_xdata = ['公众号', '小程序', 'H5', 'APP'];
-        $color = ['#64a1f4', '#3edeb5', '#70869f', '#fc7d6a'];
+        // 渠道统计：只展示已安装且启用的渠道插件，并按下单用户的注册渠道统计已支付订单分布。
+        $activeModules = ModuleStateChecker::activeKeys();
+        $channelDefinitions = [
+            ['channel/h5', 'H5', 'h5', '#70869f'],
+            ['channel/app', 'APP', 'app', '#fc7d6a'],
+            ['channel/wechat_mp', '公众号', 'wechat', '#64a1f4'],
+            ['channel/wechat_mini', '小程序', 'routine', '#3edeb5'],
+        ];
         $userTable = app()->make(User::class)->getName();
         $bing_data = [];
-        foreach ($bing_xdata as $key => $item) {
+        foreach ($channelDefinitions as [$moduleKey, $name, $userType, $color]) {
+            if (!in_array($moduleKey, $activeModules, true)) {
+                continue;
+            }
             $bing_data[] = [
-                'name' => $item,
+                'name' => $name,
                 'value' => $orderService->getDb()->alias('o')
                     ->join($userTable . ' u', 'o.uid = u.uid')
                     ->whereIn('o.pay_status', [
@@ -170,15 +178,16 @@ class OrderStatisticServices extends BaseService
                     ->where('o.is_del', 0)
                     // 结束日补至当天 23:59:59（whereBetweenTime 对纯日期字符串不扩展当天，join 别名场景用 whereBetween 时间戳更稳）
                     ->whereBetween('o.pay_time', [strtotime($time[0]), strtotime($time[1] . ' 23:59:59')])
-                    ->where('u.user_type', $channelMap[$key])
+                    ->where('u.user_type', $userType)
                     ->count(),
-                'itemStyle' => ['color' => $color[$key]]
+                'itemStyle' => ['color' => $color]
             ];
         }
 
+        $bing_xdata = array_column($bing_data, 'name');
         $list = [];
         $count = array_sum(array_column($bing_data, 'value'));
-        foreach ($bing_data as $key => $item) {
+        foreach ($bing_data as $item) {
             $list[] = [
                 'name' => $item['name'],
                 'value' => $item['value'],
@@ -201,38 +210,50 @@ class OrderStatisticServices extends BaseService
         /** @var OrderCenterDao $orderService */
         $orderService = app()->make(OrderCenterDao::class);
 
-        // 活动类型映射（中台 activity_type 为字符串，普通订单为空或 normal，与旧数字枚举不兼容）
-        // integral（积分兑换）为 trade 活动类型，独立成片统计；无独立开关，始终展示（无数据时显示 0，与空活动表现一致）
-        $activityMap = [['', 'normal'], 'seckill', 'bargain', 'combination', 'advance', 'integral'];
-        $bing_xdata = ['普通订单', '秒杀订单', '砍价订单', '拼团订单', '预售订单', '积分订单'];
-        $model_checkbox = sys_config('model_checkbox', ['seckill', 'bargain', 'combination']);
-        $color = ['#64a1f4', '#3edeb5', '#70869f', '#ffc653', '#fc7d6a', '#9b59b6'];
+        // 预售订单归入普通订单，交易模式订单仅在对应插件已安装且启用时展示。
+        $typeDefinitions = [
+            [
+                'name' => '普通订单',
+                'activity_types' => ['', 'normal', 'advance'],
+                'color' => '#64a1f4',
+            ],
+        ];
+        $activeModules = ModuleStateChecker::activeKeys();
+        foreach ([
+            ['activity_combination', '拼团订单', 'combination', '#ffc653'],
+            ['activity_bargain', '砍价订单', 'bargain', '#70869f'],
+            ['activity_seckill', '秒杀订单', 'seckill', '#3edeb5'],
+            ['activity_integral', '积分订单', 'integral', '#9b59b6'],
+        ] as [$moduleKey, $name, $activityType, $color]) {
+            if (in_array($moduleKey, $activeModules, true)) {
+                $typeDefinitions[] = [
+                    'name' => $name,
+                    'activity_types' => [$activityType],
+                    'color' => $color,
+                ];
+            }
+        }
+        $bing_xdata = array_column($typeDefinitions, 'name');
         $timeKey = $this->buildTimeKey($time);
         $bing_data = [];
-        foreach ($bing_xdata as $key => $item) {
-            if (!in_array('seckill', $model_checkbox) && $key == 1) continue;
-            if (!in_array('bargain', $model_checkbox) && $key == 2) continue;
-            if (!in_array('combination', $model_checkbox) && $key == 3) continue;
+        foreach ($typeDefinitions as $definition) {
             $whereType = ['is_del' => 0, 'timeKey' => $timeKey];
             $whereType[] = ['pay_status', 'in', [
                 OrderCenter::PAY_PAID,
                 OrderCenter::PAY_PARTIAL_REFUND,
                 OrderCenter::PAY_FULL_REFUND,
             ]];
-            // 普通订单匹配空或 normal，活动订单按活动类型字符串精确匹配
-            $whereType[] = $key == 0
-                ? ['activity_type', 'IN', $activityMap[$key]]
-                : ['activity_type', '=', $activityMap[$key]];
+            $whereType[] = ['activity_type', 'IN', $definition['activity_types']];
             $bing_data[] = [
-                'name' => $item,
+                'name' => $definition['name'],
                 'value' => $orderService->getWhereSumField($whereType, 'pay_price'),
-                'itemStyle' => ['color' => $color[$key]]
+                'itemStyle' => ['color' => $definition['color']]
             ];
         }
 
         $list = [];
         $count = array_sum(array_column($bing_data, 'value'));
-        foreach ($bing_data as $key => $item) {
+        foreach ($bing_data as $item) {
             $list[] = [
                 'name' => $item['name'],
                 'value' => $item['value'],

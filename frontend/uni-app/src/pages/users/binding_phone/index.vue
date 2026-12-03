@@ -76,10 +76,7 @@ import {
 	updatePhone
 } from '@/api/api.js';
 import {
-	loginMobile,
-	getCodeApi,
-	getUserInfo as getUserInfoApi,
-	phoneSilenceAuth
+	getUserInfo as getUserInfoApi
 } from "@/api/user.js";
 import {
 	phoneLogin,

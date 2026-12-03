@@ -106,7 +106,7 @@ class LoginController
     {
         $unique = password_hash(uniqid(true), PASSWORD_BCRYPT);
         CacheService::set('sms.key.' . $unique, 0, 300);
-        $time = sys_config('verify_expire_time', 1);
+        $time = sys_config('verify_expire_time', 5);
         return app('json')->success(['key' => $unique, 'expire_time' => $time]);
     }
 
@@ -208,10 +208,12 @@ class LoginController
         } catch (ValidateException $e) {
             return app('json')->fail($e->getMessage());
         }
-        $time = sys_config('verify_expire_time', 1);
+        $time = sys_config('verify_expire_time', 5);
         $smsCode = $this->services->verify($services, $phone, $type, $time);
         if ($smsCode) {
             CacheService::set('code_' . $phone, $smsCode, $time * 60);
+            // 已下发标记：比验证码有效期更长，验证码缓存失效后据此区分「未获取」与「已过期」
+            CacheService::set('code_sent_' . $phone, 1, max(1800, $time * 60 * 10));
             CacheService::set($maxMinuteCountKey, (int)$minuteCount + 1, 61);
             CacheService::set($maxPhoneCountKey, (int)$phoneCount + 1, 86401);
             CacheService::set($maxIpCountKey, (int)$ipCount + 1, 86401);
@@ -245,7 +247,7 @@ class LoginController
         }
         $verifyCode = CacheService::get('code_' . $account);
         if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($account));
         $verifyCode = substr((string)$verifyCode, 0, 6);
         if (!is_string($captcha) || !hash_equals($verifyCode, $captcha)) {
             // 验证码比对失败计数：连续错 5 次销毁验证码，防止 5 分钟有效期内被枚举（安全审计 A6）
@@ -292,7 +294,7 @@ class LoginController
         }
         $verifyCode = CacheService::get('code_' . $account);
         if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($account));
         $verifyCode = substr((string)$verifyCode, 0, 6);
         if (!is_string($captcha) || !hash_equals($verifyCode, $captcha)) {
             // 验证码比对失败计数：连续错 5 次销毁验证码，防止 5 分钟有效期内被枚举（安全审计 A6）
@@ -342,7 +344,7 @@ class LoginController
         //验证验证码
         $verifyCode = CacheService::get('code_' . $phone);
         if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($phone));
         $verifyCode = substr((string)$verifyCode, 0, 6);
         if (!is_string($captcha) || !hash_equals($verifyCode, $captcha)) {
             return app('json')->fail('验证码错误');
@@ -410,7 +412,7 @@ class LoginController
         //验证验证码
         $verifyCode = CacheService::get('code_' . $phone);
         if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($phone));
         $verifyCode = substr((string)$verifyCode, 0, 6);
         if (!is_string($captcha) || !hash_equals($verifyCode, $captcha)) {
             return app('json')->fail('验证码错误');
@@ -449,7 +451,7 @@ class LoginController
             //验证验证码
             $verifyCode = CacheService::get('code_' . $phone);
             if (!$verifyCode)
-                return app('json')->fail('请先获取验证码');
+                return app('json')->fail(sms_code_missing_msg($phone));
             $verifyCode = substr((string)$verifyCode, 0, 6);
             if (!is_string($captcha) || !hash_equals($verifyCode, $captcha))
                 return app('json')->fail('验证码错误');
@@ -490,7 +492,7 @@ class LoginController
         //验证验证码
         $verifyCode = CacheService::get('code_' . $phone);
         if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
+            return app('json')->fail(sms_code_missing_msg($phone));
         $verifyCode = substr((string)$verifyCode, 0, 6);
         if (!is_string($captcha) || !hash_equals($verifyCode, $captcha))
             return app('json')->fail('验证码错误');

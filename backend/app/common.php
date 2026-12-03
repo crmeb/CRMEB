@@ -465,6 +465,18 @@ if (!function_exists('check_phone')) {
         return preg_match("/^1[3456789]\d{9}$/", $phone);
     }
 }
+if (!function_exists('sms_code_missing_msg')) {
+    /**
+     * 短信验证码缺失时的提示
+     * 下发验证码时会额外写入比有效期更长的 code_sent_ 标记，用于区分「尚未获取」与「已超时失效」
+     * @param string $phone 手机号
+     * @return string
+     */
+    function sms_code_missing_msg(string $phone): string
+    {
+        return CacheService::has('code_sent_' . $phone) ? '验证码已过期，请重新获取' : '请先获取验证码';
+    }
+}
 if (!function_exists('anonymity')) {
     /**
      * 匿名处理处理用户昵称

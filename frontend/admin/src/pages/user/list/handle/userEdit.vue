@@ -103,13 +103,23 @@
       </el-form-item>
     </el-form>
 
-    <el-dialog v-model="labelShow" scrollable title="请选择用户标签" :show-close="true" width="540px">
-      <userLabel v-if="labelShow"
+    <el-dialog
+      v-model="labelShow"
+      append-to-body
+      destroy-on-close
+      title="请选择用户标签"
+      width="640px"
+      :close-on-click-modal="false"
+    >
+      <userLabel
+        v-if="labelShow"
         ref="userLabelRef"
         :only_get="true"
         :uid="formItem.uid"
+        :selectDataLabel="dataLabel"
         @close="labelClose"
-        @activeData="activeData"></userLabel>
+        @activeData="activeData"
+      />
     </el-dialog>
   </div>
 </template>

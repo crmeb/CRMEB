@@ -746,6 +746,10 @@ class ModuleInstaller
         // path 使用 plugin.json 的值，用于前端路由和资源定位
         // online_version 为应用市场检测到的在线最新版本（未安装时无记录返回空字符串），
         // 前端对比 version 与 online_version 判断是否显示升级按钮
+        // admin_path / mobile_path 来自插件安装包的菜单与页面声明，没有对应菜单时为空
+        $entries = $installer instanceof \crmeb\module\BaseModuleInstaller
+            ? $installer->exportClientEntries()
+            : ['admin_path' => '', 'mobile_path' => ''];
         return [
             'id'        => $canonicalId,
             'key'       => $installer->getKey(),
@@ -760,6 +764,8 @@ class ModuleInstaller
             'enabled'   => $enabled,
             'required'  => ($meta['required'] ?? false) === true,
             'require'   => $meta['require'] ?? [],
+            'admin_path' => (string) ($entries['admin_path'] ?? ''),
+            'mobile_path' => (string) ($entries['mobile_path'] ?? ''),
         ];
     }
 

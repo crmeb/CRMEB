@@ -256,7 +256,6 @@
                     <!--                                <el-dropdown-item command="4" v-if="row.vip_name">清除等级</el-dropdown-item>-->
                     <el-dropdown-item command="5">设置分组</el-dropdown-item>
                     <el-dropdown-item command="6">设置标签</el-dropdown-item>
-                    <el-dropdown-item command="99" v-if="scope.row.spread_uid">清除上级推广人</el-dropdown-item>
                   </el-dropdown-menu></template>
               </el-dropdown>
             </template>
@@ -291,14 +290,23 @@
         :contentWidth="contentWidth"
         :maxCols="maxCols"></news-category>
     </el-dialog>
-    <el-dialog v-model="labelShow" append-to-body title="请选择用户标签" width="540px" :show-close="true">
-      <userLabel v-if="labelShow"
+    <el-dialog
+      v-model="labelShow"
+      append-to-body
+      destroy-on-close
+      title="请选择用户标签"
+      width="640px"
+      :close-on-click-modal="false"
+    >
+      <userLabel
+        v-if="labelShow"
         :uid="labelActive.uid"
         :only_get="!labelActive.uid"
         :is_batch="is_batch"
         @close="labelClose"
         @activeData="activeData"
-        @onceGetList="onceGetList"></userLabel>
+        @onceGetList="onceGetList"
+      />
     </el-dialog>
     <el-drawer class="demo-drawer" v-model="modals" :close-on-click-modal="false" size="720" title="用户信息填写">
       <div class="demo-drawer__content">
@@ -310,18 +318,22 @@
       </div>
     </el-drawer>
     <!-- 用户标签 -->
-    <el-dialog v-model="selectLabelShow"
+    <el-dialog
+      v-model="selectLabelShow"
       append-to-body
+      destroy-on-close
       title="请选择用户标签"
-      width="540px"
-      :show-close="true"
-      :close-on-click-modal="false">
-      <userLabel v-if="selectLabelShow"
+      width="640px"
+      :close-on-click-modal="false"
+    >
+      <userLabel
+        v-if="selectLabelShow"
         :uid="0"
         :only_get="true"
         :selectDataLabel="selectDataLabel"
         @activeData="activeSelectData"
-        @close="labelClose"></userLabel>
+        @close="labelClose"
+      />
     </el-dialog>
   </div>
 </template>
@@ -750,9 +762,6 @@ function changeMenu(row, name, index) {
       break;
     case '8':
       getOtherFrom(row.uid, 'point');
-      break;
-    case '99':
-      del(row, '解除【 ' + tenText(row.nickname) + ' 】的上级推广人', index, 'tuiguang');
       break;
     default:
       break;

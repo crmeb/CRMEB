@@ -10,6 +10,7 @@
 
 import { TOKENNAME, HTTP_REQUEST_URL } from "../config/app.js";
 import i18n from "./lang.js";
+import { getCustomer } from "./index.js";
 import { pathToBase64 } from "@/plugin/image-tools/index.js";
 import { useAppStore } from "@/store/modules/app";
 // #ifdef APP-PLUS
@@ -1166,6 +1167,11 @@ export default {
    * @param url 跳转路径
    */
   JumpPath: function (url) {
+    // 装修链接选中「联系客服」页时跟随后台客服类型配置（系统客服/客服电话/客服链接），
+    // 与 DIY 导航菜单、商品详情客服入口保持同一套分流规则
+    if (url && url.split("?")[0] === "/pages/extension/customer_list/chat") {
+      return getCustomer(url);
+    }
     let arr = url.split("@APPID=");
     if (arr.length > 1) {
       //#ifdef MP

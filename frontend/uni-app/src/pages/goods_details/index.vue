@@ -88,6 +88,7 @@
       <productBottom
         :diyData="diyData"
         :storeInfo="storeInfo"
+        :routineContact="routineContact"
         :is_gift="is_gift"
         :CartCount="CartCount"
         :noGoods="noGoods"

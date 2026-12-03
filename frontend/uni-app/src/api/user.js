@@ -432,24 +432,6 @@ export function getlevelExpList(data) {
 
 
 /**
- * 微信直接手机号登录
- */
-export function phoneWxSilenceAuth(data) {
-	return request.post('v2/phone_wx_silence_auth', data, {
-		noAuth: true
-	});
-}
-
-/**
- * 小程序直接手机号登录
- */
-export function phoneSilenceAuth(data) {
-	return request.post('v2/phone_silence_auth', data, {
-		noAuth: true
-	});
-}
-
-/**
  * 用户发票列表
  * @param {Object} data
  */

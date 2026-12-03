@@ -1,0 +1,1 @@
+import{Au as e,Fd as t,Mu as n}from"./common-CSGsB83G.js";n();var r=e(`layout`,()=>{let e=t(!1);function n(t){e.value=t}return{menuCollapse:e,changeCol:n}},{persist:!0});export{r as t};

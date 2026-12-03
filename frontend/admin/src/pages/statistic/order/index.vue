@@ -3,20 +3,29 @@
     <el-card :bordered="false" shadow="never" class="ivu-mb-16">
       <div class="acea-row row-middle">
         <span class="label_text">时间选择：</span>
-        <date-range-picker width="250px"
+        <date-range-picker
+          width="250px"
           clearable
           v-model="timeVal"
           :editable="false"
           @change="onchangeTime"
           format="YYYY/MM/DD"
           value-format="YYYY/MM/DD"
-          class="mr20"></date-range-picker>
+          class="mr20"
+        ></date-range-picker>
       </div>
     </el-card>
-    <cards-data :cardLists="cardLists" v-if="cardLists.length>= 0"></cards-data>
+    <cards-data :cardLists="cardLists" v-if="cardLists.length >= 0"></cards-data>
     <el-card class="ivu-mb-16" :bordered="false" shadow="never">
-      <h4 class="statics-header-title">营业趋势</h4>
-      <echarts-new :option-data="optionData" :styles="style" height="100%" width="100%" v-if="optionData"></echarts-new>
+      <div class="trend-head">
+        <div class="panel-title acea-row row-middle">
+          <span class="panel-icon">
+            <el-icon :size="16"><DataAnalysis /></el-icon>
+          </span>
+          <h4>营业趋势</h4>
+        </div>
+      </div>
+      <echarts-new v-if="optionData" :option-data="optionData" :styles="trendChartStyles" />
     </el-card>
     <div class="code-row-bg">
       <el-card :bordered="false" shadow="never" class="ivu-mt">
@@ -24,14 +33,36 @@
           <h4 class="statics-header-title">订单来源分析</h4>
           <div class="change-style" @click="echartLeft = !echartLeft">切换样式</div>
         </div>
-        <div class="ech-box">
-          <echarts-from v-if="echartLeft" ref="visitChart" :infoList="infoList" echartsTitle="circle"></echarts-from>
-          <el-table v-show="!echartLeft"
+        <div v-if="echartLeft" class="analysis-body">
+          <div class="analysis-chart">
+            <echarts-new v-if="channelOption" :option-data="channelOption" :styles="analysisChartStyles" />
+            <div class="analysis-center">
+              <div class="analysis-center__num">{{ channelTotal }}</div>
+              <div class="analysis-center__label">订单总数</div>
+            </div>
+          </div>
+          <div class="analysis-legend">
+            <div v-for="item in channelStats" :key="item.name" class="analysis-legend__item">
+              <span class="analysis-legend__dot" :style="{ background: item.color }"></span>
+              <div class="analysis-legend__main">
+                <div class="analysis-legend__name">{{ item.name }}</div>
+                <div class="analysis-legend__meta">
+                  <span>{{ item.displayValue }} 单</span>
+                  <span>{{ item.percent }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ech-box" v-else>
+          <el-table
+            v-show="!echartLeft"
             ref="selection"
             :data="tabList"
             v-loading="loading"
             empty-text="暂无数据"
-            highlight-current-row>
+            highlight-current-row
+          >
             <el-table-column type="index" label="序号" width="80"> </el-table-column>
             <el-table-column label="来源" min-width="80">
               <template #default="scope">
@@ -62,14 +93,36 @@
           <h4 class="statics-header-title">订单类型分析</h4>
           <div class="change-style" @click="echartRight = !echartRight">切换样式</div>
         </div>
-        <div class="ech-box">
-          <echarts-from v-if="echartRight" ref="visitChart" :infoList="infoList2" echartsTitle="circle"></echarts-from>
-          <el-table v-show="!echartRight"
+        <div v-if="echartRight" class="analysis-body">
+          <div class="analysis-chart">
+            <echarts-new v-if="typeOption" :option-data="typeOption" :styles="analysisChartStyles" />
+            <div class="analysis-center">
+              <div class="analysis-center__num">{{ typeTotal }}</div>
+              <div class="analysis-center__label">订单总额</div>
+            </div>
+          </div>
+          <div class="analysis-legend">
+            <div v-for="item in typeStats" :key="item.name" class="analysis-legend__item">
+              <span class="analysis-legend__dot" :style="{ background: item.color }"></span>
+              <div class="analysis-legend__main">
+                <div class="analysis-legend__name">{{ item.name }}</div>
+                <div class="analysis-legend__meta">
+                  <span>{{ item.displayValue }} 元</span>
+                  <span>{{ item.percent }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ech-box" v-else>
+          <el-table
+            v-show="!echartRight"
             ref="selection"
             :data="tabList2"
             v-loading="loading2"
             empty-text="暂无数据"
-            highlight-current-row>
+            highlight-current-row
+          >
             <el-table-column type="index" label="序号" width="80"> </el-table-column>
             <el-table-column label="来源" min-width="80">
               <template #default="scope">
@@ -104,7 +157,7 @@ import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import cardsData from '@/components/cards/cards';
 import echartsNew from '@/components/echartsNew/index';
-import echartsFrom from '@/components/echarts/index';
+import * as echarts from '@/libs/echarts';
 import {
   getBasic as getBasicApi,
   getTrend as getTrendApi,
@@ -116,11 +169,19 @@ import { formatDate } from '@/utils/validate';
 defineOptions({ name: 'index' });
 
 const timeVal = ref([]);
-const style = { height: '400px' };
+const trendChartStyles = { width: '100%', height: '320px' };
 const infoList = ref({});
 const infoList2 = ref({});
+const channelStats = ref([]);
+const typeStats = ref([]);
+const channelOption = ref(null);
+const typeOption = ref(null);
+const analysisChartStyles = { width: '100%', height: '220px' };
+const analysisColors = ['#5B8FF9', '#B37FEB', '#5AD8A6', '#F6BD16', '#E8684A'];
+const channelTotal = ref(0);
+const typeTotal = ref(0);
 const echartLeft = ref(true);
-const echartRight = ref(false);
+const echartRight = ref(true);
 const loading = ref(false);
 const loading2 = ref(false);
 const formValidate = ref({
@@ -204,6 +265,9 @@ function getChannel() {
   getChannelApi(formValidate.value).then((res) => {
     infoList.value = res.data;
     tabList.value = res.data.list;
+    channelStats.value = buildAnalysisStats(res.data.bing_data || tabList.value);
+    channelTotal.value = channelStats.value.reduce((sum, item) => sum + item.value, 0);
+    channelOption.value = buildAnalysisOption(channelStats.value, '单');
     loading.value = false;
   });
 }
@@ -212,8 +276,83 @@ function getType() {
   getTypeApi(formValidate.value).then((res) => {
     infoList2.value = res.data;
     tabList2.value = res.data.list;
+    typeStats.value = buildAnalysisStats(res.data.bing_data || tabList2.value);
+    typeTotal.value = typeStats.value.reduce((sum, item) => sum + item.value, 0);
+    typeOption.value = buildAnalysisOption(typeStats.value, '元');
     loading2.value = false;
   });
+}
+function buildAnalysisStats(rows) {
+  const stats = (rows || []).map((item, index) => ({
+    name: item.name,
+    value: Number(item.value) || 0,
+    displayValue: item.value,
+    color: item.itemStyle?.color || analysisColors[index % analysisColors.length],
+  }));
+  const total = stats.reduce((sum, item) => sum + item.value, 0);
+  return stats.map((item) => ({
+    ...item,
+    percent: total ? Math.round((item.value / total) * 1000) / 10 : 0,
+  }));
+}
+function buildAnalysisOption(stats, unit) {
+  const hasValue = stats.some((item) => item.value > 0);
+  const data = hasValue ? stats.filter((item) => item.value > 0) : stats;
+  const borderColor = getComputedStyle(document.documentElement).getPropertyValue('--prev-bg-white').trim() || '#fff';
+  const ringColor =
+    getComputedStyle(document.documentElement).getPropertyValue('--prev-border-color-extra-light').trim() || '#f2f6fc';
+
+  return {
+    color: data.map((item) => item.color),
+    tooltip: {
+      trigger: 'item',
+      formatter: (params) => {
+        if (!hasValue) return `${params.name}<br/>0 ${unit}（0%）`;
+        return `${params.name}<br/>${params.value} ${unit}（${params.percent}%）`;
+      },
+    },
+    series: [
+      {
+        type: 'pie',
+        radius: ['58%', '78%'],
+        center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        padAngle: 3,
+        itemStyle: {
+          borderRadius: 6,
+          borderColor,
+          borderWidth: 2,
+        },
+        label: { show: false },
+        labelLine: { show: false },
+        emphasis: {
+          scale: true,
+          scaleSize: 6,
+          itemStyle: {
+            shadowBlur: 12,
+            shadowColor: 'rgba(0, 0, 0, 0.08)',
+          },
+        },
+        data: data.map((item) => ({
+          name: item.name,
+          value: hasValue ? item.value : 1,
+          itemStyle: {
+            color: hasValue ? item.color : 'rgba(192, 196, 204, 0.35)',
+          },
+        })),
+        silent: !hasValue,
+      },
+      {
+        type: 'pie',
+        radius: ['50%', '51%'],
+        center: ['50%', '50%'],
+        silent: true,
+        label: { show: false },
+        labelLine: { show: false },
+        data: [{ value: 1, itemStyle: { color: ringColor } }],
+      },
+    ],
+  };
 }
 function selectChange(e) {}
 // 具体日期
@@ -229,100 +368,192 @@ function onchangeTime(e) {
 function getTrend() {
   spinShow.value = true;
   getTrendApi(formValidate.value)
-    .then(async (res) => {
-      let legend = res.data.series.map((item) => {
-        return item.name;
-      });
-      let xAxis = res.data.xAxis;
-      let col = ['#5B8FF9', '#5AD8A6', '#FFAB2B', '#5D7092'];
-      let series = [];
-      res.data.series.map((item, index) => {
-        series.push({
-          name: item.name,
-          type: 'line',
-          data: item.data,
-          itemStyle: {
-            normal: {
-              color: col[index],
-            },
-          },
-          smooth: 0,
-        });
-      });
-      optionData.value = {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: {
-            type: 'cross',
-            label: {
-              backgroundColor: '#6a7985',
-            },
-          },
-        },
-        legend: {
-          x: 'center',
-          data: legend,
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true,
-        },
-        toolbox: {
-          feature: {
-            saveAsImage: {},
-          },
-        },
-        xAxis: {
-          type: 'category',
-          boundaryGap: true,
-          // axisTick:{
-          //     show:false
-          // },
-          // axisLine:{
-          //     show:false
-          // },
-          // splitLine: {
-          //     show: false
-          // },
-          axisLabel: {
-            interval: 0,
-            rotate: 40,
-            textStyle: {
-              color: '#000000',
-            },
-          },
-          data: xAxis,
-        },
-        yAxis: {
-          type: 'value',
-          axisLine: {
-            show: false,
-          },
-          axisTick: {
-            show: false,
-          },
-          axisLabel: {
-            textStyle: {
-              color: '#7F8B9C',
-            },
-          },
-          splitLine: {
-            show: true,
-            lineStyle: {
-              color: '#F5F7F9',
-            },
-          },
-        },
-        series: series,
-      };
+    .then((res) => {
+      optionData.value = buildTrendOption(res.data || {});
       spinShow.value = false;
     })
     .catch((res) => {
       ElMessage.error(res.msg);
       spinShow.value = false;
     });
+}
+
+function token(name, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function hexToRgba(hex, alpha) {
+  const raw = String(hex || '').replace('#', '');
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((item) => item + item)
+          .join('')
+      : raw;
+  if (full.length !== 6) return `rgba(2, 86, 255, ${alpha})`;
+  const num = parseInt(full, 16);
+  return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+}
+
+function seriesMax(list, type) {
+  return (list || [])
+    .filter((item) => item.type === type)
+    .reduce((max, item) => Math.max(max, ...(item.data || []).map((value) => Number(value) || 0)), 0);
+}
+
+function buildTrendSeries(list, colors) {
+  const colorMap = {
+    订单金额: colors.primary,
+    订单量: colors.count,
+    退款金额: colors.refund,
+    退款订单量: colors.refundCount,
+  };
+  return (list || []).map((item) => {
+    const isAmount = item.name === '订单金额' || item.name === '退款金额';
+    const color = colorMap[item.name] || colors.primary;
+    if (isAmount) {
+      return {
+        ...item,
+        type: 'bar',
+        yAxisIndex: 0,
+        barMaxWidth: 22,
+        barGap: '40%',
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color },
+            { offset: 1, color: hexToRgba(color, 0.35) },
+          ]),
+        },
+        emphasis: { focus: 'series' },
+      };
+    }
+    return {
+      ...item,
+      type: 'line',
+      yAxisIndex: 1,
+      smooth: true,
+      showSymbol: false,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: {
+        width: 2.5,
+        color,
+      },
+      itemStyle: {
+        color,
+      },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: hexToRgba(color, 0.18) },
+          { offset: 1, color: hexToRgba(color, 0.02) },
+        ]),
+      },
+      emphasis: { focus: 'series' },
+    };
+  });
+}
+
+function buildTrendOption(data) {
+  const primary = token('--prev-color-primary', '#0256FF');
+  const success = token('--el-color-success', '#67c23a');
+  const warning = token('--el-color-warning', '#e6a23c');
+  const danger = token('--el-color-danger', '#f56c6c');
+  const textSecondary = token('--prev-color-text-secondary', '#909399');
+  const border = token('--prev-border-color-extra-light', '#f2f6fc');
+  const list = data.series || [];
+  const xAxis = data.xAxis || [];
+  const interval = xAxis.length > 14 ? Math.ceil(xAxis.length / 7) - 1 : 0;
+  const series = buildTrendSeries(list, {
+    primary,
+    refund: warning,
+    count: success,
+    refundCount: danger,
+  });
+  const amountMax = seriesMax(series, 'bar');
+  const countMax = seriesMax(series, 'line');
+
+  return {
+    color: [primary, success, warning, danger],
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: { color: hexToRgba(primary, 0.06) },
+      },
+    },
+    legend: {
+      top: 0,
+      left: 'center',
+      itemWidth: 10,
+      itemHeight: 10,
+      icon: 'roundRect',
+      textStyle: {
+        color: textSecondary,
+        fontSize: 12,
+      },
+      data: list.map((item) => item.name),
+    },
+    grid: {
+      left: 8,
+      right: 12,
+      top: 48,
+      bottom: 4,
+      containLabel: true,
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: true,
+      data: xAxis,
+      axisLine: {
+        lineStyle: { color: border },
+      },
+      axisTick: { show: false },
+      axisLabel: {
+        color: textSecondary,
+        fontSize: 11,
+        interval,
+        rotate: 0,
+        hideOverlap: true,
+        margin: 12,
+      },
+    },
+    yAxis: [
+      {
+        type: 'value',
+        name: '金额',
+        min: 0,
+        max: amountMax > 0 ? undefined : 5,
+        splitNumber: 5,
+        nameTextStyle: { color: textSecondary, fontSize: 11, padding: [0, 0, 4, 0] },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: textSecondary, fontSize: 11 },
+        splitLine: {
+          lineStyle: {
+            color: border,
+            type: 'dashed',
+          },
+        },
+      },
+      {
+        type: 'value',
+        name: '数量',
+        min: 0,
+        max: countMax > 0 ? undefined : 5,
+        minInterval: 1,
+        splitNumber: 5,
+        nameTextStyle: { color: textSecondary, fontSize: 11, padding: [0, 0, 4, 0] },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: textSecondary, fontSize: 11 },
+        splitLine: { show: false },
+      },
+    ],
+    series,
+  };
 }
 </script>
 
@@ -335,6 +566,28 @@ function getTrend() {
   align-items: stretch;
   gap: 16px;
 }
+.trend-head {
+  margin-bottom: 14px;
+}
+.panel-title {
+  h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--prev-color-text-regular);
+  }
+}
+.panel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border-radius: 6px;
+  color: var(--prev-color-primary);
+  background: var(--prev-color-primary-light-9);
+}
 .code-row-bg .ivu-mt {
   flex: 1;
   min-width: 0;
@@ -344,6 +597,72 @@ function getTrend() {
 }
 .ech-box {
   margin-top: 10px;
+}
+.analysis-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  min-height: 240px;
+  margin-top: 10px;
+}
+.analysis-chart {
+  position: relative;
+  min-width: 0;
+}
+.analysis-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.analysis-center__num {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  color: var(--prev-color-text-regular);
+}
+.analysis-center__label {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--prev-color-text-secondary);
+}
+.analysis-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.analysis-legend__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.analysis-legend__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+.analysis-legend__main {
+  flex: 1;
+  min-width: 0;
+}
+.analysis-legend__name {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--prev-color-text-regular);
+}
+.analysis-legend__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--prev-color-text-secondary);
 }
 .change-style {
   border: 1px solid var(--prev-border-color-base, #dcdfe6);
@@ -388,6 +707,11 @@ function getTrend() {
   }
   .code-row-bg .ivu-mt {
     flex-basis: 100%;
+  }
+}
+@media (max-width: 576px) {
+  .analysis-body {
+    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -186,6 +186,28 @@ class RoutineServices extends BaseService
     }
 
     /**
+     * 校验手机短信验证码，通过后立即销毁（一次性）
+     * @param string $phone 手机号
+     * @param string $captcha 验证码
+     * @return void
+     */
+    public function checkPhoneCaptcha(string $phone, string $captcha): void
+    {
+        if ($phone === '' || $captcha === '') {
+            throw new ApiException('请输入手机号和验证码');
+        }
+        $verifyCode = CacheService::get('code_' . $phone);
+        if (!$verifyCode) {
+            throw new ApiException(sms_code_missing_msg($phone));
+        }
+        $verifyCode = substr((string)$verifyCode, 0, 6);
+        CacheService::delete('code_' . $phone);
+        if (!hash_equals($verifyCode, $captcha)) {
+            throw new ApiException('验证码错误');
+        }
+    }
+
+    /**
      * 小程序手机号登录
      * @param $key
      * @param $phone

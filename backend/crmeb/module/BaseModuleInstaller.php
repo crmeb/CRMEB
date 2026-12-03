@@ -284,6 +284,127 @@ abstract class BaseModuleInstaller implements ModuleInstallerInterface
      */
     abstract protected function getMenuConfig(): array;
 
+    /**
+     * 导出插件包声明的管理端、移动端入口路径。
+     *
+     * 管理端取可见菜单里第一个可打开的页面；移动端优先取安装器声明的页面链接，
+     * 没有再取插件包内 pages-modules 的首页。没有对应菜单时路径为空。
+     *
+     * @return array{admin_path: string, mobile_path: string}
+     */
+    public function exportClientEntries(): array
+    {
+        return [
+            'admin_path' => $this->resolveAdminEntryPath(),
+            'mobile_path' => $this->resolveMobileEntryPath(),
+        ];
+    }
+
+    /**
+     * 管理端入口：跳过仅作分组的父菜单，取第一个侧边栏可打开的页面。
+     * @return string 以 / 开头的后台路由，没有菜单时为空
+     */
+    protected function resolveAdminEntryPath(): string
+    {
+        $pages = [];
+        $parentNames = [];
+        foreach ($this->getMenuConfig() as $menu) {
+            if ((int) ($menu['auth_type'] ?? 1) !== 1) {
+                continue;
+            }
+            if ((int) ($menu['is_show'] ?? 1) !== 1 || (int) ($menu['is_show_path'] ?? 1) !== 1) {
+                continue;
+            }
+            $path = $this->normalizeClientPath((string) ($menu['menu_path'] ?? ''));
+            if ($path === '') {
+                continue;
+            }
+            $menu['menu_path'] = $path;
+            $pages[] = $menu;
+            $pid = $menu['pid'] ?? 0;
+            if (is_string($pid) && str_starts_with($pid, '@')) {
+                $parentNames[substr($pid, 1)] = true;
+            }
+        }
+        foreach ($pages as $menu) {
+            if (!isset($parentNames[(string) $menu['menu_name']])) {
+                return $menu['menu_path'];
+            }
+        }
+        return $pages[0]['menu_path'] ?? '';
+    }
+
+    /**
+     * 移动端入口：先读本安装器源码里的页面链接，再读插件包携带的 pages-modules。
+     * @return string 以 /pages 开头的移动端路径，没有菜单时为空
+     */
+    protected function resolveMobileEntryPath(): string
+    {
+        $ref = new \ReflectionClass($this);
+        $file = $ref->getFileName();
+        if (is_string($file) && is_file($file)) {
+            $source = (string) file_get_contents($file);
+            if (preg_match_all("/['\"]url['\"]\\s*=>\\s*['\"](\\/pages[^'\"]*)['\"]/", $source, $matches)) {
+                foreach ($matches[1] as $url) {
+                    $path = $this->normalizeClientPath((string) $url);
+                    if (str_starts_with($path, '/pages')) {
+                        return $path;
+                    }
+                }
+            }
+            $packaged = $this->resolvePackagedMobilePath(dirname($file));
+            if ($packaged !== '') {
+                return $packaged;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * 从插件包内 pages-modules/<模块>/pages.json 取第一个页面。
+     * @param string $pluginDir 插件根目录
+     * @return string
+     */
+    protected function resolvePackagedMobilePath(string $pluginDir): string
+    {
+        foreach (['docs/frontend/pages-modules', 'frontend/pages-modules', 'pages-modules'] as $relative) {
+            $root = $pluginDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            $files = is_dir($root) ? (glob($root . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . 'pages.json') ?: []) : [];
+            sort($files);
+            foreach ($files as $file) {
+                $module = basename(dirname($file));
+                if (!preg_match('/^[A-Za-z0-9_-]+$/', $module)) {
+                    continue;
+                }
+                $data = json_decode((string) file_get_contents($file), true);
+                $page = trim((string) ($data['pages'][0]['path'] ?? ''), '/');
+                if ($page === '' || str_contains($page, '..')) {
+                    continue;
+                }
+                $path = $this->normalizeClientPath('/pages-modules/' . $module . '/' . $page);
+                if (str_starts_with($path, '/pages-modules/')) {
+                    return $path;
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
+     * 收敛成站内相对路径，丢掉查询串和非法片段。
+     * @param string $path 菜单或页面路径
+     * @return string
+     */
+    protected function normalizeClientPath(string $path): string
+    {
+        $path = explode('?', trim($path), 2)[0];
+        $path = explode('#', $path, 2)[0];
+        if ($path === '' || !str_starts_with($path, '/') || str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, '://')) {
+            return '';
+        }
+        return preg_match('#^/[A-Za-z0-9_./-]+$#', $path) ? $path : '';
+    }
+
     // ============== 子类可选重写 ==============
 
     /**

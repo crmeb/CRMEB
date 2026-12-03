@@ -1,0 +1,1 @@
+import{Au as e,Fd as t,Mu as n}from"./common-CSGsB83G.js";n();var r=e(`keepAliveNames`,()=>{let e=t([]);function n(t){e.value=t}async function r(e){n(e)}return{keepAliveNames:e,getCacheKeepAlive:n,setCacheKeepAlive:r}},{persist:!0});export{r as t};

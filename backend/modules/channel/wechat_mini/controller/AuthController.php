@@ -15,7 +15,6 @@ namespace modules\channel\wechat_mini\controller;
 use app\Request;
 use modules\channel\wechat_mini\service\LiveRoomServices;
 use modules\channel\wechat_mini\service\RoutineServices;
-use crmeb\services\CacheService;
 
 /**
  * 小程序相关（旧入口）
@@ -174,19 +173,23 @@ class AuthController
      *
      * @deprecated 请使用 POST /api/auth/login（channel=wechat_mini, login_type=wechat_code_with_phone）
      *             旧入口内部已转发到统一逻辑：RoutineServices::authBindingPhone -> LoginServices::createToken 时触发 UserLogin 事件
-     * @param string $code
-     * @param string $iv
-     * @param string $encryptedData
-     * @param string $spread_code
-     * @param string $spread_spid
-     * @param string $key
+     * @param Request $request
      * @return mixed
      * @throws \Psr\SimpleCache\InvalidArgumentException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function authBindingPhone($code = '', $iv = '', $encryptedData = '', $spread_code = '', $spread_spid = '', $key = '')
+    public function authBindingPhone(Request $request)
     {
+        // 参数在 POST 请求体中，需显式读取（路由方法参数注入只能拿到 GET/路由参数）
+        [$code, $iv, $encryptedData, $spread_code, $spread_spid, $key] = $request->postMore([
+            ['code', ''],
+            ['iv', ''],
+            ['encryptedData', ''],
+            ['spread_code', ''],
+            ['spread_spid', ''],
+            ['key', ''],
+        ], true);
         if (!$code || !$iv || !$encryptedData)
             return app('json')->fail('参数错误');
         $data = $this->services->authBindingPhone($code, $iv, $encryptedData, $spread_code, $spread_spid, $key);
@@ -201,30 +204,27 @@ class AuthController
      *
      * @deprecated 请使用 POST /api/auth/login（channel=wechat_mini, login_type=mobile）
      *             旧入口内部已转发到统一逻辑：RoutineServices::phoneLogin -> LoginServices::createToken 时触发 UserLogin 事件
-     * @param string $key
-     * @param string $phone
-     * @param string $captcha
-     * @param string $spread_code
-     * @param string $spread_spid
-     * @param string $code
+     * @param Request $request
      * @return \think\Response
      * @throws \Psr\SimpleCache\InvalidArgumentException
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\DbException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function phoneLogin($key = '', $phone = '', $captcha = '', $spread_code = '', $spread_spid = '', $code = '')
+    public function phoneLogin(Request $request)
     {
-        //验证验证码
-        $verifyCode = CacheService::get('code_' . $phone);
-        if (!$verifyCode)
-            return app('json')->fail('请先获取验证码');
-        $verifyCode = substr($verifyCode, 0, 6);
-        if ($verifyCode != $captcha) {
-            CacheService::delete('code_' . $phone);
-            return app('json')->fail('验证码错误');
-        }
-        CacheService::delete('code_' . $phone);
+        // 参数在 POST 请求体中，需显式读取（路由方法参数注入只能拿到 GET/路由参数）
+        [$key, $phone, $captcha, $spread_code, $spread_spid, $code] = $request->postMore([
+            ['key', ''],
+            ['phone', ''],
+            ['captcha', ''],
+            ['spread_code', ''],
+            ['spread_spid', ''],
+            ['code', ''],
+        ], true);
+        $phone = trim((string)$phone);
+        // 校验短信验证码，通过后立即销毁
+        $this->services->checkPhoneCaptcha($phone, trim((string)$captcha));
         $data = $this->services->phoneLogin($key, $phone, $spread_code, $spread_spid, $code);
         return app('json')->success($data);
     }
@@ -234,13 +234,17 @@ class AuthController
      *
      * @deprecated 已登录用户绑定手机号场景，后续将统一到用户中心绑定接口
      *             旧入口内部已转发到统一逻辑：RoutineServices::bindingPhone 使用核心微信身份服务
-     * @param string $code
-     * @param string $iv
-     * @param string $encryptedData
+     * @param Request $request
      * @return \think\Response
      */
-    public function bindingPhone($code = '', $iv = '', $encryptedData = '')
+    public function bindingPhone(Request $request)
     {
+        // 参数在 POST 请求体中，需显式读取（路由方法参数注入只能拿到 GET/路由参数）
+        [$code, $iv, $encryptedData] = $request->postMore([
+            ['code', ''],
+            ['iv', ''],
+            ['encryptedData', ''],
+        ], true);
         if (!$code || !$iv || !$encryptedData) return app('json')->fail('参数错误');
         $this->services->bindingPhone($code, $iv, $encryptedData);
         return app('json')->success('绑定成功');

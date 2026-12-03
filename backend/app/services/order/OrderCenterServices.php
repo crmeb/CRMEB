@@ -1100,7 +1100,14 @@ class OrderCenterServices extends BaseService implements OrderCenterSyncInterfac
         $sections[] = [
             'key'       => 'service_contact',
             'component' => 'action_card',
-            'props'     => ['title' => '联系客服', 'icon' => 'icon-kefu', 'action' => 'goGoodCall'],
+            'props'     => [
+                'title'   => '联系客服',
+                'icon'    => 'icon-kefu',
+                'action'  => 'goGoodCall',
+                // 小程序端「小程序客服」开关：1 时前端渲染原生客服按钮（open-type=contact），
+                // 0 跟随系统客服类型（系统客服 / 客服电话 / 客服链接）
+                'routine_contact_type' => (int) sys_config('routine_contact_type', 0),
+            ],
             'visible'   => (bool)sys_config('customer_service_switch', 1),
             'order'     => 128,
         ];

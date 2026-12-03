@@ -142,6 +142,7 @@
     {
       "root": "pages/annex",
       "pages": [
+        "plugin_web_view/index",
         "web_view/index",
         "vip_paid/index",
         "vip_coupon/index",
