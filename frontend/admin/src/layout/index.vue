@@ -49,6 +49,7 @@ watch(
     appStore.setBreadCrumb(newRoute);
     appStore.setTagNavList(getNewTagList(tagNavList.value, newRoute));
   },
+  { immediate: true },
 );
 
 // created 时机

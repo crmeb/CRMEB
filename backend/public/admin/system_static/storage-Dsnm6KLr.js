@@ -1,0 +1,1 @@
+import{Hl as e,iu as t,ku as n}from"./common-BFQsVwRb.js";import r from"./uploadDriver-BnfyUrc3.js";e();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(e){return(e,i)=>(n(),t(r))}});export{i as default};

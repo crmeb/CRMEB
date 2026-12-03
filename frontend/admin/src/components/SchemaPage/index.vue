@@ -49,6 +49,7 @@ import { schemaConfigApi } from './api';
 import { PAGE_TYPES } from './types';
 import { setTitle } from '@/libs/util';
 import { i18n } from '@/i18n/index.js';
+import { useAppStore } from '@/store/module/app';
 
 defineOptions({ name: 'SchemaPage' });
 
@@ -68,9 +69,11 @@ const props = defineProps({
 const loading = ref(false);
 const error = ref('');
 const config = ref({});
+let configRequestId = 0;
 
-/** 当前路由（动态更新 meta.title 供多标签页/浏览器标题联动） */
+/** 当前路由（用于识别请求所属页面并更新对应页签） */
 const route = useRoute();
+const appStore = useAppStore();
 
 /** 页面类型 */
 const pageType = computed(() => config.value.type || '');
@@ -80,30 +83,54 @@ const pageType = computed(() => config.value.type || '');
  * @returns {Promise<void>}
  */
 async function loadConfig() {
+  const requestId = ++configRequestId;
+  const pluginKey = props.pluginKey;
+  const pageKey = props.pageKey;
+  const targetPath = route.path;
+  const isCurrentPage = () =>
+    requestId === configRequestId &&
+    route.path === targetPath &&
+    props.pluginKey === pluginKey &&
+    props.pageKey === pageKey;
   loading.value = true;
   error.value = '';
   try {
-    const res = await schemaConfigApi(props.pluginKey, props.pageKey);
+    const res = await schemaConfigApi(pluginKey, pageKey);
+    // 页面切换后旧请求仍可能返回，不能用旧配置污染新路由的标题和页签。
+    if (!isCurrentPage()) return;
     config.value = res.data || {};
-    syncPageTitle();
+    syncPageTitle(targetPath);
   } catch (res) {
+    if (!isCurrentPage()) return;
     error.value = res?.msg || '接口请求失败';
   } finally {
-    loading.value = false;
+    if (requestId === configRequestId) loading.value = false;
   }
 }
 
 /**
- * 将 config.title 同步到路由 meta 与浏览器标签标题
+ * 将 config.title 同步到当前 Schema 页签与浏览器标签标题
  *
  * 通用页面容器是所有插件页面的共享宿主，路由 meta.title 为占位文案，
  * 加载到页面声明后以声明标题为准（tagsView 多标签与 document.title 联动）
  */
-function syncPageTitle() {
+function syncPageTitle(targetPath) {
   const title = (config.value.title || '').trim();
-  if (!title || route.meta.title === title) return;
-  route.meta.title = title;
-  setTitle(route, { $t: (key, value) => i18n.global.t(key, value) });
+  if (!title) return;
+  const currentTag = appStore.tagNavList.find((tag) => tag.path === targetPath);
+  if (currentTag && currentTag.meta?.title !== title) {
+    appStore.setTagNavList(
+      appStore.tagNavList.map((tag) =>
+        tag.path === targetPath
+          ? { ...tag, meta: { ...(tag.meta || {}), title } }
+          : tag,
+      ),
+    );
+  }
+  setTitle(
+    { ...route, meta: { ...route.meta, title } },
+    { $t: (key, value) => i18n.global.t(key, value) },
+  );
 }
 
 // 路由参数变化（页面间切换）时重新加载

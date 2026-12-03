@@ -1,0 +1,1 @@
+import{Bl as e,Gu as t,Hl as n}from"./common-BFQsVwRb.js";n();var r=e(`layout`,()=>{let e=t(!1);function n(t){e.value=t}return{menuCollapse:e,changeCol:n}},{persist:!0});export{r as t};

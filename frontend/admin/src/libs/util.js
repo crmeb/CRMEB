@@ -175,8 +175,12 @@ export const getHomeRoute = (routers, homeName = 'home') => {
 export const getNewTagList = (list, newRoute) => {
   const { name, path, meta } = newRoute;
   let newList = [...list];
-  if (newList.findIndex((item) => item.path === path) >= 0) return newList;
-  else newList.push({ name, path, meta });
+  const index = newList.findIndex((item) => item.path === path);
+  const nextTag = { name, path, meta: { ...(meta || {}) } };
+  if (index >= 0) {
+    // 路由标题可能由菜单或动态页面在进入前更新，刷新已存在的页签以修复旧缓存。
+    newList[index] = { ...newList[index], ...nextTag };
+  } else newList.push(nextTag);
   return newList;
 };
 

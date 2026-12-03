@@ -133,6 +133,14 @@ export function editRouterFun(to, from) {
       to.meta.title = menuTitle;
     }
   }
+  // SchemaPage 使用同一条动态路由承载多个插件页面，进入路由时应优先采用菜单名称，
+  // 避免多标签页先写入通配路由的占位标题“插件页面”。
+  if (to.name === 'SchemaPluginPageView') {
+    const menuTitle = findMenuTitleByPath(to.path, useRoutesListStore().routesList);
+    if (menuTitle) {
+      to.meta.title = menuTitle;
+    }
+  }
 }
 
 // 延迟关闭进度条

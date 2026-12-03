@@ -1,0 +1,25 @@
+{
+	"pages": [
+		{
+			"path": "index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "好运抽奖"
+			}
+		},
+		{
+			"path": "task/index",
+			"style": {
+				"navigationBarTitleText": "任务中心",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "record/index",
+			"style": {
+				"navigationBarTitleText": "我的奖品",
+				"enablePullDownRefresh": true
+			}
+		}
+	]
+}

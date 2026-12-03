@@ -1,0 +1,10 @@
+{
+    "key": "activity_lottery",
+    "name": "抽奖管理",
+    "description": "独立的抽奖奖项、中奖记录与兑奖审核模块",
+    "version": "1.0.0",
+    "author": "CRMEB Team",
+    "type": "marketing",
+    "path": "modules/marketing/lottery",
+    "default_install": false
+}
