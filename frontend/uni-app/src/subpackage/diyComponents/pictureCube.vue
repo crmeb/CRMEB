@@ -338,6 +338,7 @@
                 width: `${(item.doc.w / 375) * 100}%`,
                 height: `${(item.doc.h / 375) * 100}%`,
                 borderWidth: `${dataConfig.imgConfig.val * 2}rpx`,
+                borderColor: gapColor,
               }"
               class="item"
               @click="goDetail(item)"
@@ -421,9 +422,17 @@ const configData = computed(() => {
     },
   };
 });
+// 图片间隙透出「内容区背景」；未设置时透明，由组件容器背景填充，与后台预览一致
+const gapColor = computed(() => {
+  const bgColors = (props.dataConfig.bgColor?.color || [])
+    .map((c) => c.item)
+    .filter((c) => c);
+  return bgColors[0] || "transparent";
+});
 const imgGap = computed(() => {
   return {
     borderWidth: `${props.dataConfig.imgConfig.val * 2}rpx`,
+    borderColor: gapColor.value,
     borderRadius: imgBorderRadius.value,
     overflow: "hidden",
   };

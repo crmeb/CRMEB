@@ -10,6 +10,8 @@
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -40,15 +42,18 @@ const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
 const rCom = ref([
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
 ]);
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
+  {
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
@@ -94,6 +99,10 @@ const threeStyle = [
     configNme: 'statisticColor',
   },
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'c_common_style',
   },
@@ -121,10 +130,6 @@ watch(
     setUp = nVal;
     // 取前两个
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -169,10 +174,6 @@ watch(
   (nVal, oVal) => {
     type = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',

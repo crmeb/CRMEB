@@ -61,7 +61,7 @@ MySQL 校验（前端提交 `mysqldbpwd` 触发）：
 | `2002` | 地址或端口错误 |
 | `1045` | 用户名或密码错误 |
 | `-1` | 连接失败 |
-| `-2` | MySQL ≥ 5.7 且 `sql_mode` 含 `STRICT_TRANS_TABLES` / `STRICT_ALL_TABLES` / `TRADITIONAL` / `ANSI`，需要调整数据库配置 |
+| `-2` | 安装连接启用了 `ANSI_QUOTES`，需移除该模式后重新连接 |
 | `-3` | 目标数据库非空（已存在数据表，不允许覆盖安装） |
 | `-4` | 数据库不存在且无权限创建 |
 | `-5` | MySQL 版本过低（须 ≥ 5.7，推荐 8.0） |
@@ -130,6 +130,7 @@ Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → 
 | 占位符 | 说明 |
 |--------|------|
 | `#APP_KEY#` | 应用密钥（自动生成，格式 `app_key_{uniqid}`） |
+| `#CRONTAB_KEY#` | 定时任务 HTTP 触发密钥（自动生成，格式 `crontab_key_{uniqid}`） |
 | `#DB_HOST#` / `#DB_PORT#` / `#DB_USER#` / `#DB_PWD#` / `#DB_NAME#` / `#DB_PREFIX#` | MySQL 数据库连接信息 |
 | `#CACHE_TYPE#` / `#CACHE_PREFIX#` / `#CACHE_TAG_PREFIX#` | 缓存配置（file 或 redis），前缀含随机值用于多实例隔离 |
 | `#RB_HOST#` / `#RB_PORT#` / `#RB_PWD#` / `#RB_SELECT#` | Redis 连接信息 |
@@ -153,4 +154,4 @@ Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → 
 - **数据库不存在时自动创建**：按 `utf8mb4` / `utf8mb4_general_ci` 字符集执行 `CREATE DATABASE IF NOT EXISTS`。
 - **管理员账户**：收尾阶段清空 `system_admin` 后写入 id=1 的超级管理员（账号为步骤3填写，密码经 `PASSWORD_BCRYPT` 加密，角色 `roles=1`）。
 - **站点域名写入**：收尾阶段将安装访问域名以 JSON 字符串形式更新到 `system_config` 的 `site_url`（与系统配置读取侧 `json_decode` 约定一致）。
-- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7（推荐 8.0；5.7 需关闭严格 sql_mode），Redis 扩展（选择 redis 缓存时必需）。
+- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7（推荐 8.0，安装时可保留严格模式），Redis 扩展（选择 redis 缓存时必需）。

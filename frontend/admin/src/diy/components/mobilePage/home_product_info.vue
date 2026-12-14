@@ -538,12 +538,14 @@ const indicatorPosition = computed(() => {
 const infoBoxBg = computed(() => {
   const componentBgConfig = configObj.value.componentBgConfig;
   const colorConfig = componentBgConfig && componentBgConfig.colorConfig;
-  const colors = colorConfig && colorConfig.color ? colorConfig.color.map((item) => item.item || '#ffffff') : [];
-  if (!colors.length) return 'linear-gradient(180deg, #ffffff 0%, #ffffff 100%)';
+  // 与 common_wrapper 同一口径：空色值视为未设置，不再兜底白色（与移动端 infoBoxBg 保持一致）
+  const colors = colorConfig && colorConfig.color ? colorConfig.color.map((item) => item.item).filter((c) => c) : [];
+  // 组件样式里有 background 兜底，未设置色值时显式透明，避免预览与真机不一致
+  if (!colors.length) return 'transparent';
   if (colors.length === 1) return colors[0];
   const directionMap = ['90deg', '180deg', '135deg', '200deg'];
-  const direction = componentBgConfig && componentBgConfig.colorDirection ? componentBgConfig.colorDirection.tabVal : 1;
-  return `linear-gradient(${directionMap[direction] || '180deg'}, ${colors[0]} 0%, ${colors[1]} 100%)`;
+  const direction = componentBgConfig && componentBgConfig.colorDirection ? componentBgConfig.colorDirection.tabVal : 0;
+  return `linear-gradient(${directionMap[direction] || '90deg'}, ${colors[0]} 0%, ${colors[1]} 100%)`;
 });
 
 const priceSettings = computed(() => {

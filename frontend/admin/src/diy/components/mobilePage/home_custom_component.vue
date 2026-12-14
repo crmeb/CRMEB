@@ -1,22 +1,20 @@
 <template>
-  <div class="custom-box" v-if="visibleComponents && visibleComponents.length">
+  <div class="custom-box" v-if="configObj && (visibleComponents.length || isListMode)">
     <common_wrapper :config="configObj">
-      <!-- Unified List Mode -->
-      <div v-if="['article', 'coupon', 'goods'].includes(selectTypeValue) && listData.length > 0">
-        <div class="custom-box-list" :style="getContainerStyle(currentDisplayMode, currentColumnStyle)">
+      <!-- 列表模式：文章/优惠券/商品按「布局设置」渲染；暂无数据时用占位项演示当前布局 -->
+      <div v-if="isListMode">
+        <div class="custom-box-list" :style="getContainerStyle(currentDisplayMode)">
           <div
-            v-for="(dataItem, dataIndex) in listData"
+            v-for="(dataItem, dataIndex) in previewItems"
             :key="dataIndex"
-            :style="getWrapperStyle(currentDisplayMode, currentColumnStyle)"
+            :style="getWrapperStyle(currentDisplayMode)"
           >
-            <div
-              class="home_custom_component"
-              :style="{
-                background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
-                ...getDataWrapperStyle(),
-              }"
-            >
-              <div :style="getItemStyle(currentDisplayMode, currentColumnStyle)">
+            <div class="home_custom_component" :style="getDataWrapperStyle()">
+              <div :style="getItemStyle()">
+                <!-- 未设计组件时也按当前布局铺占位卡片，方便直接看到排列效果 -->
+                <div v-if="!visibleComponents.length" class="empty-design-cell">
+                  <img :src="__asset_shan_0" />
+                </div>
                 <div v-for="item in visibleComponents" :key="item.id" :style="getComponentStyle(item.style)">
                   <!-- Picture -->
                   <img
@@ -37,7 +35,7 @@
                     <span
                       class="mb-iconfont"
                       :class="item.propValue.class"
-                      :style="{ fontSize: item.propValue.size * contentScale + 'px', color: item.propValue.color }"
+                      :style="{ fontSize: item.propValue.size * renderScale + 'px', color: item.propValue.color }"
                     ></span>
                   </div>
 
@@ -48,8 +46,8 @@
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: item.propValue.width ? item.propValue.width * contentScale + 'px' : '100%',
-                      height: item.propValue.height ? item.propValue.height * contentScale + 'px' : '100%',
+                      width: item.propValue.width ? item.propValue.width * renderScale + 'px' : '100%',
+                      height: item.propValue.height ? item.propValue.height * renderScale + 'px' : '100%',
                     }"
                   >
                     <div :style="getLineStyle(item.propValue)"></div>
@@ -66,13 +64,7 @@
 
       <!-- Default Mode (Single/Design Preview) -->
       <div v-else style="width: 100%">
-        <div
-          class="home_custom_component"
-          :style="{
-            background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
-            ...getDataWrapperStyle(),
-          }"
-        >
+        <div class="home_custom_component" :style="getDataWrapperStyle()">
           <div :style="getItemStyle()">
             <div v-for="item in visibleComponents" :key="item.id" :style="getComponentStyle(item.style)">
               <!-- Picture -->
@@ -95,7 +87,7 @@
                 <span
                   class="mb-iconfont"
                   :class="item.propValue.class"
-                  :style="{ fontSize: item.propValue.size * contentScale + 'px', color: item.propValue.color }"
+                  :style="{ fontSize: item.propValue.size * renderScale + 'px', color: item.propValue.color }"
                 ></span>
               </div>
 
@@ -128,10 +120,11 @@ export const getDefaultConfig = (num) => ({
   name: 'customComponent',
   timestamp: num,
   messageTitle: '信息设置',
+  layoutTitle: '布局设置',
   dataTitle: '数据设置',
   designTitle: '组件设计',
   commonTitle: '通用样式',
-  dataStyleTitle: '数据样式',
+  dataStyleTitle: '组件样式',
   setUp: {
     tabVal: 0,
   },
@@ -403,6 +396,25 @@ export const getDefaultConfig = (num) => ({
       color: [{ item: '#e5e5e5' }],
     },
   },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+  },
   moduleColor: {
     title: '组件背景',
     default: [
@@ -511,6 +523,17 @@ const currentColumnStyle = computed(() => {
   return null;
 });
 
+// 文章/优惠券/商品为列表模式，始终按「布局设置」渲染（无数据时用占位项演示布局）
+const isListMode = computed(() => ['article', 'coupon', 'goods'].includes(selectTypeValue.value));
+
+// 排列方式：1列 ~ 4列
+const columnCount = computed(() => {
+  const columnStyle = currentColumnStyle.value;
+  if (!columnStyle) return 1;
+  const tabVal = Number(columnStyle.tabVal) || 0;
+  return tabVal >= 0 && tabVal <= 3 ? tabVal + 1 : 1;
+});
+
 // List of components (Picture, Text, etc.)
 const customComponents = computed(() => {
   return configObj.value.customComponents;
@@ -520,6 +543,9 @@ const visibleComponents = computed(() => {
   if (!customComponents.value || !customComponents.value.list) return [];
   return customComponents.value.list.filter((item) => !item.isHidden);
 });
+
+// 设计画布高度：未设计组件时给一个兜底高度，保证布局预览仍能撑出卡片
+const designHeight = computed(() => Number(customComponents.value?.canvasHeight) || 380);
 
 const articleDisplayMode = computed(() => {
   return configObj.value.articleDisplayMode;
@@ -679,14 +705,43 @@ const contentScale = computed(() => {
 
 const bottomBgColor = ref('');
 const configObj = ref({});
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const bgRadius = ref(0);
 const listData = ref([]);
 const lastArticleParams = ref(null);
 const lastCouponParams = ref(null);
 const lastGoodsParams = ref(null);
 const lastSelectType = ref('');
+
+// 单个卡片的缩放比例：内容按列宽等比缩小，保证 2/3/4 列时卡片内容与列宽一致
+// 单列时保持原有缩放；多列时再扣除卡片自身左右外边距/内边距/边框，避免溢出相邻列
+const renderScale = computed(() => {
+  if (columnCount.value <= 1) return contentScale.value;
+  const { marginDataConfig, paddingDataConfig, borderDataConfig } = configObj.value;
+  let horizontalSpacing = 0;
+  if (marginDataConfig) {
+    horizontalSpacing += marginDataConfig.isAll
+      ? (marginDataConfig.valList[1].val || 0) + (marginDataConfig.valList[3].val || 0)
+      : (marginDataConfig.val || 0) * 2;
+  }
+  if (paddingDataConfig) {
+    horizontalSpacing += paddingDataConfig.isAll
+      ? (paddingDataConfig.valList[1].val || 0) + (paddingDataConfig.valList[3].val || 0)
+      : (paddingDataConfig.val || 0) * 2;
+  }
+  if (borderDataConfig && borderDataConfig.tabVal) {
+    horizontalSpacing += (borderDataConfig.widthConfig.val || 0) * 2;
+  }
+  const cellWidth = (375 * contentScale.value) / columnCount.value;
+  return Math.max(cellWidth - horizontalSpacing, 0) / 375;
+});
+
+// 预览数据：有真实数据用真实数据；暂无数据时按当前列数与展示方式铺占位项——
+// 纵向平铺铺两行以体现换行效果，横向滑动只铺一行
+const previewItems = computed(() => {
+  if (listData.value.length) return listData.value;
+  const rows = Number(currentDisplayMode.value?.tabVal) === 1 ? 1 : 2;
+  return new Array(columnCount.value * rows).fill(null);
+});
 
 watch(
   () => props.num,
@@ -718,14 +773,19 @@ onMounted(() => {
 function setConfig(data) {
   if (!data) return;
   configObj.value = data;
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   // for (let key in defaultConfig) {
   //   if (configObj.value[key] === undefined) {
   //     this.$set(configObj.value, key, JSON.parse(JSON.stringify(defaultConfig[key])));
   //   }
   // }
   bottomBgColor.value = configObj.value.bottomBgColor.color[0].item;
-  bgColorLeft.value = data.moduleColor.color[0].item;
-  bgColorRight.value = data.moduleColor.color[1].item;
   if (selectTypeValue.value === 'article') {
     fetchArticleList();
   } else if (selectTypeValue.value === 'coupon') {
@@ -855,46 +915,35 @@ function getSelectTitle(config) {
   return item ? item.title : '全部';
 }
 
-function getContainerStyle(displayMode, columnStyle) {
+// 展示方式：纵向平铺换行排列，横向滑动单行滚动
+function getContainerStyle(displayMode) {
   const style = {
     position: 'relative',
     width: '100%',
+    display: 'flex',
   };
-  if (displayMode && displayMode.tabVal === 1) {
-    // Horizontal Scroll
-    style.display = 'flex';
+  if (Number(displayMode?.tabVal) === 1) {
     style.overflowX = 'auto';
     style.overflowY = 'hidden';
     style.flexWrap = 'nowrap';
   } else {
-    style.display = 'flex';
     style.flexWrap = 'wrap';
   }
   return style;
 }
 
-function getWrapperStyle(displayMode, columnStyle) {
+// 排列方式：单列占比 = 100 / 列数
+function getWrapperStyle(displayMode) {
   const style = {
-    width: '100%',
+    width: `${100 / columnCount.value}%`,
   };
-  if (displayMode && displayMode.tabVal === 1) {
+  if (Number(displayMode?.tabVal) === 1) {
     style.flexShrink = 0;
-    if (columnStyle) {
-      const colCount = columnStyle.tabVal + 1;
-      style.width = `${100 / colCount}%`;
-    } else {
-      style.width = '200px';
-    }
-  } else {
-    if (columnStyle) {
-      const colCount = columnStyle.tabVal + 1;
-      style.width = `${100 / colCount}%`;
-    }
   }
   return style;
 }
 
-function getItemStyle(displayMode, columnStyle) {
+function getItemStyle() {
   const { marginConfig, paddingConfig, borderConfig, marginDataConfig, paddingDataConfig, borderDataConfig } =
     configObj.value;
 
@@ -941,8 +990,8 @@ function getItemStyle(displayMode, columnStyle) {
   }
 
   const canvasHeight =
-    (customComponents.value.canvasHeight * contentScale.value || 0) +
-    borderWidth * contentScale.value +
+    (designHeight.value * renderScale.value || 0) +
+    borderWidth * renderScale.value +
     marginHeight + // Margin/Padding should not be scaled if they are in px, but here we scale wrapper, so... wait.
     paddingHeight +
     'px';
@@ -952,11 +1001,10 @@ function getItemStyle(displayMode, columnStyle) {
   // External margins/paddings are usually fixed px in mobile config.
   // However, if we want the total height to reflect the scaled content + spacing:
 
-  const totalHeight =
-    customComponents.value.canvasHeight * contentScale.value + borderWidth + marginHeight + paddingHeight;
+  const totalHeight = designHeight.value * renderScale.value + borderWidth + marginHeight + paddingHeight;
 
   const style = {
-    height: customComponents.value.canvasHeight * contentScale.value + 'px', // Set height to content height
+    height: designHeight.value * renderScale.value + 'px', // Set height to content height
     position: 'relative',
     boxSizing: 'border-box',
     width: '100%',
@@ -1009,29 +1057,39 @@ function getDataWrapperStyle() {
     }
   }
 
-  // Background
+  // 组件样式背景（卡片背景）：支持颜色渐变与图片，是超级组件唯一的背景入口
+  let hasComponentBg = false;
   if (componentBgDataConfig) {
     if (componentBgDataConfig.tabVal === 0) {
-      // Color
-      const colorList = componentBgDataConfig.colorConfig.color;
-      if (colorList && colorList.length > 0) {
-        style.background = `linear-gradient(${
-          componentBgDataConfig.colorDirection.tabVal === 0
-            ? '90deg'
-            : componentBgDataConfig.colorDirection.tabVal === 1
-            ? '180deg'
-            : componentBgDataConfig.colorDirection.tabVal === 2
-            ? '135deg'
-            : '45deg'
-        }, ${colorList[0].item} 0%, ${colorList[1] ? colorList[1].item : colorList[0].item} 100%)`;
+      // Color：空色值视为未设置，避免拼出非法渐变导致整块背景失效
+      const colors = (componentBgDataConfig.colorConfig?.color || []).map((c) => c.item).filter((c) => c);
+      if (colors.length) {
+        const direction = componentBgDataConfig.colorDirection?.tabVal;
+        style.background =
+          colors.length >= 2
+            ? `linear-gradient(${
+                direction === 0 ? '90deg' : direction === 1 ? '180deg' : direction === 2 ? '135deg' : '45deg'
+              }, ${colors[0]} 0%, ${colors[1]} 100%)`
+            : colors[0];
+        hasComponentBg = true;
       }
-    } else {
+    } else if (componentBgDataConfig.imageConfig?.url) {
       // Image
-      if (componentBgDataConfig.imageConfig.url) {
-        style.backgroundImage = `url(${componentBgDataConfig.imageConfig.url})`;
-        style.backgroundSize = '100% 100%';
-        style.backgroundRepeat = 'no-repeat';
-      }
+      style.backgroundImage = `url(${componentBgDataConfig.imageConfig.url})`;
+      style.backgroundSize = '100% 100%';
+      style.backgroundRepeat = 'no-repeat';
+      hasComponentBg = true;
+    }
+  }
+
+  // 「内容区背景」入口已下线，仅在组件样式背景未设置时兜底历史模板的 bgColor（与移动端 customComponent 保持一致）
+  if (!hasComponentBg) {
+    const contentColors = (configObj.value.bgColor?.color || []).map((c) => c.item).filter((c) => c);
+    if (contentColors.length) {
+      style.background =
+        contentColors.length >= 2
+          ? `linear-gradient(90deg, ${contentColors[0]} 0%, ${contentColors[contentColors.length - 1]} 100%)`
+          : contentColors[0];
     }
   }
 
@@ -1057,7 +1115,7 @@ function getDataWrapperStyle() {
 
 function getComponentStyle(style) {
   if (!style) return {};
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   return {
     position: 'absolute',
     top: style.top * scale + 'px',
@@ -1071,7 +1129,7 @@ function getComponentStyle(style) {
 }
 
 function getPictureStyle(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const style = {
     width: '100%',
     height: '100%',
@@ -1102,7 +1160,7 @@ function getPictureStyle(propValue) {
 }
 
 function getIconStyle(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const style = {
     display: 'flex',
     justifyContent: propValue.iconAlign || 'center',
@@ -1148,7 +1206,7 @@ function getIconStyle(propValue) {
 }
 
 function getTextStyle(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const style = {
     width: '100%',
     fontSize: propValue.fontSize * scale + 'px',
@@ -1179,7 +1237,7 @@ function getTextStyle(propValue) {
 }
 
 function getTextBg(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const style = {
     height: '100%',
     padding: `${(propValue.paddingTop || 0) * scale}px ${(propValue.paddingRight || 0) * scale}px ${
@@ -1220,7 +1278,7 @@ function getTextBg(propValue) {
 }
 
 function getPanelStyle(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const style = {
     width: '100%',
     height: '100%',
@@ -1268,7 +1326,7 @@ function getPanelStyle(propValue) {
 }
 
 function getLineStyle(propValue) {
-  const scale = contentScale.value;
+  const scale = renderScale.value;
   const height = (propValue.height || 0) * scale;
   return {
     width: propValue.direction === 'vertical' ? '0px' : '100%',
@@ -1284,6 +1342,8 @@ function getDisplayText(item, dataItem) {
     if (selectTypeValue.value === 'article') {
       // Article mapping
       if (field === 'title') return dataItem.title;
+      if (field === 'id') return dataItem.id;
+      if (field === 'cid_name') return dataItem.cid_name;
       if (field === 'visit') return dataItem.visit;
       if (field === 'add_time') return dataItem.add_time;
       if (field === 'synopsis') return dataItem.synopsis;
@@ -1291,6 +1351,7 @@ function getDisplayText(item, dataItem) {
       // Coupon mapping
       const field = item.propValue.fieldType;
       if (field === 'coupon_title') return dataItem.coupon_title || dataItem.title;
+      if (field === 'id') return dataItem.id;
       if (field === 'coupon_price') return dataItem.coupon_price;
       if (field === 'use_min_price') return dataItem.use_min_price;
       if (field === 'coupon_time') return dataItem.coupon_time;
@@ -1301,24 +1362,24 @@ function getDisplayText(item, dataItem) {
       if (field === 'receive_count') return dataItem.receive_count;
       if (field === 'add_time') return dataItem.add_time;
     } else if (selectTypeValue.value === 'goods') {
-      // Goods mapping
-      if (field === 'store_name') return dataItem.store_name;
+      // Goods mapping（字段取自中台商品表 eb_product_center：name/intro/original_price/views）
+      if (field === 'name' || field === 'store_name') return dataItem.name;
       if (field === 'id') return dataItem.id;
       if (field === 'image') return dataItem.image;
-      if (field === 'store_info') return dataItem.store_info;
+      if (field === 'store_info') return dataItem.intro;
       if (field === 'unit_name') return dataItem.unit_name;
       if (field === 'cate_name') return dataItem.cate_name;
       if (field === 'label_name') return dataItem.label_name;
       if (field === 'stock') return dataItem.stock;
       if (field === 'price') return dataItem.price;
-      if (field === 'max_price') return dataItem.max_price;
-      if (field === 'min_price') return dataItem.min_price;
-      if (field === 'ot_price') return dataItem.ot_price;
-      if (field === 'max_ot_price') return dataItem.max_ot_price;
-      if (field === 'min_ot_price') return dataItem.min_ot_price;
+      if (field === 'max_price') return dataItem.price;
+      if (field === 'min_price') return dataItem.price;
+      if (field === 'ot_price') return dataItem.original_price;
+      if (field === 'max_ot_price') return dataItem.original_price;
+      if (field === 'min_ot_price') return dataItem.original_price;
       if (field === 'min_qty') return dataItem.min_qty;
       if (field === 'sales') return dataItem.sales;
-      if (field === 'browse') return dataItem.browse;
+      if (field === 'browse') return dataItem.views;
       if (field === 'add_time') return dataItem.add_time;
     }
   }
@@ -1330,7 +1391,7 @@ function getDisplayText(item, dataItem) {
 
 function getPictureUrl(item, dataItem) {
   const field = item.propValue.fieldType;
-  if (field && !item.propValue.url && dataItem.image) {
+  if (field && !item.propValue.url && dataItem && dataItem.image) {
     return dataItem.image;
   }
   return item.propValue.url || __asset_shan_0;
@@ -1401,6 +1462,19 @@ function getPictureUrl(item, dataItem) {
         }
       }
     }
+  }
+}
+// 未设计组件时，列表模式下每列的占位内容
+.empty-design-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  img {
+    width: 48px;
+    height: 36px;
+    opacity: 0.6;
   }
 }
 .custom-component-box {

@@ -378,9 +378,8 @@ function getPanelStyle(propValue) {
 function getDisplayText(item) {
   if (item.propValue.fieldType) {
     const field = currentFieldList.value.find((f) => f.value === item.propValue.fieldType);
-    const label = field ? field.label : '';
-    const title = item.propValue.text || '';
-    return title ? `${title}${label}` : label;
+    // 取数据信息时移动端只渲染字段值，画布不再拼接自定义文本
+    return field ? field.label : item.propValue.text || '';
   }
   return item.propValue.text || '';
 }
@@ -699,13 +698,17 @@ function handleMove(index, type) {
   emit('move', { index, type });
 }
 function getShapeStyle(item) {
-  const style = item.style;
+  // 兼容缺失 style 的历史数据，避免单个组件取值异常导致整个设计画布渲染失败
+  const style = item.style || {};
   const isLine = item.component === 'Line';
+  const top = Number(style.top) || 0;
+  const width = Number(style.width) || 100;
+  const height = Number(style.height) || (isLine ? 2 : 100);
   return {
-    top: (isLine ? Number(style.top) - 5 : style.top) + 'px',
-    left: style.left + 'px',
-    width: style.width + 'px',
-    height: (isLine ? Number(style.height) + 10 : style.height) + 'px',
+    top: (isLine ? top - 5 : top) + 'px',
+    left: (Number(style.left) || 0) + 'px',
+    width: width + 'px',
+    height: (isLine ? height + 10 : height) + 'px',
     zIndex: style.zIndex,
     transform: `rotate(${style.rotate || 0}deg)`,
   };

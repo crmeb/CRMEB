@@ -1,11 +1,13 @@
 <template>
   <div>
     <el-card :bordered="false" shadow="never" class="ivu-mt">
-      <el-row class="action-row mb14">
-        <el-col :span="24">
-          <el-button v-auth="['setting-service-personnel']" type="primary" @click="add" class="mr10">添加服务人员</el-button>
-        </el-col>
-      </el-row>
+      <div class="action-row acea-row row-middle mb14">
+        <el-button v-auth="['setting-service-personnel']" type="primary" @click="add" class="mr14">添加配送员</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          配送员：订单配送发货时可选择为送货人，本人也可在移动端核销配送订单；隐藏后不再出现在选择列表中。
+        </span>
+      </div>
       <el-table :data="data1"
         v-loading="loading"
         highlight-current-row
@@ -23,7 +25,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="名称" min-width="130">
+        <el-table-column label="配送员名称" min-width="130">
           <template #default="scope">
             <span>{{ scope.row.nickname }}</span>
           </template>
@@ -56,7 +58,7 @@
           <template #default="scope">
             <a @click="edit(scope.row)">编辑</a>
             <el-divider direction="vertical"></el-divider>
-            <a v-db-click @click="del(scope.row, '删除服务人员', scope.$index)">删除</a>
+            <a v-db-click @click="del(scope.row, '删除配送员', scope.$index)">删除</a>
           </template>
         </el-table-column>
       </el-table>

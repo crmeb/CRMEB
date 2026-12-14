@@ -176,6 +176,7 @@ onLaunch(async (option) => {
         let value = Object.keys(res.data)[0];
         Cache.set("locale", Object.keys(res.data)[0]);
         i18n.global.setLocaleMessage(value, res.data[value]);
+        i18n.global.locale = value;
         uni.setStorageSync("localeJson", res.data);
       });
     }

@@ -22,7 +22,13 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt mt16">
-      <el-button type="primary" class="action-row" @click="openParamAdd">添加商品参数</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button type="primary" class="mr14" @click="openParamAdd">添加商品参数</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          商品参数模板用于商品详情页展示参数信息，编辑商品时选择模板会自动带入参数名称与参数值，可再按需调整。
+        </span>
+      </div>
       <el-table ref="tableRef"
         :data="tableList"
         v-loading="loading"

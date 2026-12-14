@@ -519,7 +519,7 @@ uni.navigateTo({
 
 ### 7.1 事件触发
 
-[CenterProductServices::getDetail() L731-748](../../../../../backend/app/services/product/CenterProductServices.php#L731) 组装完基础 storeInfo 后触发事件，扩展模块监听器向 `extensions` 与 `display_sections` 注入字段：
+[CenterProductServices::getDetail()](../../../../../backend/app/services/product/CenterProductServices.php#L886) 组装完基础 storeInfo 后触发事件，扩展模块监听器向 `extensions` 与 `display_sections` 注入字段：
 
 ```php
 $extensions = [];
@@ -537,6 +537,8 @@ $eventData = [
 ];
 event('ProductDetailExtend', $eventData);
 ```
+
+商品边框监听器可按 `product_id` 匹配活动，并写入 `$eventData['extensions']['product_card']['image_border']`。详情响应通过 `storeInfo.extensions.product_card.image_border` 下发非空 URL，`productInfo.vue` 将其叠加在轮播图片上。视频和图片预览仍使用原素材。
 
 ### 7.2 已实现的监听器清单
 
@@ -811,7 +813,7 @@ public function handle($event): void
 
 `cart_button` 字段必须由 `cart_strategy.cart_mode` 决定（direct=0/cart=1），不可再用 custom_form/is_virtual/presale 旧逻辑判断。
 
-CenterProductServices 共 5 处 cart_button 计算（getDetail / buildDefaultPageConfig / getProducts 列表 / productDetail / getUserList）需统一走 `getCartModeByType()` 辅助方法（带静态缓存），否则带自定义表单的 normal 商品会错误隐藏加入购物车按钮。
+CenterProductServices 共 5 处 cart_button 计算（getDetail / buildDefaultPageConfig / getProducts 列表 / productDetail / getStorefrontProductList）需统一走 `getCartModeByType()` 辅助方法（带静态缓存），否则带自定义表单的 normal 商品会错误隐藏加入购物车按钮。
 
 ### 11.7 visible 与 isHide 控制权分离
 

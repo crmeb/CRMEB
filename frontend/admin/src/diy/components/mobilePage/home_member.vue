@@ -477,12 +477,18 @@ export const getDefaultConfig = (num) => ({
   styleConfig: {
     title: '选择风格',
     tabVal: 0,
-    tabList: [{ name: '样式一' }, { name: '样式二' }, { name: '样式三' }, { name: '样式四' }, { name: '样式五' }],
+    tabList: [
+      { name: '头像居左' },
+      { name: '头像居右' },
+      { name: '头像居上' },
+      { name: '左右分栏' },
+      { name: '头像悬浮' },
+    ],
   },
   memberStyleConfig: {
     title: '会员样式',
     tabVal: 0,
-    tabList: [{ name: '样式一' }, { name: '样式二' }, { name: '样式三' }, { name: '样式四' }],
+    tabList: [{ name: '权益列表' }, { name: '权益卡片' }, { name: '开通引导' }, { name: '余额提现' }],
   },
   menuConfig: {
     title: '最多可添加2张图片，建议宽度40 * 40px',

@@ -1,26 +1,11 @@
+<!-- @FileDescription: 装修主题选择图标，复用菜单管理的图标选择弹窗（商城图标库） -->
 <template>
-  <el-dialog v-model="visible" width="640px" title="选择图标" append-to-body>
-    <div class="icon-selector">
-      <div class="search-box">
-        <el-input v-model="searchText" placeholder="搜索图标名称" prefix-icon="Search" clearable></el-input>
-      </div>
-      <div class="icon-list">
-        <div
-          class="icon-item"
-          v-for="(item, index) in filteredIcons"
-          :key="index"
-          :title="item.name"
-          @click="selectIcon(item)"
-        >
-          <span :class="['mb-iconfont', cssPrefix + item.font_class]"></span>
-        </div>
-      </div>
-    </div>
-  </el-dialog>
+  <SelectIcon v-model="visible" mode="mobile" :icons="mobileIcons" @select="handleSelect" />
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
+import SelectIcon from '@/components/selectIcon/index.vue';
 import iconData from '@/styles/font/mobile.json';
 
 defineOptions({ name: 'c_icon_select' });
@@ -28,68 +13,21 @@ defineOptions({ name: 'c_icon_select' });
 const emit = defineEmits(['select']);
 
 const visible = ref(false);
-const searchText = ref('');
-const icons = ref([]);
-const cssPrefix = ref('icon-');
-
-icons.value = iconData.glyphs || [];
-cssPrefix.value = iconData.css_prefix_text || 'icon-';
-
-const filteredIcons = computed(() => {
-  if (!searchText.value) {
-    return icons.value;
-  }
-  const lower = searchText.value.toLowerCase();
-  return icons.value.filter(
-    (item) => item.name.toLowerCase().includes(lower) || item.font_class.toLowerCase().includes(lower),
-  );
-});
+const cssPrefix = iconData.css_prefix_text || 'icon-';
+// 主题图标使用移动端同一套 iconfont（项目 993865），H5 端才能正常渲染
+const mobileIcons = (iconData.glyphs || []).map((item) => ({
+  value: cssPrefix + item.font_class,
+  name: item.name,
+  source: 'mobile',
+  fontClass: 'mb-iconfont',
+}));
 
 function show() {
   visible.value = true;
 }
-function selectIcon(item) {
-  emit('select', cssPrefix.value + item.font_class);
-  visible.value = false;
+function handleSelect(icon) {
+  emit('select', icon);
 }
 
 defineExpose({ show });
 </script>
-
-<style scoped lang="scss">
-.icon-selector {
-  .search-box {
-    margin-bottom: 12px;
-  }
-  .icon-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-    gap: 4px;
-    max-height: 420px;
-    overflow-y: auto;
-    border: 1px solid var(--el-border-color-lighter);
-    padding: 8px;
-    border-radius: 4px;
-
-    .icon-item {
-      aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: all 0.2s;
-
-      // .mb-iconfont 全局默认 font-size:16px，直接命中图标，必须在图标上覆盖
-      .mb-iconfont {
-        font-size: 30px;
-      }
-
-      &:hover {
-        background-color: var(--prev-color-primary-light-9);
-        color: var(--prev-color-primary);
-      }
-    }
-  }
-}
-</style>

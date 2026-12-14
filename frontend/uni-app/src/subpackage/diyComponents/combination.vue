@@ -388,7 +388,18 @@ const boxContentStyle = computed(() => {
   }
   return {
     borderRadius,
-    background: `linear-gradient(90deg, ${props.dataConfig.moduleColor.color[0].item} 0%, ${props.dataConfig.moduleColor.color[1].item} 100%)`,
+    background: (() => {
+      const bc = props.dataConfig.bgColor;
+      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
+      const mc = props.dataConfig.moduleColor;
+      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+      const colors = bcColors.length ? bcColors : mcColors;
+      return colors.length >= 2
+        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
+        : colors.length === 1
+          ? colors[0]
+          : "";
+    })(),
   };
 });
 /*商品模板*/

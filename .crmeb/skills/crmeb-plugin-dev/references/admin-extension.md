@@ -18,6 +18,10 @@ frontend/admin/dist/static/extensions/<key>/app.umd.css
 
 宿主加载 JavaScript 全局变量 `window.__ext_<key>`，并向扩展组件传入 `section`、`action`、`params`。具体导出形式应参考当前能正常工作的相近扩展，并进行验证。
 
+## 打包
+
+按照[插件开发规范第 33 条](../../../rules/插件开发规范.md#六生命周期与交付强约束)，准备临时打包目录时，将 `frontend/admin/src/pages/plugin/<key>/` 内对应本次构建的文件按原相对路径复制到插件包的 `./frontend/src/`。保留插件根目录中的 `plugin.json` 及 `./frontend/dist/`，从临时目录生成 ZIP。封包后核对 `./frontend/src/` 下的入口、页面、路由和接口文件，以及 `./frontend/dist/` 下的 JS 和 CSS。
+
 ## 后端部署
 
 当资源需要随插件状态变化时，将可分发文件保存在模块根下的 `./frontend/dist/` 中，并让 Installer 将其复制到：

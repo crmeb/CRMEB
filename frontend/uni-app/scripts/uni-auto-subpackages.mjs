@@ -31,6 +31,8 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PAGES_JSON_PATH = path.join(ROOT, 'src', 'pages.json');
 const MODULES_DIR = path.join(ROOT, 'src', 'pages-modules');
 const MODULES_ROOT_PREFIX = 'pages-modules';
+// Vite 重载配置会重新执行本模块，fs 上的拦截器仍留在同一个进程。
+const PAGES_JSON_READERS = Symbol.for('crmeb.uni-auto-subpackages.readers');
 // uni jsonJs 插件把虚拟模块 pages-json-js 解析为 <src>/pages-json-js，dev 下用于失效路由模块
 const PAGES_JSON_JS_IDS = [path.join(ROOT, 'src', 'pages-json-js')];
 // 模块内不参与页面注册的目录，与 scripts/check-naming.mjs 的 ROLE_DIRS 对齐
@@ -111,8 +113,11 @@ const stripComments = (s) => s.replace(/\/\/[^\n\r]*/g, '').replace(/\/\*[\s\S]*
 function injectSubPackages(text, entries) {
 	const tree = parseTree(text);
 	if (!tree || tree.type !== 'object') return text;
-	const snippet = entries.map((e) => JSON.stringify(e, null, 2)).join(',\n');
 	const prop = findNodeAtLocation(tree, ['subPackages']);
+	const existingRoots = new Set((prop?.children || []).map((node) => findNodeAtLocation(node, ['root'])?.value));
+	const additions = entries.filter(({ root }) => !existingRoots.has(root));
+	if (additions.length === 0) return text;
+	const snippet = additions.map((entry) => JSON.stringify(entry, null, 2)).join(',\n');
 	if (!prop) {
 		// 系统配置没有 subPackages 时在根对象末尾追加属性（当前工程不适用，仅兜底）
 		const closeIdx = tree.offset + tree.length - 1;
@@ -142,8 +147,8 @@ function verifyMerged(mergedText, entries) {
 	const value = parse(mergedText, errors, { allowTrailingComma: true, disallowComments: false });
 	if (errors.length || !value || !Array.isArray(value.subPackages)) return false;
 	return entries.every((e) => {
-		const found = value.subPackages.find((v) => v && v.root === e.root);
-		return !!found && Array.isArray(found.pages) && found.pages.length === e.pages.length;
+		const matches = value.subPackages.filter((v) => v && v.root === e.root);
+		return matches.length === 1 && Array.isArray(matches[0].pages) && matches[0].pages.length === e.pages.length;
 	});
 }
 
@@ -159,17 +164,22 @@ export function mergePagesJsonText(originalText) {
 	return merged;
 }
 
-let installed = false;
-
 /**
  * 安装 fs.readFileSync 拦截：精确匹配 src/pages.json 的字符串读取，
  * 返回合并了 pages-modules 分包的文本；其余读取零开销透传。
  * 必须在 uni() 插件首次读取 pages.json 之前调用（vite.config.js 配置体内、return 之前）。
  */
 export function installAutoSubpackages() {
-	if (installed) return;
-	installed = true;
 	if (!fs.existsSync(PAGES_JSON_PATH)) return;
+	const readers = (fs[PAGES_JSON_READERS] ??= new Map());
+	const installed = readers.get(PAGES_JSON_PATH);
+	if (installed) {
+		installed.merge = mergePagesJsonText;
+		return;
+	}
+	const reader = { merge: mergePagesJsonText };
+	readers.set(PAGES_JSON_PATH, reader);
+
 	const origReadFileSync = fs.readFileSync;
 	const isPagesJson = (file) => {
 		try {
@@ -182,7 +192,7 @@ export function installAutoSubpackages() {
 		const content = origReadFileSync.call(fs, file, options);
 		if (typeof content === 'string' && isPagesJson(file)) {
 			try {
-				return mergePagesJsonText(content);
+				return reader.merge(content);
 			} catch (e) {
 				console.warn(`[uni-auto-subpackages] 合并失败，回退原始 pages.json：${e && e.message}`);
 				return content;

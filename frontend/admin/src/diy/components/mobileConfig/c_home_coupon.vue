@@ -8,6 +8,8 @@
         :configNme="item.configNme"
         :key="key"
         @getConfig="getConfig"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -35,15 +37,18 @@ const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
 const rCom = ref([
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
 ]);
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
+  {
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
@@ -109,6 +114,10 @@ const moduleColorStyle2 = [
 ];
 const currencyStyle = [
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'c_common_style',
   },
@@ -135,10 +144,6 @@ watch(
   (nVal, oVal) => {
     setUp = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -168,10 +173,6 @@ watch(
     type = nVal;
     var arr = [
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -187,10 +188,6 @@ watch(
   (nVal, oVal) => {
     type2 = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -210,6 +207,13 @@ onMounted(() => {
 });
 function patchConfig(data) {
   if (!data) return data;
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   if (!data.paddingConfig) {
     data['paddingConfig'] = {
       isAll: false,

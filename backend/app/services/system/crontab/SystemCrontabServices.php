@@ -11,6 +11,7 @@
 namespace app\services\system\crontab;
 
 use app\dao\system\crontab\SystemCrontabDao;
+use app\jobs\QueueHeartbeatJob;
 use crmeb\basic\BaseService;
 use crmeb\exceptions\AdminException;
 use think\facade\Log;
@@ -274,17 +275,35 @@ class SystemCrontabServices extends BaseService
      */
     public function crontabCommandRun()
     {
-        file_put_contents(root_path() . 'runtime/.timer', time());
+        // 启动即写一次心跳：Workerman\Crontab 在整分钟边界才首次触发，不先写会让重启后最多 60 秒无心跳
+        $runtime = root_path() . 'runtime/';
+        $now = time();
+        file_put_contents($runtime . '.timer', $now);
+        file_put_contents($runtime . '.timer_command', $now);
         // 获取 CrontabRunServices 实例
         $crontabRunServices = app()->make(CrontabRunServices::class);
         // 获取子进程派发服务实例
         $processServices = app()->make(CrontabProcessServices::class);
         // 创建一个每秒钟执行一次的定时任务
         new Crontab('*/1 * * * * *', function () use ($crontabRunServices, $processServices) {
-            // 写入时间戳，用于检测定时任务是否正常执行
-            $timerTime = file_get_contents(root_path() . 'runtime/.timer');
-            if ($timerTime < (time() - 60)) {
-                file_put_contents(root_path() . 'runtime/.timer', time());
+            // 心跳按 30 秒节流：进程内记上次写入时间，避免每秒读盘。
+            // .timer 供存活检测，.timer_command 只由命令方式写，供后台区分命令/接口
+            static $lastHeartbeat = 0;
+            $now = time();
+            if ($now - $lastHeartbeat >= 30) {
+                $lastHeartbeat = $now;
+                $runtime = root_path() . 'runtime/';
+                file_put_contents($runtime . '.timer', $now);
+                file_put_contents($runtime . '.timer_command', $now);
+            }
+            // 队列消费探针：每 60 秒投递一次，消费者回写 Redis 心跳，集群与空闲场景都能判定队列是否正常。
+            // 投递放在子进程执行，避免定时任务父进程与 fork 出的子进程共用队列连接。
+            static $lastQueueProbe = 0;
+            if ($now - $lastQueueProbe >= 60) {
+                $lastQueueProbe = $now;
+                $processServices->dispatch('queueHeartbeat', static function () {
+                    QueueHeartbeatJob::dispatch([time()]);
+                });
             }
             // 获取定时任务列表（进程内 30 秒刷新，后台任务配置变更最多延迟 30 秒生效）
             $list = $this->getTaskList();

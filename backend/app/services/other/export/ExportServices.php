@@ -18,12 +18,23 @@ use app\services\product\product\StoreCategoryServices;
 use app\services\product\product\StoreDescriptionServices;
 use app\services\product\CenterProductServices;
 
+use app\services\system\UserPhoneMaskServices;
 use app\services\user\member\MemberCardServices;
 use app\services\user\UserServices;
 use crmeb\services\SpreadsheetExcelService;
 
 class ExportServices extends BaseService
 {
+    /**
+     * 导出表格中的用户手机号脱敏：非超级管理员登录后台时中间四位显示为 ****
+     * @param mixed $phone
+     * @return string
+     */
+    protected function maskPhone($phone): string
+    {
+        return app()->make(UserPhoneMaskServices::class)->maskPhone($phone);
+    }
+
     /**
      * 通过事件代理查询活动数据，避免 app 层直接引用 modules
      * @param string $mode 活动类型（seckill/combination/bargain）
@@ -144,7 +155,7 @@ class ExportServices extends BaseService
                 $one_data = [
                     $item['order_no'],
                     $item['real_name'],
-                    $item['user_phone'],
+                    $this->maskPhone($item['user_phone']),
                     $item['user_address'],
                     $goodsInfo,
                     $item['total_price'],
@@ -211,7 +222,7 @@ class ExportServices extends BaseService
                     'delivery_code' => $delivery['delivery_type'] ?? '',
                     'delivery_id' => $delivery['delivery_id'] ?? '',
                     'real_name' => $item['real_name'],
-                    'user_phone' => $item['user_phone'],
+                    'user_phone' => $this->maskPhone($item['user_phone']),
                     'user_address' => $item['user_address'],
                     'goods_name' => $goodsName ? implode("\n", $goodsName) : '',
                     'pay_price' => $item['pay_price'],

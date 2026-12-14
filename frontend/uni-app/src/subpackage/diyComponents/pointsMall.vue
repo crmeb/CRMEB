@@ -215,13 +215,24 @@ const headerStyle = computed(() => {
     "background-image": background,
   };
 });
+// 取有效色值：内容区背景优先，为空时回退组件背景，空字符串色值直接过滤
+const pickBgColors = (bg, fallback) => {
+  const colors = bg && bg.color ? bg.color.map((c) => c.item).filter((c) => c) : [];
+  if (colors.length) return colors;
+  return fallback && fallback.color
+    ? fallback.color.map((c) => c.item).filter((c) => c)
+    : [];
+};
 const goodsWrapperStyle = computed(() => {
-  let color = props.dataConfig.moduleColor2.color;
-  if (props.dataConfig.styleConfig.tabVal) {
-    color = props.dataConfig.moduleColor.color;
-  }
+  const config = props.dataConfig;
+  const colors = config.styleConfig.tabVal
+    ? pickBgColors(config.bgColor, config.moduleColor)
+    : pickBgColors(config.bgColor2, config.moduleColor2);
+  if (!colors.length) return { "background-image": "" };
+  // 只有一个有效色值时用同色渐变，避免生成非法的渐变色停靠点
+  const endColor = colors[1] || colors[0];
   return {
-    "background-image": `linear-gradient(270deg, ${color[0].item} 0%, ${color[1].item} 100%)`,
+    "background-image": `linear-gradient(270deg, ${colors[0]} 0%, ${endColor} 100%)`,
   };
 });
 const pointsMallStyle = computed(() => {

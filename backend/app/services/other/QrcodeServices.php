@@ -351,10 +351,11 @@ class QrcodeServices extends BaseService
                     'args' => [$data, $page, 280],
                 ]));
                 if (!$res) return false;
-                $res = (string)$res;
-                if (strlen($res) < 100) return 'unpublished';
+                // EasyWeChat 的二进制 Response 不能 (string) 强转（会按 JSON 解析抛异常），需直接取内容
+                $binary = is_object($res) && method_exists($res, 'getContent') ? (string)$res->getContent() : (string)$res;
+                if (strlen($binary) < 100 || str_starts_with(ltrim($binary), '{')) return 'unpublished';
                 $upload = UploadService::init();
-                $res = $upload->to('routine/product')->validate()->setAuthThumb(false)->stream($res, $namePath);
+                $res = $upload->to('routine/product')->validate()->setAuthThumb(false)->stream($binary, $namePath);
                 if ($res === false) {
                     return false;
                 }

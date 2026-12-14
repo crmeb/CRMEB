@@ -405,8 +405,16 @@ class MysqlBackupService
             //备份数据记录
             $result = $db->query("SELECT * FROM `{$table}` LIMIT :MIN, 1000", ['MIN' => intval($start)]);
             foreach ($result as $row) {
-                $row = array_map('addslashes', $row);
-                $sql .= "INSERT INTO `{$table}` VALUES ('" . str_replace(array("\r", "\n"), array('\\r', '\\n'), implode("', '", $row)) . "');\n";
+                $values = [];
+                foreach ($row as $value) {
+                    if ($value === null) {
+                        $values[] = 'NULL';
+                        continue;
+                    }
+                    $value = str_replace(["\r", "\n"], ['\\r', '\\n'], addslashes((string)$value));
+                    $values[] = "'" . $value . "'";
+                }
+                $sql .= "INSERT INTO `{$table}` VALUES (" . implode(', ', $values) . ");\n";
             }
             if (false === $this->write($sql)) {
                 return false;
@@ -490,7 +498,7 @@ class MysqlBackupService
         $size = strlen($sql);
         //由于压缩原因，无法计算出压缩后的长度，这里假设压缩率为50%，
         //一般情况压缩率都会高于50%；
-        $size = $this->config['compress'] ? $size / 2 : $size;
+        $size = $this->config['compress'] ? intdiv($size, 2) : $size;
         $this->open($size);
         return $this->config['compress'] ? @gzwrite($this->fp, $sql) : @fwrite($this->fp, $sql);
     }
@@ -502,7 +510,7 @@ class MysqlBackupService
      */
     private function open(int $size)
     {
-        if ($this->fp) {
+        if (is_resource($this->fp)) {
             $this->size += $size;
             if ($this->size > $this->config['part']) {
                 $this->config['compress'] ? @gzclose($this->fp) : @fclose($this->fp);
@@ -520,7 +528,11 @@ class MysqlBackupService
             } else {
                 $this->fp = @fopen($filename, 'a');
             }
-            $this->size = filesize($filename) + $size;
+            if (!is_resource($this->fp)) {
+                $this->fp = null;
+                throw new AdminException('备份文件创建失败，请检查 backup 目录写入权限');
+            }
+            $this->size = (is_file($filename) ? (int)filesize($filename) : 0) + $size;
         }
     }
 
@@ -547,6 +559,8 @@ class MysqlBackupService
      */
     public function __destruct()
     {
-        $this->config['compress'] ? @gzclose($this->fp) : @fclose($this->fp);
+        if (is_resource($this->fp)) {
+            $this->config['compress'] ? @gzclose($this->fp) : @fclose($this->fp);
+        }
     }
 }

@@ -9,6 +9,8 @@
         :key="key"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -40,14 +42,17 @@ const rCom = ref([
   //   configNme: 'titleLeft',
   // },
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
 ]);
+// 样式风格选择归入样式设置（参考商品列表）
+const styleCard = {
+  components: toolCom.c_card_select,
+  configNme: 'styleConfig',
+  cardTitle: '样式风格',
+  cardDesc: '',
+};
 const oneContent = [
   {
     components: toolCom.c_title,
@@ -268,10 +273,6 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -293,10 +294,6 @@ watch(
       //   components: toolCom.c_title,
       //   configNme: 'titleLeft',
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -320,10 +317,6 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -345,10 +338,6 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -369,10 +358,6 @@ watch(
       //   components: toolCom.c_title,
       //   configNme: 'titleLeft',
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -435,6 +420,8 @@ function getRComContent(arr) {
   }
 }
 function getRComStyle(arr) {
+  // 样式风格选择只随样式设置页签渲染
+  arr = [...arr, styleCard];
   if (type == 0) {
     if (type3 == 0) {
       rCom.value = [...arr, ...oneStyle, ...twoStyle, ...fourStyle, ...commonStyle];

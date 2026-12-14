@@ -352,7 +352,7 @@ class OrderController extends AuthController
     {
         try {
             $detail = $centerServices->getDetailByOrderNo($orderNo);
-            return app('json')->success($detail);
+            return app('json')->success($this->maskUserPhone($detail));
         } catch (\RuntimeException $e) {
             return app('json')->fail($e->getMessage());
         }

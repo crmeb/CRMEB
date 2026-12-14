@@ -717,6 +717,16 @@ class PublicController
 
         // 获取缓存key
         $langData = $langTypeServices->getColumn(['status' => 1, 'is_del' => 0], 'file_name', 'id');
+        // 全部语言都被停用时没有可用语言包，直接返回空数据，避免下面按空数组取下标告警
+        if (!$langData) return app('json')->success([$range => []]);
+        // 语言已停用或未配置时回退到默认语言，并把实际语言返回给客户端，避免客户端一直保留失效语言
+        if (!isset($langData[$typeId])) {
+            $typeId = (int)$langTypeServices->value(['is_default' => 1, 'status' => 1, 'is_del' => 0], 'id');
+            if (!isset($langData[$typeId])) {
+                $typeId = (int)array_key_first($langData);
+            }
+            $range = $langData[$typeId];
+        }
         $langStr = 'api_lang_' . str_replace('-', '_', $langData[$typeId]);
 
         //读取当前语言的语言包

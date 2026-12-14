@@ -6,6 +6,7 @@
         :configObj="configObj"
         ref="childData"
         :configNme="item.configNme"
+        :tabs="item.tabs"
         :key="key"
         @getConfig="getConfig"
         :index="activeIndex"
@@ -35,10 +36,40 @@ const props = defineProps({
 });
 const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
+// 没有内容设置，只保留「样式设置」页签；展示设置（线条样式）并入样式设置
 const rCom = ref([
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
+    tabs: ['样式设置'],
+  },
+  {
+    components: toolCom.c_title,
+    configNme: 'titleLeft',
+  },
+  {
+    components: toolCom.c_radio,
+    configNme: 'lineStyle',
+  },
+  {
+    components: toolCom.c_title,
+    configNme: 'titleRight',
+  },
+  {
+    components: toolCom.c_bg_color,
+    configNme: 'lineColor',
+  },
+  {
+    components: toolCom.c_slider,
+    configNme: 'heightConfig',
+  },
+  {
+    components: toolCom.c_title,
+    configNme: 'titleCurrent',
+  },
+  {
+    components: toolCom.c_common_style,
+    configNme: 'c_common_style',
   },
 ]);
 watch(
@@ -53,50 +84,6 @@ watch(
   configObj,
   (nVal, oVal) => {
     mobildConfigStore.UPDATEARR({ num: props.num, val: nVal });
-  },
-  { deep: true },
-);
-watch(
-  () => configObj.value?.setUp?.tabVal,
-  (nVal, oVal) => {
-    var arr = [rCom.value[0]];
-    if (nVal == 0) {
-      let tempArr = [
-        {
-          components: toolCom.c_title,
-          configNme: 'titleLeft',
-        },
-        {
-          components: toolCom.c_radio,
-          configNme: 'lineStyle',
-        },
-      ];
-      rCom.value = arr.concat(tempArr);
-    } else {
-      let tempArr = [
-        {
-          components: toolCom.c_title,
-          configNme: 'titleRight',
-        },
-        {
-          components: toolCom.c_bg_color,
-          configNme: 'lineColor',
-        },
-        {
-          components: toolCom.c_slider,
-          configNme: 'heightConfig',
-        },
-        {
-          components: toolCom.c_title,
-          configNme: 'titleCurrent',
-        },
-        {
-          components: toolCom.c_common_style,
-          configNme: 'c_common_style',
-        },
-      ];
-      rCom.value = arr.concat(tempArr);
-    }
   },
   { deep: true },
 );

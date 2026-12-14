@@ -19,7 +19,7 @@
       </div>
       <div class="city-list" v-loading="loading">
         <template v-for="(item, index) in cityList" :key="index">
-          <el-popover v-if="item.isShow" placement="top-start" :width="520" trigger="hover" :open-delay="300">
+          <el-popover v-if="item.isShow" placement="top-start" :width="520" :offset="0" trigger="hover" :show-after="500">
             <div class="city-popover__head">
               <span class="city-popover__title">{{ item.name }}</span>
               <span class="city-popover__tip">已选 {{ item.count || 0 }}/{{ item.childNum }}</span>

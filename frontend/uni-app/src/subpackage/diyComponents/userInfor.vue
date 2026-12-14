@@ -351,7 +351,18 @@ const userInfoStyle = computed(() => {
   }
   return {
     "border-radius": borderRadius,
-    background: `linear-gradient(90deg, ${props.dataConfig.moduleColor.color[0].item} 0%, ${props.dataConfig.moduleColor.color[1].item} 100%)`,
+    background: (() => {
+      const bc = props.dataConfig.bgColor;
+      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
+      const mc = props.dataConfig.moduleColor;
+      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+      const colors = bcColors.length ? bcColors : mcColors;
+      return colors.length >= 2
+        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
+        : colors.length === 1
+          ? colors[0]
+          : "";
+    })(),
   };
 });
 
@@ -478,7 +489,7 @@ function colorToRgba(str, n) {
 .userInfor {
   // flex: 1;
   // padding: 28rpx 20rpx;
-  background: #ffffff;
+  // 背景由通用样式控制，未设置时保持透明
 
   .mark {
     position: fixed;

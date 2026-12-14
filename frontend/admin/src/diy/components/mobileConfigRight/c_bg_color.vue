@@ -3,10 +3,15 @@
     <!-- el-col 不传 span 时 Element Plus 默认 span=24（flex:0 0 100% 不收缩），
          在 .c_row-item 里会把第二个色值选择区挤出面板可视区，故用普通 div（参照 single_admin 迁移修复） -->
     <div class="c_row-item" v-if="configData && configData.color && configData.color.length">
-      <div class="c_label">{{ configData.title }}</div>
+      <div class="c_label">{{ label || configData.title }}</div>
       <div class="color-box">
         <div class="color-item" v-for="(color, key) in configData.color" :key="key">
-          <el-color-picker v-model="color.item" @change="changeColor($event, color)" show-alpha=""></el-color-picker>
+          <el-color-picker
+            :model-value="pickerValue(color.item)"
+            @update:model-value="(val) => (color.item = val || '')"
+            @change="changeColor($event, color)"
+            show-alpha
+          ></el-color-picker>
           <el-input class="input" v-model="color.item" />
           <span class="white-space-nowrap" @click="resetBgA(color, index, key)">重置</span>
         </div>
@@ -27,6 +32,11 @@ const props = defineProps({
   },
   configNme: {
     type: String,
+  },
+  // 同一份配置被多处引用时可用 label 覆盖显示名称，不传则沿用配置里的 title
+  label: {
+    type: String,
+    default: '',
   },
 });
 
@@ -56,6 +66,12 @@ function changeColor(e, color) {
     // color.item = 'transparent';
   }
   // emit('getConfig', defaults.value)
+}
+// el-color-picker 不识别 transparent：会解析成 alpha=0，之后在面板里选任何颜色仍是全透明，
+// 表现为“设置了没反应”。取值为全透明时按“未设置”交给选择器，让它从不透明状态开始选色。
+function pickerValue(value) {
+  if (!value || value === 'transparent') return '';
+  return /^(#[0-9a-f]{6}00|rgba\([^)]*,\s*0(\.0*)?\s*\))$/i.test(value) ? '' : value;
 }
 // 重置
 function resetBgA(color, index, key) {

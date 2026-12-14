@@ -130,9 +130,8 @@
         </el-dialog>
       </div>
       <template #footer><span class="dialog-footer">
-          <el-button type="primary" long v-db-click @click="handleSubmit('formItem')">{{
-            formItem.id ? '修改' : '提交'
-          }}</el-button>
+          <el-button @click="isTemplate = false">取消</el-button>
+          <el-button type="primary" v-db-click @click="handleSubmit('formItem')">确定</el-button>
         </span></template>
     </el-dialog>
     <el-dialog v-model="modalMap"

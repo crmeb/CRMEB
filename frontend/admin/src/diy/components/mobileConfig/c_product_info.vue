@@ -10,6 +10,8 @@
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
 
@@ -220,16 +222,9 @@ const defaultConfig = {
     },
   },
 };
-const rCom = ref([
-  {
-    components: toolCom.c_card_select,
-    configNme: 'specStyle',
-  },
-  {
-    components: toolCom.c_set_up,
-    configNme: 'setUp',
-  },
-]);
+// 面板挂载时 configObj 还是空对象，先不渲染子配置项：
+// 否则页签组件会在空配置下先挂载一次、随后被顶替销毁，页签状态会丢失
+const rCom = ref([]);
 watch(
   () => props.num,
   (nVal) => {
@@ -416,52 +411,62 @@ function patchConfig(data) {
   }
 }
 function setUpChange(val) {
-  rCom.value = [
+  // 历史数据可能缺 setUp，缺省按内容设置展示
+  val = Number(val) || 0;
+  // rCom 以数组下标作为 key，页签组件换成其他位置会被销毁重建，
+  // 所以页签组件固定放在首项，切换页签时只替换后面的配置项
+  const setUpCom = rCom.value[0] || {
+    components: toolCom.c_set_up,
+    configNme: 'setUp',
+  };
+  const tabCom = [
     {
-      components: toolCom.c_card_select,
-      configNme: 'specStyle',
-    },
-    {
-      components: toolCom.c_set_up,
-      configNme: 'setUp',
+      components: toolCom.c_content_style,
+      configNme: 'contentStyle',
     },
   ];
   if (val == 0) {
     // Content Settings
-    // Spec Style at the top
-
     // Product Info List (Draggable Sections)
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_product_info_list,
       configNme: 'sortList',
     });
   } else {
     // Style Settings
-    rCom.value.push({
+    // 规格样式选择归入样式设置（参考商品列表）
+    tabCom.push({
+      components: toolCom.c_card_select,
+      configNme: 'specStyle',
+      cardTitle: '规格样式',
+      cardDesc: '',
+    });
+    tabCom.push({
       components: toolCom.c_indicator_settings,
       configNme: 'indicatorConfig',
     });
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_title_settings,
       configNme: 'titleConfig',
     });
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_spec_settings,
       configNme: 'specSettings',
     });
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_price_settings,
       configNme: 'priceSettings',
     });
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_data_settings,
       configNme: 'dataSettings',
     });
-    rCom.value.push({
+    tabCom.push({
       components: toolCom.c_common_style,
       configNme: 'c_common_style',
     });
   }
+  rCom.value = [setUpCom, ...tabCom];
 }
 function getConfig(data) {
   // Handle updates from child components if needed

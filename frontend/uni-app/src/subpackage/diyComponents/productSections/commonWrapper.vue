@@ -92,7 +92,8 @@ const boxStyle = computed(() => {
           const colorDirection = componentBgConfig.colorDirection;
 
           if (colorConfig && colorConfig.color) {
-            const colors = colorConfig.color.map((c) => c.item);
+            // 与背景颜色（moduleColor）同一口径：空色值视为未设置，避免拼出非法渐变导致整块背景失效
+            const colors = colorConfig.color.map((c) => c.item).filter((c) => c);
             if (colors.length > 1) {
               let deg = "90deg";
               if (colorDirection) {
@@ -112,7 +113,7 @@ const boxStyle = computed(() => {
                 }
               }
               style.background = `linear-gradient(${deg}, ${colors[0]} 0%, ${colors[1]} 100%)`;
-            } else {
+            } else if (colors.length === 1) {
               style.background = colors[0];
             }
           }

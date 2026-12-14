@@ -63,7 +63,7 @@ class OrderController extends AuthController
             if (!empty($extendInfo)) {
                 $detail['virtual_extend'] = $extendInfo;
             }
-            return app('json')->success($detail);
+            return app('json')->success($this->maskUserPhone($detail));
         } catch (\RuntimeException $e) {
             return app('json')->fail($e->getMessage());
         }

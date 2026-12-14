@@ -5,7 +5,7 @@
         <span class="ivu-page-header-title">{{ title || $route.meta.title }}</span>
         <span class="header-description">
           <el-icon class="header-description-icon"><InfoFilled /></el-icon>
-          按分类维护系统全局参数，切换页签逐项配置，保存后立即生效。
+          维护配置需谨慎，修改后保存立即生效。
         </span>
       </div>
     </div>

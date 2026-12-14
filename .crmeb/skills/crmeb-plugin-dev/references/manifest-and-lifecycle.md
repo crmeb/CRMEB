@@ -225,6 +225,8 @@ grep -n "<配置 key>" crmeb_data.sql
 
 先核对 [当前发布阶段](../../../rules/架构规范.md)，再决定是否适用以下流程。
 
+> 默认/必装插件与驱动（`required`/`default_install`）随主程序在线升级时，SQL 统一写入核心版本脚本（`backend/upgrade/versions/` 下本版本脚本）的 `update_sql`，核心升级**不执行**本节的 `upgrades/` 自动迁移；本节只适用于插件包独立升级（可选插件/驱动）。
+
 只有 key、type、path 均一致且版本号更高时，上传到已安装插件目录的包才属于升级包。数据迁移放在：
 
 ```text

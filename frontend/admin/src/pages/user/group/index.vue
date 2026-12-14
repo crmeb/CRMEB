@@ -1,11 +1,13 @@
 <template>
   <div>
     <el-card :bordered="false" shadow="never" class="ivu-mt">
-      <el-row class="action-row">
-        <el-col v-bind="grid">
-          <el-button v-auth="['admin-user-group']" type="primary" @click="add">添加分组</el-button>
-        </el-col>
-      </el-row>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['admin-user-group']" type="primary" class="mr14" @click="add">添加分组</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          用于给用户归类（如 A 类客户），在用户编辑中指定所属分组，可按分组筛选用户并批量设置分组。
+        </span>
+      </div>
       <el-table :data="groupLists"
         ref="table"
         class="mt14"
@@ -51,13 +53,6 @@ import { modalSure } from '@/utils/public';
 
 defineOptions({ name: 'user_group' });
 
-const grid = {
-  xl: 7,
-  lg: 7,
-  md: 12,
-  sm: 24,
-  xs: 24,
-};
 const loading = ref(false);
 
 const groupFrom = ref({

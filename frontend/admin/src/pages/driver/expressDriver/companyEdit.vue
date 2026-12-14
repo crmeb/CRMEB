@@ -2,7 +2,7 @@
   <el-drawer :title="isEdit ? '编辑物流公司' : '新增物流公司'"
     v-model="visible"
     direction="rtl"
-    size="80%"
+    size="min(800px, 100%)"
     @close="handleClose"
     @opened="handleOpen">
     <div style="padding: 0 24px 100px">
@@ -16,12 +16,12 @@
         </el-form-item>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="快递公司名称" prop="name">
               <el-input v-model="editForm.name" placeholder="如：圆通速递" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="快递公司编码" prop="code">
               <el-input v-model="editForm.code" placeholder="如：yuantong" />
             </el-form-item>
@@ -29,7 +29,7 @@
         </el-row>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="状态">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -39,7 +39,7 @@
                 class="defineSwitch" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="展示">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -58,7 +58,7 @@
         <el-divider content-position="left">月结账号</el-divider>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用月结账号">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -71,7 +71,7 @@
               <el-input v-model="editForm.account" placeholder="请输入月结账号" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用月结密钥">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -89,7 +89,7 @@
         <el-divider content-position="left">网点 / 揽件 / 客户</el-divider>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用网点">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -102,7 +102,7 @@
               <el-input v-model="editForm.net_name" placeholder="请输入网点名称" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用揽件人">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -118,7 +118,7 @@
         </el-row>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用客户名">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -131,7 +131,7 @@
               <el-input v-model="editForm.customer_name" placeholder="请输入客户名" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="启用编码">
               <el-switch :active-value="1"
                 :inactive-value="0"
@@ -158,12 +158,12 @@
         </el-form-item>
 
         <el-row v-if="editForm.print_open" :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="云打印机编号">
               <el-input v-model="editForm.siid" placeholder="请购买快递100二代云打印机" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="快递模板ID">
               <el-input v-model="editForm.temp_id" placeholder="登录快递100后台获取" />
             </el-form-item>

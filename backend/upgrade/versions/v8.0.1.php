@@ -1,0 +1,111 @@
+<?php
+// +----------------------------------------------------------------------
+// | CRMEB [ CRMEB赋能开发者，助力企业发展 ]
+// +----------------------------------------------------------------------
+// | Copyright (c) 2016~2026 https://www.crmeb.com All rights reserved.
+// +----------------------------------------------------------------------
+// | Licensed CRMEB并不是自由软件，未经许可不能去掉CRMEB相关版权
+// +----------------------------------------------------------------------
+// | Author: CRMEB Team <admin@crmeb.com>
+// +----------------------------------------------------------------------
+
+/**
+ * CRMEB-BZ v8.0.1 升级脚本
+ * 归档范围：2026-11-11 至 2026-12-05 的二开提交（不含 modules/、driver/ 插件改动）
+ * 本版本删除 eb_system_file_md5 表，文件校验快照改存 config/file_md5.php
+ */
+return [
+    'version' => 'CRMEB-BZ v8.0.1',
+    'code' => 801,
+    'description' => '2026-11-11 起二开改动归档：客服、订单、用户、安装与升级链路修复，前端重建',
+    'update_sql' => [
+        [
+            'type' => 2,
+            'table' => 'system_file_md5',
+            'findSql' => "SHOW TABLES LIKE '@table'",
+            'sql' => 'DROP TABLE IF EXISTS `@table`',
+        ],
+    ],
+    'update_file' => [
+        'app/adminapi/controller/AuthController.php',
+        'app/adminapi/controller/CommonController.php',
+        'app/adminapi/controller/PublicController.php',
+        'app/adminapi/controller/UpgradeController.php',
+        'app/adminapi/controller/order/OrderCenterController.php',
+        'app/adminapi/controller/plugin/PluginController.php',
+        'app/adminapi/controller/product/CenterProductController.php',
+        'app/adminapi/controller/setting/SystemAdminController.php',
+        'app/adminapi/controller/system/SystemClearDataController.php',
+        'app/adminapi/controller/user/UserController.php',
+        'app/adminapi/route/system.php',
+        'app/api/controller/v1/AuthController.php',
+        'app/api/controller/v1/LoginController.php',
+        'app/api/controller/v1/PublicController.php',
+        'app/api/controller/v1/WebviewTicketController.php',
+        'app/api/controller/v1/user/UserBillController.php',
+        'app/api/controller/v1/user/UserController.php',
+        'app/api/route/v1.php',
+        'app/common.php',
+        'app/dao/order/OrderCenterDao.php',
+        'app/jobs/PosterJob.php',
+        'app/listener/user/UserRegisterListener.php',
+        'app/services/channel/BaseChannel.php',
+        'app/services/driver/upload/UploadDriverServices.php',
+        'app/services/driver/upload/UploadService.php',
+        'app/services/order/OrderCenterServices.php',
+        'app/services/order/StoreCartServices.php',
+        'app/services/other/QrcodeServices.php',
+        'app/services/other/export/ExportServices.php',
+        'app/services/pay/PayTransferNotifyServices.php',
+        'app/services/product/CenterProductServices.php',
+        'app/services/product/product/CopyProductServices.php',
+        'app/services/product/product/OutCenterProductServices.php',
+        'app/services/shipping/ExpressServices.php',
+        'app/services/statistic/OrderStatisticServices.php',
+        'app/services/system/InstallSqlHelper.php',
+        'app/services/system/SystemClearServices.php',
+        'app/services/system/SystemRouteServices.php',
+        'app/services/system/UpgradeServices.php',
+        'app/services/system/UserPhoneMaskServices.php',
+        'app/services/system/admin/SystemAdminServices.php',
+        'app/services/system/log/SystemFileMd5Services.php',
+        'app/services/system/module/ModuleInstaller.php',
+        'app/services/user/LoginServices.php',
+        'app/services/user/MemberOrderServices.php',
+        'app/services/user/UserServices.php',
+        'app/services/user/UserWechatAuthServices.php',
+        'app/services/user/WebviewTicketServices.php',
+        'config/demo.php',
+        'config/file_md5.php',
+        'config/upgrade.php',
+        'crmeb/module/BaseModuleInstaller.php',
+        'crmeb/plugin/ModuleRouteLoader.php',
+        'crmeb/services/MysqlBackupService.php',
+        'crmeb/traits/ModelTrait.php',
+        'crmeb/utils/File.php',
+        'crmeb/utils/SafeZip.php',
+        'public/install/README.md',
+        'public/install/crmeb_table.sql',
+        'public/install/data/diy_data.sql',
+        'public/install/data/lang_type_data.sql',
+        'public/install/data/notice_config_data.sql',
+        'public/install/data/notice_template_data.sql',
+        'public/install/data/product_center_data.sql',
+        'public/install/data/store_category_data.sql',
+        'public/install/data/store_product_attr_value_data.sql',
+        'public/install/data/store_product_cate_data.sql',
+        'public/install/data/store_product_description_data.sql',
+        'public/install/data/system_admin_data.sql',
+        'public/install/data/system_attachment_category_data.sql',
+        'public/install/data/system_attachment_data.sql',
+        'public/install/data/system_menus_data.sql',
+        'public/install/data/theme_data.sql',
+        'public/install/data/user_data.sql',
+        'public/install/index.php',
+        'public/install/scripts/export_demo_products.py',
+        'public/install/scripts/export_theme_attachments.py',
+        'public/install/templates/step3.php',
+        'public/install/update.sql',
+        'upgrade/VersionManager.php',
+    ],
+];

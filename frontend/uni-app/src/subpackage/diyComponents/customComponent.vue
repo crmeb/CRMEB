@@ -352,29 +352,49 @@ const getDataWrapperStyle = computed(() => {
     }
   }
 
-  // Background
+  // 组件样式背景（卡片背景）：支持颜色渐变与图片，是超级组件唯一的背景入口
+  let hasComponentBg = false;
   if (componentBgDataConfig) {
     if (componentBgDataConfig.tabVal === 0) {
-      // Color
-      const colorList = componentBgDataConfig.colorConfig.color;
-      if (colorList && colorList.length > 0) {
-        style.background = `linear-gradient(${
-          componentBgDataConfig.colorDirection.tabVal === 0
-            ? "90deg"
-            : componentBgDataConfig.colorDirection.tabVal === 1
-              ? "180deg"
-              : componentBgDataConfig.colorDirection.tabVal === 2
-                ? "135deg"
-                : "45deg"
-        }, ${colorList[0].item} 0%, ${colorList[1] ? colorList[1].item : colorList[0].item} 100%)`;
+      // Color：空色值视为未设置，避免拼出非法渐变导致整块背景失效
+      const colors = (componentBgDataConfig.colorConfig?.color || [])
+        .map((c) => c.item)
+        .filter((c) => c);
+      if (colors.length) {
+        const direction = componentBgDataConfig.colorDirection?.tabVal;
+        style.background =
+          colors.length >= 2
+            ? `linear-gradient(${
+                direction === 0
+                  ? "90deg"
+                  : direction === 1
+                    ? "180deg"
+                    : direction === 2
+                      ? "135deg"
+                      : "45deg"
+              }, ${colors[0]} 0%, ${colors[1]} 100%)`
+            : colors[0];
+        hasComponentBg = true;
       }
-    } else {
+    } else if (componentBgDataConfig.imageConfig?.url) {
       // Image
-      if (componentBgDataConfig.imageConfig.url) {
-        style.backgroundImage = `url(${componentBgDataConfig.imageConfig.url})`;
-        style.backgroundSize = "100% 100%";
-        style.backgroundRepeat = "no-repeat";
-      }
+      style.backgroundImage = `url(${componentBgDataConfig.imageConfig.url})`;
+      style.backgroundSize = "100% 100%";
+      style.backgroundRepeat = "no-repeat";
+      hasComponentBg = true;
+    }
+  }
+
+  // 「内容区背景」入口已下线，仅在组件样式背景未设置时兜底历史模板的 bgColor
+  if (!hasComponentBg) {
+    const contentBg = configObj.value.bgColor;
+    const contentColors =
+      contentBg && contentBg.color ? contentBg.color.map((c) => c.item).filter((c) => c) : [];
+    if (contentColors.length) {
+      style.background =
+        contentColors.length >= 2
+          ? `linear-gradient(90deg, ${contentColors[0]} 0%, ${contentColors[contentColors.length - 1]} 100%)`
+          : contentColors[0];
     }
   }
 
@@ -929,6 +949,8 @@ function getDisplayText(item, dataItem) {
   if (selectTypeValue.value === "article") {
     // Article mapping
     if (field === "title") return dataItem.title;
+    if (field === "id") return dataItem.id;
+    if (field === "cid_name") return dataItem.cid_name;
     if (field === "visit") return dataItem.visit;
     if (field === "add_time") return dataItem.add_time;
     if (field === "synopsis") return dataItem.synopsis;
@@ -937,6 +959,7 @@ function getDisplayText(item, dataItem) {
     const field = item.propValue.fieldType;
     if (field === "coupon_title")
       return dataItem.coupon_title || dataItem.title;
+    if (field === "id") return dataItem.id;
     if (field === "coupon_price") return dataItem.coupon_price;
     if (field === "use_min_price") return dataItem.use_min_price;
     if (field === "coupon_time") return dataItem.coupon_time;
@@ -952,24 +975,24 @@ function getDisplayText(item, dataItem) {
     if (field === "receive_count") return dataItem.receive_count;
     if (field === "add_time") return dataItem.add_time;
   } else if (selectTypeValue.value === "goods") {
-    // Goods mapping
-    if (field === "store_name") return dataItem.store_name;
+    // Goods mapping（字段取自中台商品表 eb_product_center：name/intro/original_price/views）
+    if (field === "name" || field === "store_name") return dataItem.name;
     if (field === "id") return dataItem.id;
     if (field === "image") return dataItem.image;
-    if (field === "store_info") return dataItem.store_info;
+    if (field === "store_info") return dataItem.intro;
     if (field === "unit_name") return dataItem.unit_name;
     if (field === "cate_name") return dataItem.cate_name;
     if (field === "label_name") return dataItem.label_name;
     if (field === "stock") return dataItem.stock;
     if (field === "price") return dataItem.price;
-    if (field === "max_price") return dataItem.max_price;
-    if (field === "min_price") return dataItem.min_price;
-    if (field === "ot_price") return dataItem.ot_price;
-    if (field === "max_ot_price") return dataItem.max_ot_price;
-    if (field === "min_ot_price") return dataItem.min_ot_price;
+    if (field === "max_price") return dataItem.price;
+    if (field === "min_price") return dataItem.price;
+    if (field === "ot_price") return dataItem.original_price;
+    if (field === "max_ot_price") return dataItem.original_price;
+    if (field === "min_ot_price") return dataItem.original_price;
     if (field === "min_qty") return dataItem.min_qty;
     if (field === "sales") return dataItem.sales;
-    if (field === "browse") return dataItem.browse;
+    if (field === "browse") return dataItem.views;
     if (field === "add_time") return dataItem.add_time;
   } else if (selectTypeValue.value === "user") {
     // User mapping

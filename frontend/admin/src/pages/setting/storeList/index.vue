@@ -28,11 +28,13 @@
           <el-tab-pane :label="headeNum.recycle.name + '(' + headeNum.recycle.num + ')'" name="2" />
         </el-tabs>
       </div>
-      <el-row v-auth="['setting-merchant-system_store-save']">
-        <el-col v-bind="grid">
-          <el-button v-auth="['setting-merchant-system_store-save']" type="primary" @click="add">添加门店</el-button>
-        </el-col>
-      </el-row>
+      <div v-auth="['setting-merchant-system_store-save']" class="action-row acea-row row-middle">
+        <el-button v-auth="['setting-merchant-system_store-save']" type="primary" class="mr14" @click="add">添加门店</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          门店用于到店自提和门店核销场景，可设置门店图片、电话、地址、营业时间，并通过显示开关控制是否展示。
+        </span>
+      </div>
       <el-table :data="storeLists"
         ref="table"
         class="mt14"
@@ -130,13 +132,6 @@ const categoryId = computed(() => userLevelStore.categoryId);
 const labelWidth = computed(() => (isMobile.value ? undefined : '90px'));
 const labelPosition = computed(() => (isMobile.value ? 'top' : 'right'));
 
-const grid = {
-  xl: 10,
-  lg: 10,
-  md: 12,
-  sm: 24,
-  xs: 24,
-};
 const headeNum = ref({
   show: { name: '', num: 0 },
   hide: { name: '', num: 0 },

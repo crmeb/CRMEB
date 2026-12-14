@@ -11,6 +11,8 @@
         :index="activeIndex"
         :number="num"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -42,10 +44,6 @@ const rCom = ref([
   //   components: toolCom.c_title,
   //   configNme: 'titleLeft',
   // },
-  {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
@@ -119,30 +117,24 @@ const twoContent = [
     configNme: 'checkboxInfo',
   },
 ];
-const threeContent = [
-  {
-    components: toolCom.c_title,
-    configNme: 'titleCart',
-  },
-  {
-    components: toolCom.c_radio,
-    configNme: 'cartConfig',
-  },
-];
-const threeContent1 = [
-  {
-    components: toolCom.c_button_img,
-    configNme: 'bntStyleConfig',
-  },
-  {
-    components: toolCom.c_radio,
-    configNme: 'bntConfig',
-  },
-];
 const oneStyle = [
+  {
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
+  },
+  {
+    components: toolCom.c_bg_color,
+    configNme: 'goodsBgColor',
+  },
+  {
+    components: toolCom.c_fillet,
+    configNme: 'goodsFillet',
   },
   {
     components: toolCom.c_fillet,
@@ -179,10 +171,24 @@ const oneStyle3 = [
     configNme: 'scoreColor',
   },
 ];
-const twoStyle = [
+const cartStyle = [
   {
     components: toolCom.c_title,
     configNme: 'titleCart',
+  },
+  {
+    components: toolCom.c_radio,
+    configNme: 'cartConfig',
+  },
+];
+const cartStyle1 = [
+  {
+    components: toolCom.c_button_img,
+    configNme: 'bntStyleConfig',
+  },
+  {
+    components: toolCom.c_radio,
+    configNme: 'bntConfig',
   },
   {
     components: toolCom.c_radio,
@@ -241,16 +247,12 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
     ];
     if (nVal == 0) {
-      getRComContent(arr, type, type2, type3);
+      getRComContent(arr, type2);
     } else {
       getRComStyle(arr, type, type3, type4, type5);
     }
@@ -267,16 +269,12 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
     ];
     if (setUp === 0) {
-      getRComContent(arr, nVal, type2, type3);
+      getRComContent(arr, type2);
     } else {
       getRComStyle(arr, nVal, type3, type4, type5);
     }
@@ -293,16 +291,12 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
     ];
     if (setUp === 0) {
-      getRComContent(arr, type, nVal, type3);
+      getRComContent(arr, nVal);
     }
   },
   { deep: true },
@@ -317,16 +311,12 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
     ];
     if (setUp === 0) {
-      getRComContent(arr, type, type2, nVal);
+      getRComContent(arr, type2);
     } else {
       getRComStyle(arr, type, nVal, type4, type5);
     }
@@ -342,10 +332,6 @@ watch(
       //   components: toolCom.c_title,
       //   configNme: 'titleLeft',
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -369,10 +355,6 @@ watch(
       //   components: toolCom.c_title,
       //   configNme: 'titleLeft',
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -417,6 +399,40 @@ function patchConfig(data) {
     };
     if (data.mbConfig) data.marginConfig.valList[0].val = data.mbConfig.val;
   }
+  // 商品模块背景色：新增配置，旧数据默认留空（渲染时回退组件背景）
+  if (!data.goodsBgColor) {
+    data.goodsBgColor = {
+      title: '商品模块背景色',
+      name: 'goodsBgColor',
+      default: [{ item: '' }],
+      color: [{ item: '' }],
+    };
+  }
+  // 商品模块圆角：新增配置，旧数据补默认值
+  if (!data.goodsFillet) {
+    data.goodsFillet = {
+      title: '商品模块圆角',
+      type: 0,
+      list: [
+        {
+          val: '全部',
+          icon: 'iconcaozuo-zhengti',
+        },
+        {
+          val: '单个',
+          icon: 'iconcaozuo-bianjiao',
+        },
+      ],
+      valName: '圆角值',
+      val: 0,
+      min: 0,
+      valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
+    };
+  }
+  // 历史数据里被写入的旧标题，统一纠正
+  if (data.filletImg) data.filletImg.title = '图片圆角';
+  if (data.goodsBgColor) data.goodsBgColor.title = '模块背景色';
+  if (data.goodsFillet) data.goodsFillet.title = '模块圆角';
   return data;
 }
 function getCategory() {
@@ -424,44 +440,16 @@ function getCategory() {
     configObj.value.selectConfig['list'] = res.data;
   });
 }
-function getRComContent(arr, type, type2, type3) {
-  if (type == 3) {
-    if (type2 == 1) {
-      rCom.value = [...arr, ...oneContent, ...oneContent1, ...twoContent];
-    } else if (type2 == 2) {
-      rCom.value = [...arr, ...oneContent, ...oneContent2, ...twoContent];
-    } else if (type2 == 3) {
-      rCom.value = [...arr, ...oneContent, ...oneContent3, ...twoContent];
-    } else {
-      rCom.value = [...arr, ...oneContent, ...oneContent4, ...twoContent];
-    }
-  } else {
-    if (type2 == 1) {
-      if (type3 == 0) {
-        rCom.value = [...arr, ...oneContent, ...oneContent1, ...twoContent, ...threeContent, ...threeContent1];
-      } else {
-        rCom.value = [...arr, ...oneContent, ...oneContent1, ...twoContent, ...threeContent];
-      }
-    } else if (type2 == 2) {
-      if (type3 == 0) {
-        rCom.value = [...arr, ...oneContent, ...oneContent2, ...twoContent, ...threeContent, ...threeContent1];
-      } else {
-        rCom.value = [...arr, ...oneContent, ...oneContent2, ...twoContent, ...threeContent];
-      }
-    } else if (type2 == 3) {
-      if (type3 == 0) {
-        rCom.value = [...arr, ...oneContent, ...oneContent3, ...twoContent, ...threeContent, ...threeContent1];
-      } else {
-        rCom.value = [...arr, ...oneContent, ...oneContent3, ...twoContent, ...threeContent];
-      }
-    } else {
-      if (type3 == 0) {
-        rCom.value = [...arr, ...oneContent, ...oneContent4, ...twoContent, ...threeContent, ...threeContent1];
-      } else {
-        rCom.value = [...arr, ...oneContent, ...oneContent4, ...twoContent, ...threeContent];
-      }
-    }
+function getRComContent(arr, type2) {
+  let contentArr = oneContent4;
+  if (type2 == 1) {
+    contentArr = oneContent1;
+  } else if (type2 == 2) {
+    contentArr = oneContent2;
+  } else if (type2 == 3) {
+    contentArr = oneContent3;
   }
+  rCom.value = [...arr, ...oneContent, ...contentArr, ...twoContent];
 }
 function getRComStyle(arr, type, type3, type4, type5) {
   let obj4 = [];
@@ -479,19 +467,18 @@ function getRComStyle(arr, type, type3, type4, type5) {
       obj4 = [...oneStyle1, ...oneStyle2];
     }
   }
-  let obj5 = [];
+  // 购物车按钮归入样式设置：样式四不展示该分组；是否显示常驻，显示时才展开按钮样式/效果/色调
+  let cartArr = [];
   if (type != 3) {
-    if (type5) {
-      obj5 = [...twoStyle, ...twoStyle1];
-    } else {
-      obj5 = [...twoStyle];
+    cartArr = [...cartStyle];
+    if (type3 == 0) {
+      cartArr = [...cartArr, ...cartStyle1];
+      if (type5) {
+        cartArr = [...cartArr, ...twoStyle1];
+      }
     }
   }
-  if (type3 == 0) {
-    rCom.value = [...arr, ...oneStyle, ...obj4, ...obj5, ...commonStyle];
-  } else {
-    rCom.value = [...arr, ...oneStyle, ...obj4, ...commonStyle];
-  }
+  rCom.value = [...arr, ...oneStyle, ...obj4, ...cartArr, ...commonStyle];
 }
 function getConfig(data, name) {
   // 切换样式时，选择方式为「指定商品」则保留已选商品，不清空 goodsList

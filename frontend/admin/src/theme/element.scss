@@ -555,6 +555,11 @@
 .el-message {
   min-width: 100px !important;
   padding-right: 25px !important;
+
+  // 已发布的扩展包可能仍包含全局字号，消息图标使用组件字号。
+  .el-message__icon {
+    font-size: var(--el-font-size-base);
+  }
 }
 
 .el-message-box {

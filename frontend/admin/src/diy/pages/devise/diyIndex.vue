@@ -38,6 +38,7 @@
           @delete-item="bindDelete"
           @duplicate-item="bindAddDom"
           @move-item="movePage"
+          @float-position-change="updateFloatPosition"
           @open-page-settings="showTitle"
           @open-save-modal="nameModal = true"
           @reset="reast"
@@ -85,6 +86,7 @@ import {
   getThemeRoutineCode,
   saveThemeImage,
   getColorChange,
+  getThemeUsing,
   getDiyComponentStatus,
 } from '@diy/api';
 import { fileUpload } from '@/api/setting';
@@ -946,6 +948,20 @@ function bindHide(item) {
   obj[num].isHide = !obj[num].isHide;
   mobildConfigStore.UPDATEARR({ num: num, val: obj[num] });
 }
+// 画布内拖动悬浮按钮结束：按落点自动写回左右位置与上下位置
+function updateFloatPosition({ item, tabVal, topVal }) {
+  let obj = mobildConfigStore.defaultArray;
+  let config = obj[item.num];
+  if (!config) return;
+  if (config.locationConfig) config.locationConfig.tabVal = tabVal;
+  // 历史模板没有「上下位置」字段：拖动后直接补上，保证落点高度能保存
+  if (config.topConfig) {
+    config.topConfig.val = topVal;
+  } else {
+    config.topConfig = { title: '上下位置', val: topVal, min: 0, max: 90 };
+  }
+  mobildConfigStore.UPDATEARR({ num: item.num, val: config });
+}
 // 组件删除
 function bindDelete(item, key) {
   ElMessageBox.confirm('确定要删除此组件吗？', '提示', {
@@ -1165,6 +1181,9 @@ function getDefaultConfig() {
   }
   themeInfo(id, pageType.value).then((res) => {
     let data = res.data;
+    // 主题编辑页自带真实主题色，直接用于预览
+    applyThemeData(data);
+    applyEditingThemeColor();
     mobildConfigStore.titleUpdata(data.title);
     mobildConfigStore.nameUpdata(data.name);
     mobildConfigStore.showUpdata(data.is_show);
@@ -1254,7 +1273,52 @@ function reast() {
   }
 }
 // ---- @diy/mixins/theme 内联实现 ----
+// 真实主题色 -> 预览色板，字段与移动端 setThemeColor 保持一致
+function applyThemeData(theme) {
+  const t = theme?.theme_data || theme || {};
+  if (!t.theme_color) return false;
+  colorStyle.value = {
+    theme: t.theme_color,
+    priceColor: t.theme_color,
+    minorColor: t.sub_color || t.theme_color,
+    minorColorT: t.light_color || `${t.theme_color}1A`,
+    bntColor: t.sub_color || t.theme_color,
+    gradient: t.gradient_color || t.theme_color,
+  };
+  return true;
+}
+// 主题编辑页：画布配色取正在编辑的主题，而非当前使用中的主题。
+// 页面数据（home/detail/user）不含主题色，仅在独立装修页回退到“正在使用主题”的逻辑。
+function applyEditingThemeColor() {
+  // 专题页面移动端沿用当前主题配色，画布保持原有“正在使用主题”逻辑
+  if (route.name !== 'setting_editTheme' || isMicroPage.value) return;
+  if (!pageId.value) {
+    applyThemeData({
+      theme_color: '#E93323',
+      gradient_color: '#FF7F00',
+      sub_color: '#FFC300',
+      light_color: 'rgba(233, 51, 35, 0.1)',
+    });
+    return;
+  }
+  themeInfo(pageId.value, 'theme')
+    .then((res) => applyThemeData(res.data))
+    .catch(() => {});
+}
+// 优先取商城“正在使用的主题”里的真实主题色，取不到时回退到一键换色的预设色
 function getThemeInfo() {
+  getThemeUsing()
+    .then((res) => {
+      // 页面自身已带主题色（如主题编辑页）时不覆盖
+      if (colorStyle.value.theme) return null;
+      if (!applyThemeData(res.data?.theme_data)) getPresetColorStyle();
+      return null;
+    })
+    .catch(() => {
+      if (!colorStyle.value.theme) getPresetColorStyle();
+    });
+}
+function getPresetColorStyle() {
   getColorChange('color_change')
     .then((res) => {
       current.value = res.data.status ? res.data.status : 3;

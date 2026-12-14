@@ -1,8 +1,8 @@
 <template>
-  <div class="c-card-select">
+  <div class="c-card-select" :class="{ 'has-divider': showDivider }">
     <div class="card-wrapper">
-      <div class="card-title" v-if="defaults.cname">{{ defaults.cname }}</div>
-      <div class="card-desc" v-if="defaults.desc">{{ defaults.desc }}</div>
+      <div class="card-title" v-if="cardName">{{ cardName }}</div>
+      <div class="card-desc" v-if="cardDesc">{{ cardDesc }}</div>
       <div class="card-list" v-if="configData.tabList && configData.tabList.length">
         <div
           class="card-item"
@@ -24,7 +24,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 defineOptions({ name: 'c_card_select' });
 
@@ -35,12 +35,30 @@ const props = defineProps({
   configNme: {
     type: String,
   },
+  // 卡片标题覆盖：不传时沿用组件名（configObj.cname）
+  cardTitle: {
+    type: String,
+    default: '',
+  },
+  // 卡片描述覆盖：传空串可隐藏默认描述
+  cardDesc: {
+    type: String,
+    default: undefined,
+  },
+  // 是否在卡片上方显示模块分隔条（无 c_title 时用于与上方模块隔开）
+  showDivider: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['getConfig']);
 
 const defaults = ref({});
 const configData = ref({});
+// 标题由卡片所在配置面板决定，与占位标签文本无关
+const cardName = computed(() => props.cardTitle || defaults.value.cname);
+const cardDesc = computed(() => (props.cardDesc === undefined ? defaults.value.desc : props.cardDesc));
 
 watch(
   () => props.configObj,
@@ -62,6 +80,12 @@ function handleSelect(index) {
 <style scoped lang="scss">
 .c-card-select {
   padding: 0 15px 15px;
+
+  // 与 c_title 的 border-top 保持一致，作为模块之间的分隔
+  &.has-divider {
+    padding-top: 5px;
+    border-top: 6px solid #f0f2f5;
+  }
 
   .card-wrapper {
     background: #ffffff;
@@ -104,7 +128,8 @@ function handleSelect(index) {
           background: #fff;
           border-color: var(--prev-color-primary);
 
-          .card-name {
+          // 选中文字用主题色覆盖下方默认的 #666（同级选择器靠后生效，需带上 .card-content）
+          .card-content .card-name {
             color: var(--prev-color-primary);
             font-weight: 500;
           }

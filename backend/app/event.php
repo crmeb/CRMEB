@@ -63,6 +63,8 @@ return [
 
         // ============ 商品事件 ============
         'Product' => [\app\listener\product\ProductListener::class],
+        // 商城商品列表展示扩展，由可选模块注册监听器
+        'ProductListExtend' => [],
 
         // ============ 支付事件 ============
         'Notify' => [\app\listener\pay\NotifyListener::class],

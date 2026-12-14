@@ -9,6 +9,8 @@
         :key="key"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -40,10 +42,6 @@ const rCom = ref([
   //   configNme: 'titleLeft',
   // },
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
@@ -61,6 +59,13 @@ const contentStyle = [
 ];
 // 样式设置 - 指示器部分
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
+  {
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
@@ -144,10 +149,6 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -198,10 +199,6 @@ watch(
       //   configNme: 'titleLeft',
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -247,10 +244,6 @@ watch(
       //   components: toolCom.c_title,
       //   configNme: 'titleLeft',
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',

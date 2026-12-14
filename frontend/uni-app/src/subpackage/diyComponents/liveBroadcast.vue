@@ -413,9 +413,15 @@ const liveStyle = computed(() => {
       props.dataConfig.fillet.valList[2].val * 2
     }rpx`;
   }
+  const mc = props.dataConfig.moduleColor;
+  const colors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
   return {
     "border-radius": borderRadius,
-    background: `linear-gradient(90deg, ${props.dataConfig.moduleColor.color[0].item} 0%, ${props.dataConfig.moduleColor.color[1].item} 100%)`,
+    // 未设置背景色时不输出背景，避免拼出非法渐变色停靠点
+    background:
+      colors.length > 1
+        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
+        : colors[0] || "",
   };
 });
 const liveWrapStyle = computed(() => {

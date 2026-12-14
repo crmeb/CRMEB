@@ -16,6 +16,9 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        <el-table-column v-if="key === 'process'" label="说明" minWidth="360">
+          <template #default="scope"><span class="desc-text">{{ scope.row.desc }}</span></template>
+        </el-table-column>
         <el-table-column label="状态" width="180">
           <template #default="scope">
             <span v-if="typeof scope.row.value === 'boolean'">
@@ -95,5 +98,11 @@ onMounted(() => {
 
 .el-icon-warning-outline {
   font-size: 13px;
+}
+
+/* 说明列保留后端换行（\n）：用 pre-line 只认换行不保留多余空格，不用 v-html 渲染 HTML */
+.desc-text {
+  white-space: pre-line;
+  line-height: 1.6;
 }
 </style>

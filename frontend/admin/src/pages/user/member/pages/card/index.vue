@@ -115,7 +115,7 @@
     <el-dialog v-model="cardModal" title="卡列表" width="1000px">
       <cardList v-if="cardModal" :id="id"></cardList>
     </el-dialog>
-    <el-dialog v-model="modal3" title="二维码" width="540px">
+    <el-dialog v-model="modal3" title="二维码" width="540px" v-loading="scanLoading" element-loading-text="二维码生成中...">
       <div v-if="qrcode" class="acea-row row-around">
         <div v-if="qrcode && qrcode.wechat_img" class="acea-row row-column-around row-between-wrapper">
           <div v-viewer class="QRpic"><img v-lazy="qrcode.wechat_img" /></div>
@@ -157,6 +157,7 @@ const total = ref(0);
 const loading = ref(false);
 const modal = ref(false);
 const modal3 = ref(false);
+const scanLoading = ref(false);
 const qrcode = ref(null);
 const gradeFrom = ref({ title: '', page: 1, limit: 15 });
 const formValidate = ref({ id: 0, title: '', total_num: 1, use_day: 1, status: 1, remark: '' });
@@ -251,13 +252,19 @@ function onSubmit() {
 }
 
 function getMemberScan() {
+  qrcode.value = null;
+  modal3.value = true;
+  scanLoading.value = true;
   userMemberScan()
     .then((res) => {
       qrcode.value = res.data;
-      modal3.value = true;
     })
     .catch((err) => {
       ElMessage.error(err.msg);
+      modal3.value = false;
+    })
+    .finally(() => {
+      scanLoading.value = false;
     });
 }
 </script>

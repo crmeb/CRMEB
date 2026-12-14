@@ -635,10 +635,10 @@ async function ignoreAndProceed(type) {
   downloadType.value += 1;
   startDownloadProgressPolling();
 }
-// 重新执行升级
+// 重新备份：重置数据库/项目备份状态后重试
 async function reExecuteUpgrade() {
   try {
-    await reExecuteUpgradeApi();
+    await reExecuteUpgradeApi({ type: 1 });
     startDownloadProgressPolling();
   } catch (err) {
     ElMessage.error(err.msg || '重新执行升级失败');

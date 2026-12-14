@@ -10,6 +10,8 @@
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
         v-bind="getComponentProps(item)"
       ></component>
     </div>
@@ -40,15 +42,14 @@ const route = useRoute();
 const configObj = ref({});
 const rCom = ref([
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
 ]);
 let setUp = 0;
+// 名称按索引与 tabVal 一一对应，顺序不可调整
+const styleNames = ['头像居左', '头像居右', '头像居上', '左右分栏', '头像悬浮'];
+const memberStyleNames = ['权益列表', '权益卡片', '开通引导', '余额提现'];
 watch(
   () => props.num,
   (nVal) => {
@@ -78,7 +79,7 @@ watch(
       if (configObj.value.nameColor.color[0].item == '#fff') configObj.value.nameColor.color[0].item = '#333';
       if (configObj.value.numColor.color[0].item == '#fff') configObj.value.numColor.color[0].item = '#333';
       // 背景色也修改为 333
-      if (configObj.value.compo.img - box - girdnentBgConfig.colorConfig.color[0].item == '#E93323')
+      if (configObj.value.componentBgConfig.colorConfig.color[0].item == '#E93323')
         configObj.value.componentBgConfig.colorConfig.color[0].item = '#333';
       if (configObj.value.componentBgConfig.colorConfig.color[1].item == '#E93323')
         configObj.value.componentBgConfig.colorConfig.color[1].item = '#333';
@@ -165,6 +166,9 @@ function getComponentProps(item) {
   if (emptyItemTemplate) {
     props.emptyItemTemplate = emptyItemTemplate;
   }
+  if (item.showDivider) {
+    props.showDivider = true;
+  }
 
   return props;
 }
@@ -207,10 +211,6 @@ function getMenuListEmptyItem(configNme) {
 function updateRCom() {
   let arr = [
     {
-      components: toolCom.c_card_select,
-      configNme: 'styleConfig',
-    },
-    {
       components: toolCom.c_set_up,
       configNme: 'setUp',
     },
@@ -224,10 +224,6 @@ function updateRCom() {
       {
         components: toolCom.c_radio,
         configNme: 'userInfoConfig',
-      },
-      {
-        components: toolCom.c_radio,
-        configNme: 'memberStyleConfig',
       },
     ];
 
@@ -270,6 +266,14 @@ function updateRCom() {
         configNme: 'assetConfig',
       });
     }
+    // 会员样式改用卡片式选择（与其它组件的「样式风格」一致）
+    tempArr.push({
+      components: toolCom.c_card_select,
+      configNme: 'memberStyleConfig',
+      cardTitle: '会员样式',
+      cardDesc: '',
+      showDivider: true,
+    });
     // Member Style 1 (Index 0)
     if (configObj.value.memberStyleConfig.tabVal == 0) {
       tempArr.push({
@@ -279,7 +283,6 @@ function updateRCom() {
     }
     // Member Style 2 (Index 1)
     if (configObj.value.memberStyleConfig.tabVal == 1) {
-      tempArr.push({ components: toolCom.c_title, configNme: 'infoStyleText' });
       tempArr.push({ components: toolCom.c_radio, configNme: 'ms2TitleType' });
       if (configObj.value.ms2TitleType.tabVal == 0) {
         tempArr.push({ components: toolCom.c_input_item, configNme: 'ms2TitleText' });
@@ -299,10 +302,6 @@ function updateRCom() {
     // Member Style 3 (Index 2)
     if (configObj.value.memberStyleConfig.tabVal == 2) {
       tempArr.push(
-        {
-          components: toolCom.c_title,
-          configNme: 'infoStyleText',
-        },
         { components: toolCom.c_input_item, configNme: 'ms3TitleText' },
         { components: toolCom.c_input_item, configNme: 'ms3ButtonText' },
       );
@@ -318,6 +317,13 @@ function updateRCom() {
   } else {
     // Style Settings
     let styleArr = [
+      // 样式风格选择归入样式设置（参考商品列表）
+      {
+        components: toolCom.c_card_select,
+        configNme: 'styleConfig',
+        cardTitle: '样式风格',
+        cardDesc: '',
+      },
       {
         components: toolCom.c_title,
         configNme: 'infoStyleText',
@@ -536,7 +542,8 @@ function updateRCom() {
       let isMenuIcon = configObj.value.menuConfig && configObj.value.menuConfig.listStyle == 1;
       let isShortcutIcon = configObj.value.shortcutConfig && configObj.value.shortcutConfig.listStyle == 1;
       if (isMenuIcon || isShortcutIcon) {
-        styleArr.splice(6, 0, {
+        // 索引 +1：样式风格卡片已插入到 styleArr 首位
+        styleArr.splice(7, 0, {
           components: toolCom.c_icon_style,
           configNme: 'iconStyleConfig',
         });
@@ -577,8 +584,12 @@ function patchConfig(data) {
       max: 32,
     };
   }
-  if (data.styleConfig && data.styleConfig.tabList.length < 5) {
-    data.styleConfig.tabList.push({ name: '样式五' });
+  if (data.styleConfig && data.styleConfig.tabList) {
+    // 历史 DIY 数据里存的是「样式一」等旧名称，按索引统一覆盖为当前名称
+    data.styleConfig.tabList = styleNames.map((name, index) => ({
+      ...(data.styleConfig.tabList[index] || {}),
+      name,
+    }));
   }
   if (!data.nameColor) {
     data['nameColor'] = {
@@ -621,9 +632,14 @@ function patchConfig(data) {
     data['memberStyleConfig'] = {
       title: '会员样式',
       tabVal: 0,
-      tabList: [{ name: '样式一' }, { name: '样式二' }, { name: '样式三' }, { name: '样式四' }],
+      tabList: memberStyleNames.map((name) => ({ name })),
     };
   }
+  // 历史 DIY 数据里存的是「样式一」等旧名称，按索引统一覆盖为当前名称
+  data.memberStyleConfig.tabList = memberStyleNames.map((name, index) => ({
+    ...(data.memberStyleConfig.tabList || [])[index],
+    name,
+  }));
   if (!data.iconStyleConfig) {
     data['iconStyleConfig'] = {
       title: '图标样式',

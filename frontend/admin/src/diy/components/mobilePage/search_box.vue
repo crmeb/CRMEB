@@ -213,6 +213,25 @@ export const getDefaultConfig = (num) => ({
       },
     ],
   },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+  },
   moduleColor: {
     title: '组件背景',
     default: [
@@ -424,11 +443,18 @@ const searchStyle = computed(() => {
 });
 
 const searchBoxStyle = computed(() => {
-  if (configObj.value && configObj.value.moduleColor) {
+  if (!configObj.value) return;
+  const bc = configObj.value.bgColor;
+  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
+  const mc = configObj.value.moduleColor;
+  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+  const colors = bcColors.length ? bcColors : mcColors;
+  if (colors.length >= 2) {
     return {
-      background: `linear-gradient(90deg, ${configObj.value.moduleColor.color[0].item} 0%, ${configObj.value.moduleColor.color[1].item} 100%)`,
+      background: `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`,
     };
   }
+  if (colors.length === 1) return { background: colors[0] };
 });
 
 // 默认初始化数据禁止修改
@@ -488,6 +514,13 @@ onMounted(() => {
 
 function setConfig(data) {
   if (!data) return;
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   let dataClone = JSON.parse(JSON.stringify(data));
   for (let key in defaultConfig) {
     if (dataClone[key] === undefined) {

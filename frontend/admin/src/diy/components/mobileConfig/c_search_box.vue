@@ -146,6 +146,10 @@ const twoStyle1 = [
 ];
 const currencyStyle = [
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'c_common_style',
   },
@@ -158,7 +162,7 @@ watch(
   (nVal) => {
     // debugger;
     let value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[nVal]));
-    configObj.value = value;
+    configObj.value = patchConfig(value);
   },
 );
 watch(
@@ -335,6 +339,13 @@ function patchConfig(config) {
       color2: 'rgba(255,255,255,1)',
       lr: 0,
       type: 0,
+    };
+  }
+  if (!config.bgColor) {
+    config.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
     };
   }
   return config;

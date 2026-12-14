@@ -82,15 +82,15 @@ class ServicePersonnelServices extends BaseService
     public function createServiceForm(array $formData = [])
     {
         if ($formData) {
-            $field[] = $this->builder->frameImage('avatar', '服务人员头像', $this->url(config('app.admin_prefix', 'admin') . '/widget.images/index', ['fodder' => 'avatar'], true), $formData['avatar'] ?? '')->icon('el-icon-user')->width('950px')->height('560px')->props(['footer' => false]);
+            $field[] = $this->builder->frameImage('avatar', '配送员头像', $this->url(config('app.admin_prefix', 'admin') . '/widget.images/index', ['fodder' => 'avatar'], true), $formData['avatar'] ?? '')->icon('el-icon-user')->width('950px')->height('560px')->props(['footer' => false]);
         } else {
             $field[] = $this->builder->frameImage('image', '商城用户', $this->url(config('app.admin_prefix', 'admin') . '/system.user/list', ['fodder' => 'image'], true))->icon('el-icon-user')->width('950px')->height('560px')->Props(['srcKey' => 'image', 'footer' => false]);
             $field[] = $this->builder->hidden('uid', 0);
             $field[] = $this->builder->hidden('avatar', '');
         }
-        $field[] = $this->builder->input('nickname', '服务人员名称', $formData['nickname'] ?? '')->required('请填写名称')->col(24);
+        $field[] = $this->builder->input('nickname', '配送员名称', $formData['nickname'] ?? '')->required('请填写名称')->col(24);
         $field[] = $this->builder->input('phone', '手机号码', $formData['phone'] ?? '')->required('请填写电话')->col(24)->maxlength(11);
-        $field[] = $this->builder->radio('status', '服务人员状态', $formData['status'] ?? 1)->options([['value' => 1, 'label' => '显示'], ['value' => 0, 'label' => '隐藏']]);
+        $field[] = $this->builder->radio('status', '配送员状态', $formData['status'] ?? 1)->options([['value' => 1, 'label' => '显示'], ['value' => 0, 'label' => '隐藏']]);
         return $field;
     }
 
@@ -101,7 +101,7 @@ class ServicePersonnelServices extends BaseService
      */
     public function create()
     {
-        return create_form('添加服务人员', $this->createServiceForm(), $this->url('/setting/service_personnel/save'), 'POST');
+        return create_form('添加配送员', $this->createServiceForm(), $this->url('/setting/service_personnel/save'), 'POST');
     }
 
     /**
@@ -116,7 +116,7 @@ class ServicePersonnelServices extends BaseService
         if (!$serviceInfo) {
             throw new AdminException('数据不存在');
         }
-        return create_form('编辑服务人员', $this->createServiceForm($serviceInfo->toArray()), $this->url('/setting/service_personnel/' . $id), 'PUT');
+        return create_form('编辑配送员', $this->createServiceForm($serviceInfo->toArray()), $this->url('/setting/service_personnel/' . $id), 'PUT');
     }
 
     /**
@@ -158,10 +158,10 @@ class ServicePersonnelServices extends BaseService
         if ($data['nickname'] === '') $data['nickname'] = $userInfo['nickname'];
         $data['avatar'] = $data['image']['image'] ?? $userInfo['avatar'] ?? '';
         if ($this->dao->count(['uid' => $data['uid']])) {
-            throw new AdminException('服务人员已存在');
+            throw new AdminException('配送员已存在');
         }
         if ($this->dao->count(['phone' => $data['phone']])) {
-            throw new AdminException('同一个手机号的服务人员只能添加一个');
+            throw new AdminException('同一个手机号的配送员只能添加一个');
         }
         unset($data['image']);
         $data['add_time'] = time();
@@ -183,7 +183,7 @@ class ServicePersonnelServices extends BaseService
             throw new AdminException('数据不存在');
         }
         if ($data["nickname"] === '') {
-            throw new AdminException('服务人员名称不能为空');
+            throw new AdminException('配送员名称不能为空');
         }
         if (!$data['phone']) {
             throw new AdminException('请填写手机号');
@@ -192,7 +192,7 @@ class ServicePersonnelServices extends BaseService
             throw new AdminException('手机号格式错误');
         }
         if ($delivery['phone'] != $data['phone'] && $this->dao->count(['phone' => $data['phone']])) {
-            throw new AdminException('同一个手机号的服务人员只能添加一个');
+            throw new AdminException('同一个手机号的配送员只能添加一个');
         }
         $res = $this->dao->update($id, $data);
         if (!$res) throw new AdminException('修改失败');

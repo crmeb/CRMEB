@@ -68,6 +68,8 @@ services:
       - ./backend/runtime:/var/www/runtime
       - ./help:/repo/help:ro
       - ./.crmeb:/repo/.crmeb:ro
+      # 上传/内存参数，修改后 docker compose up -d phpfpm 即可生效，无需重建镜像
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-crmeb.ini:ro
     depends_on:
       - mysql
       - redis

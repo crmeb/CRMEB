@@ -9,6 +9,8 @@
         :key="key"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -36,10 +38,6 @@ const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
 let setUp = 0;
 const rCom = ref([
-  {
-    components: toolCom.c_card_select,
-    configNme: 'layoutConfig',
-  },
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
@@ -84,10 +82,6 @@ function setConfig(data) {
 function updateRCom() {
   const arr = [
     {
-      components: toolCom.c_card_select,
-      configNme: 'layoutConfig',
-    },
-    {
       components: toolCom.c_set_up,
       configNme: 'setUp',
     },
@@ -119,6 +113,13 @@ function updateRCom() {
   } else {
     // Style Settings
     let styleArr = [
+      // 展示风格选择归入样式设置（参考商品列表）
+      {
+        components: toolCom.c_card_select,
+        configNme: 'layoutConfig',
+        cardTitle: '展示风格',
+        cardDesc: '',
+      },
       {
         components: toolCom.c_title,
         configNme: 'reviewStyleTitle',

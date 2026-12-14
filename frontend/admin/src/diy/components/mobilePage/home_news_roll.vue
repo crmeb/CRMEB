@@ -270,6 +270,25 @@ export const getDefaultConfig = (num) => ({
       },
     ],
   },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+  },
   moduleColor: {
     title: '组件背景',
     default: [
@@ -571,8 +590,9 @@ function setConfig(data) {
   toneConfig.value = data.toneConfig.tabVal;
   newsColor.value = data.newsColor.color[0].item;
   bntColor.value = data.bntColor.color[0].item;
-  bgColorLeft.value = data.moduleColor.color[0].item;
-  bgColorRight.value = data.moduleColor.color[1].item;
+  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
+  bgColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
+  bgColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   // this.prConfig = this.paddingConfig.valList[1].val;
   // this.topConfig = this.paddingConfig.valList[0].val;
   // this.bottomConfig = this.paddingConfig.valList[2].val;

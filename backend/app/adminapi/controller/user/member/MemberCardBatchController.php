@@ -103,10 +103,11 @@ class MemberCardBatchController extends AuthController
         $weixinFileName = "wechat_member_card.png";
         /** @var QrcodeServices $QrcodeService */
         $QrcodeService = app()->make(QrcodeServices::class);
-        $wechatQrcode = $QrcodeService->getWechatQrcodePath($weixinFileName,$weixinPage, false, false);
+        // 会员卡二维码固定不变，按附件名复用缓存，避免每次点开弹窗都重新生成/上传/请求微信接口
+        $wechatQrcode = $QrcodeService->getWechatQrcodePath($weixinFileName, $weixinPage, false, true);
         //生成小程序地址
-        $routineQrcode = $QrcodeService->getRoutineQrcodePath(4,6,4, [], false);
-        return app('json')->success(['wechat_img' => $wechatQrcode, 'routine' => $routineQrcode ?: ""]);
+        $routineQrcode = $QrcodeService->getRoutineQrcodePath(4, 6, 4, [], true);
+        return app('json')->success(['wechat_img' => $wechatQrcode, 'routine' => $routineQrcode && $routineQrcode !== 'unpublished' ? $routineQrcode : ""]);
     }
 
     /**

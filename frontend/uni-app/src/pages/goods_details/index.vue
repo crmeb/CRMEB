@@ -1,5 +1,5 @@
 <template>
-  <view class="product-con" :style="colorStyle">
+  <view class="product-con" :style="[colorStyle, pageBgStyle]">
     <view class="product-con">
       <!-- #ifndef APP-PLUS -->
       <view class="navbar" :style="{ height: navH + 'rpx', opacity: opacity }">
@@ -524,6 +524,8 @@ const mockDisplaySections = ref([        // 1. 售卖形态展示位：含 6 种
 ]);
 // ===== mock 数据结束 =====
 const diyData = ref({});
+// 详情页「页面设置-屏幕背景」（与首页/个人中心同一份主题字段）
+const pageBgStyle = ref({});
 const imgHost = HTTP_REQUEST_URL;
 const noGoods = ref(false);
 const showSkeleton = ref(true); //骨架屏显示隐藏
@@ -887,7 +889,21 @@ function getDiyData() {
   let data = {};
   if (previewThemeId) data.theme_id = previewThemeId;
   getThemeInfo("detail", data).then((res) => {
-    diyData.value = res.data || {};
+    const detailData = res.data || {};
+    diyData.value = detailData;
+    // 页面级屏幕背景：与首页/个人中心一致，背景色与背景图可同时生效
+    const bgStyle = {};
+    if (detailData.is_bg_color) {
+      bgStyle.backgroundColor = detailData.color_picker || "";
+    }
+    if (detailData.is_bg_pic && detailData.bg_pic) {
+      bgStyle.backgroundImage = `url(${detailData.bg_pic})`;
+      bgStyle.backgroundRepeat =
+        Number(detailData.bg_tab_val) === 1 ? "repeat" : "no-repeat";
+      bgStyle.backgroundSize =
+        Number(detailData.bg_tab_val) === 2 ? "100% 100%" : "100%";
+    }
+    pageBgStyle.value = bgStyle;
   });
 }
 function jumpUrl(url) {

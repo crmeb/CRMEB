@@ -130,7 +130,7 @@ const prize = ref([]);
 const factor_num = ref(0);
 const id = ref(0);
 const alData = ref({});
-const type = ref('');
+const type = ref(1);
 const followCode = ref(false);
 //二维码参数
 const codeShow = ref(false);
@@ -156,8 +156,8 @@ watch(isLogin, (newV, oldV) => {
 }, { deep: true });
 
 onLoad((option) => {
-	type.value = option.type;
-	lottery_id.value = option.lottery_id || 0;
+	type.value = Number(option.type) || 1;
+	lottery_id.value = Number(option.lottery_id) || 0;
 	if (isLogin.value) {
 		getLotteryData(type.value, lottery_id.value);
 	} else {

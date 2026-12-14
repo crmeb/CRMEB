@@ -44,4 +44,7 @@ RUN apt-get update && apt-get install -y \
     && miniprogram-ci --version \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# 覆盖 PHP 上传/内存缺省值（官方镜像默认不带 php.ini，post_max_size 仅 8M）
+COPY php.ini /usr/local/etc/php/conf.d/zz-crmeb.ini
+
 WORKDIR /var/www

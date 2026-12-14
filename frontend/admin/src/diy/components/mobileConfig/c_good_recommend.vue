@@ -11,6 +11,8 @@
         :index="activeIndex"
         :number="num"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -38,10 +40,6 @@ const props = defineProps({
 const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
 const rCom = ref([
-  {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
@@ -172,10 +170,6 @@ function updateRCom() {
 
   let arr = [
     {
-      components: toolCom.c_card_select,
-      configNme: 'styleConfig',
-    },
-    {
       components: toolCom.c_set_up,
       configNme: 'setUp',
     },
@@ -258,27 +252,19 @@ function updateRCom() {
         components: toolCom.c_checkbox,
         configNme: 'checkboxInfo',
       },
-      {
-        components: toolCom.c_radio,
-        configNme: 'cartConfig',
-      },
     ]);
-
-    if (configObj.value.cartConfig.tabVal == 0) {
-      contentArr.push({
-        components: toolCom.c_button_img,
-        configNme: 'bntStyleConfig',
-      });
-      contentArr.push({
-        components: toolCom.c_radio,
-        configNme: 'bntConfig',
-      });
-    }
 
     rCom.value = arr.concat(contentArr);
   } else {
     // Style Config
     let styleArr = [
+      // 样式风格选择归入样式设置（参考商品列表）
+      {
+        components: toolCom.c_card_select,
+        configNme: 'styleConfig',
+        cardTitle: '样式风格',
+        cardDesc: '',
+      },
       {
         components: toolCom.c_title,
         configNme: 'headerStyleTitle',
@@ -334,10 +320,23 @@ function updateRCom() {
       });
     }
 
+    // 购物车按钮归入样式设置：是否显示常驻，显示时才展开按钮样式/效果/色调
+    styleArr.push({
+      components: toolCom.c_title,
+      configNme: 'cartStyleTitle',
+    });
+    styleArr.push({
+      components: toolCom.c_radio,
+      configNme: 'cartConfig',
+    });
     if (configObj.value.cartConfig.tabVal == 0) {
       styleArr.push({
-        components: toolCom.c_title,
-        configNme: 'cartStyleTitle',
+        components: toolCom.c_button_img,
+        configNme: 'bntStyleConfig',
+      });
+      styleArr.push({
+        components: toolCom.c_radio,
+        configNme: 'bntConfig',
       });
       styleArr.push({
         components: toolCom.c_radio,

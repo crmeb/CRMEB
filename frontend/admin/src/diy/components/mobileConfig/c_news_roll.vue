@@ -13,6 +13,8 @@
           @getConfig="getConfig"
           :index="activeIndex"
           :num="item.num"
+          :card-title="item.cardTitle"
+          :card-desc="item.cardDesc"
         ></component>
       </div>
       <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -41,18 +43,15 @@ const mobildConfigStore = useMobildConfigStore();
 const hotIndex = 1;
 const configObj = ref({});
 // 配置对象
+// 页签常驻配置面板顶部，样式风格卡片随样式设置页签渲染（参考商品列表）
 const rCom = ref([
-  {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-]);
-// 当前页面组件
-const rComContent = [
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
+]);
+// 当前页面组件
+const rComContent = [
   // {
   //   components: toolCom.c_radio,
   //   configNme: 'styleConfig',
@@ -117,9 +116,12 @@ const fiveContent = [
   },
 ];
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
   {
-    components: toolCom.c_set_up,
-    configNme: 'setUp',
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
   },
   {
     components: toolCom.c_title,
@@ -152,6 +154,10 @@ const threeStyle = [
 ];
 const currencyStyle = [
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'c_common_style',
   },
@@ -180,7 +186,12 @@ watch(
   () => configObj.value?.setUp?.tabVal,
   (nVal, oVal) => {
     setUp = nVal;
-    var arr = [rCom.value[0]];
+    var arr = [
+      {
+        components: toolCom.c_set_up,
+        configNme: 'setUp',
+      },
+    ];
     if (nVal == 0) {
       if (type == 0) {
         if (type4 == 0) {
@@ -257,7 +268,12 @@ watch(
   () => configObj.value?.styleConfig?.tabVal,
   (nVal, oVal) => {
     type = nVal;
-    var arr = [rCom.value[0]];
+    var arr = [
+      {
+        components: toolCom.c_set_up,
+        configNme: 'setUp',
+      },
+    ];
     if (setUp == 0) {
       if (nVal == 0) {
         if (type4 == 0) {
@@ -334,7 +350,12 @@ watch(
   () => configObj.value?.titleConfig?.tabVal,
   (nVal, oVal) => {
     type4 = nVal;
-    var arr = [rCom.value[0]];
+    var arr = [
+      {
+        components: toolCom.c_set_up,
+        configNme: 'setUp',
+      },
+    ];
     if (setUp == 0) {
       if (type == 0) {
         if (nVal == 0) {
@@ -411,7 +432,12 @@ watch(
   () => configObj.value?.buttonConfig?.tabVal,
   (nVal, oVal) => {
     type2 = nVal;
-    var arr = [rCom.value[0]];
+    var arr = [
+      {
+        components: toolCom.c_set_up,
+        configNme: 'setUp',
+      },
+    ];
     if (setUp == 0) {
       if (type == 0) {
         if (type4 == 0) {
@@ -488,7 +514,12 @@ watch(
   () => configObj.value?.toneConfig?.tabVal,
   (nVal, oVal) => {
     type3 = nVal;
-    var arr = [rCom.value[0]];
+    var arr = [
+      {
+        components: toolCom.c_set_up,
+        configNme: 'setUp',
+      },
+    ];
     if (setUp) {
       if (type == 0) {
         if (type4 == 0) {
@@ -532,6 +563,13 @@ onMounted(() => {
   });
 });
 function patchConfig(config) {
+  if (!config.bgColor) {
+    config.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   if (!config.paddingConfig) {
     config.paddingConfig = {
       isAll: false,

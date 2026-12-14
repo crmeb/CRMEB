@@ -11,14 +11,7 @@
         <div v-else class="upload-icon"><i class="el-icon-plus"></i></div>
       </div>
     </el-form-item>
-    <ConfigLink
-      :curComponent="curComponent"
-      :type="type"
-      :currentFieldList="currentFieldList"
-      :showLinkType="true"
-      @change="onChange"
-      @get-link="getLink"
-    />
+    <ConfigLink :curComponent="curComponent" :type="type" :showLinkType="true" @change="onChange" @get-link="getLink" />
     <c_icon_select ref="iconSelect" @select="handleIconSelect"></c_icon_select>
   </div>
 </template>

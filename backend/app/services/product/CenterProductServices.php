@@ -939,6 +939,11 @@ class CenterProductServices extends BaseService
             $storeInfo['custom_form'] = [];
         }
 
+        $imageBorder = $extensions['product_card']['image_border'] ?? null;
+        if (is_string($imageBorder) && $imageBorder !== '') {
+            $storeInfo['extensions']['product_card']['image_border'] = $imageBorder;
+        }
+
         // 透传选择/加购契约到 storeInfo（前端按契约动态渲染详情页选择区与加购按钮栏）
         $storeInfo['selection_spec'] = $handler->getSelectionSpec();
         $storeInfo['cart_strategy']  = $handler->getCartStrategy();
@@ -3922,10 +3927,14 @@ class CenterProductServices extends BaseService
         }
         $limit = empty($where['ids']) ? (int)$where['limit'] : 1000;
         $list = $this->dao->getThemeProduct($where, $order, $limit);
+        $siteUrl = sys_config('site_url');
         foreach ($list as &$item) {
-            $item['cate_name'] = $item['cateName'][0]['cate_name'];
+            $item['cate_name'] = $item['cateName'][0]['cate_name'] ?? '';
+            $item['image'] = set_file_url($item['image'] ?? '', $siteUrl);
+            $item['add_time'] = $item['add_time'] ? date('Y-m-d H:i:s', (int)$item['add_time']) : '';
             unset($item['cateName']);
         }
+        unset($item);
         if (empty($where['ids'])) return $list;
         // 将$list转换为以id为键的数组
         $list = array_column($list, null, 'id');
@@ -4018,15 +4027,16 @@ class CenterProductServices extends BaseService
     }
 
     /**
-     * 用户端商品列表
+     * 商城前台商品列表
      * 查询 eb_product_center 中 is_show=1, is_del=0 的商品
      * 字段映射：中台字段名 → 前端期望字段名
      * @param array $where
      * @param int $page
      * @param int $limit
+     * @param int $uid
      * @return array
      */
-    public function getUserList(array $where, int $page, int $limit, int $uid = 0): array
+    public function getStorefrontProductList(array $where, int $page, int $limit, int $uid = 0): array
     {
         $where['is_show'] = 1;
         $where['is_del'] = 0;
@@ -4074,6 +4084,27 @@ class CenterProductServices extends BaseService
                 $item['activity'] = json_decode($item['activity'], true) ?? '';
             }
         }
+        unset($item);
+
+        if ($list === []) {
+            return [];
+        }
+
+        $extensions = [];
+        event('ProductListExtend', [
+            'product_ids' => array_map('intval', array_column($list, 'id')),
+            'extensions' => &$extensions,
+        ]);
+        if ($extensions === []) {
+            return $list;
+        }
+
+        foreach ($list as &$item) {
+            if (!empty($extensions[$item['id']])) {
+                $item['extensions'] = $extensions[$item['id']];
+            }
+        }
+        unset($item);
 
         return $list;
     }

@@ -6,10 +6,13 @@
         :configObj="configObj"
         ref="childData"
         :configNme="item.configNme"
+        :tabs="item.tabs"
         :key="key"
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -42,8 +45,15 @@ const configObj = ref({});
 // 配置对象
 const rCom = ref([
   {
+    components: toolCom.c_set_up,
+    configNme: 'setUp',
+    tabs: ['样式设置'],
+  },
+  {
     components: toolCom.c_card_select,
     configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
   },
 ]);
 // 当前页面组件
@@ -137,8 +147,15 @@ onMounted(() => {
 function getBaseComponents() {
   return [
     {
+      components: toolCom.c_set_up,
+      configNme: 'setUp',
+      tabs: ['样式设置'],
+    },
+    {
       components: toolCom.c_card_select,
       configNme: 'styleConfig',
+      cardTitle: '样式风格',
+      cardDesc: '',
     },
   ];
 }

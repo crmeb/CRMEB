@@ -34,7 +34,13 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt mt16">
-      <el-button v-auth="['product-save-cate']" type="primary" class="action-row bnt" @click="addClass">添加分类</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['product-save-cate']" type="primary" class="bnt mr14" @click="addClass">添加分类</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          商品分类用于商品归类与移动端分类页展示，支持多级分类，可设置分类图标、排序和显示状态。
+        </span>
+      </div>
       <vxe-table class="mt14"
         :loading="loading"
         header-row-class-name="false"

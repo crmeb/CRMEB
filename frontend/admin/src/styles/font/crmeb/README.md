@@ -21,4 +21,4 @@
 4. 图标类名规则（`.CRMEB-xxx-*:before`）原样保留，无需逐条修改。
 5. JS 代码零改动：`icons.js` 自动从新 `crmeb_iconfont.json` 生成排序后的图标清单；`src/styles/index.scss` 已引入本目录 css，亦无需变动。
 
-> 注意：若官方更新调整了类名（如去掉 `a-` 前缀），已存储的旧类名由 `icons.js` 的 `resolveIconfontIcon` 做兼容解析；仅当无法唯一匹配时才会失效。
+> 注意：官方更新可能调整类名前缀（在 `CRMEB-序号-` 与 `a-序号-`/`a-CRMEB-序号-` 之间切换）或线性/面性后缀（如 `CRMEB-866-*` → `a-866-*`、`CRMEB-921-chatgpt-mianxing` → `a-CRMEB-921-chatgpt-xianxing`）。已存储的旧类名由 `icons.js` 的 `resolveIconfontIcon` 按「去前缀核心名」和「去样式后缀核心名」做兼容解析；仅当无法唯一匹配时才会失效。

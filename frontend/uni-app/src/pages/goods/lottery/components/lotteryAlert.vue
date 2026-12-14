@@ -8,9 +8,7 @@
 			<image v-if="aleartData.img" class="goods-img" :src="aleartData.img" mode=""></image>
 			<text class="msg">{{aleartData.msg}}</text>
 		</view>
-		<view class="btn" @click="posterImageClose()">
-			{{$t(aleartData.btn)}}
-		</view>
+		<view class="btn" @click="posterImageClose()">好的</view>
 	</view>
 </template>
 
@@ -40,7 +38,6 @@
 				title: '抽奖结果',
 				img: props.alData.image,
 				msg: props.alData.prompt,
-				btn: '好的',
 				type: props.alData.type
 			}
 		}

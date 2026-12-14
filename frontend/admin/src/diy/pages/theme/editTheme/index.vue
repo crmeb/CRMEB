@@ -19,6 +19,8 @@
         :theme-name="themeName"
         :theme-info="themeInfo"
         :isMicroPage="isMicroPage"
+        :show-preview="canPreview"
+        :show-save-template="canPreview"
         @preview="onPreview"
         @save="onSave"
         @save-close="onSaveClose"
@@ -95,6 +97,8 @@ watch(
 );
 
 const isMicroPage = computed(() => route.query.page_type === 'micro');
+// 仅首页/详情/个人中心由 DIY 编辑器提供预览与另存主题能力
+const canPreview = computed(() => ['home', 'detail', 'user'].includes(activeMenu.value));
 
 onMounted(() => {
   if (route.query.id != 0) getThemeBaseInfo();

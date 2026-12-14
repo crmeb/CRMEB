@@ -363,15 +363,17 @@ const coupon4Color = computed(() => {
   return styleObject;
 });
 const couponWrapBgColor = computed(() => {
+  const bc = props.dataConfig.bgColor;
+  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
+  const mc = props.dataConfig.moduleColor;
+  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+  const colors = bcColors.length ? bcColors : mcColors;
   let styleObject = {
-    "--module-color":
-      (props.dataConfig.moduleColor && props.dataConfig.moduleColor.color && props.dataConfig.moduleColor.color[0] && props.dataConfig.moduleColor.color[0].item) || "",
+    "--module-color": colors[0] || "",
   };
   if (props.dataConfig.styleConfig.tabVal == 1) {
     styleObject["--module-color"] =
-      props.dataConfig.moduleColor && props.dataConfig.moduleColor.color && props.dataConfig.moduleColor.color.length >= 2
-        ? `linear-gradient(90deg,${props.dataConfig.moduleColor.color[0].item} 0%,${props.dataConfig.moduleColor.color[1].item} 100%)`
-        : "";
+      colors.length >= 2 ? `linear-gradient(90deg,${colors[0]} 0%,${colors[1]} 100%)` : "";
   }
   // if (this.dataConfig.styleConfig.tabVal == 3) {
   let borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
@@ -432,10 +434,14 @@ const configData = computed(() => {
 const couponWrapStyle = computed(() => {
   let style = {},
     borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
-  if (props.dataConfig.moduleColor) {
-    const colors = props.dataConfig.moduleColor.color.map((c) => c.item);
+  const bc = props.dataConfig.bgColor;
+  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
+  const mc = props.dataConfig.moduleColor;
+  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+  const colors = bcColors.length ? bcColors : mcColors;
+  if (colors.length) {
     style["background"] =
-      style.background = `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`;
+      style.background = `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1] || colors[0]} 100%)`;
   }
   if (props.dataConfig.fillet.type) {
     borderRadius = `${props.dataConfig.fillet.valList[0].val * 2}rpx ${

@@ -289,6 +289,25 @@ export const getDefaultConfig = (num) => ({
       },
     ],
   },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+  },
   moduleColor: {
     title: '组件背景',
     default: [
@@ -516,8 +535,9 @@ function setConfig(data) {
   progressLeft.value = data.progressColor.color[0].item;
   progressRight.value = data.progressColor.color[1].item;
   progressBgColor.value = data.progressBgColor.color[0].item;
-  bgColorLeft.value = data.moduleColor.color[0].item;
-  bgColorRight.value = data.moduleColor.color[1].item;
+  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
+  bgColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
+  bgColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
   // bottomBgColor.value = data.bottomBgColor.color[0].item;
   // topConfig.value = data.topConfig.val;

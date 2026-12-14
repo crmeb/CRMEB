@@ -442,8 +442,8 @@ export const getDefaultConfig = (num) => ({
     tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '背景颜色',
-      default: [{ item: '#F5F5F5' }],
-      color: [{ item: '#F5F5F5' }],
+      default: [{ item: '#F5F5F5' }, { item: '#F5F5F5' }],
+      color: [{ item: '#F5F5F5' }, { item: '#F5F5F5' }],
     },
     colorDirection: {
       title: '渐变方向',

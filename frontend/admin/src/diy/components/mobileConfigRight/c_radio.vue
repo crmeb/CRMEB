@@ -2,7 +2,7 @@
   <div class="c_radio" :class="configData.type == 'form' ? 'mb15' : 'on mb5'" v-if="configData">
     <div class="c_row-item">
       <el-col class="c_label" :class="configData.type == 'form' ? 'on' : ''" :span="4">
-        {{ configData.title }}
+        {{ label || configData.title }}
       </el-col>
       <el-col class="color-box" :span="configData.type == 'form' ? 19 : 18">
         <el-radio-group v-model="configData.tabVal" @change="radioChange()">
@@ -26,6 +26,11 @@ const props = defineProps({
   },
   configNme: {
     type: String,
+  },
+  // 同一份配置被多处引用时可用 label 覆盖显示名称，不传则沿用配置里的 title
+  label: {
+    type: String,
+    default: '',
   },
 });
 

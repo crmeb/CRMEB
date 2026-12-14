@@ -1,14 +1,11 @@
 <template>
-  <common_wrapper :config="configObj">
-    <div class="service-box" :class="positions ? '' : 'on'">
-      <div class="img-box">
-        <img :src="imgUrl" alt="" v-if="imgUrl" />
-        <div class="empty-box on" v-else>
-          <img src="@diy/assets/images/shan.png" />
-        </div>
-      </div>
+  <!-- 客服/悬浮按钮单独渲染：正方形图标块，由画布定位悬浮，不参与组件纵向排列 -->
+  <div class="service-box">
+    <img v-if="imgUrl" :src="imgUrl" alt="" />
+    <div class="empty-box" v-else>
+      <img src="@diy/assets/images/shan.png" />
     </div>
-  </common_wrapper>
+  </div>
 </template>
 
 <script>
@@ -47,6 +44,13 @@ export const getDefaultConfig = (num) => ({
         name: '右',
       },
     ],
+  },
+  // 悬浮按钮的纵向位置，移动端按屏高百分比定位，默认贴近屏幕底部
+  topConfig: {
+    title: '上下位置',
+    val: 80,
+    min: 0,
+    max: 90,
   },
   logoConfig: {
     title: '建议：展示上传100*100px；',
@@ -155,93 +159,62 @@ const props = defineProps({
     type: null,
   },
 });
-// 实例级默认配置（timestamp 取当前实例 num）
-const defaultConfig = getDefaultConfig(props.num);
 
 const mobildConfigStore = useMobildConfigStore();
 
 const imgUrl = ref('');
-const pageData = ref({});
-const mTop = ref(0);
-const positions = ref(1);
-//展示位置
-const configObj = ref(null);
 
 watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
   () => props.num,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
+  (nVal) => {
+    setConfig(mobildConfigStore.defaultArray[nVal]);
   },
   { deep: true },
 );
 watch(
   () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
+  (nVal) => {
+    setConfig(nVal[props.num]);
   },
   { deep: true },
 );
 
 onMounted(() => {
   nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
+    setConfig(mobildConfigStore.defaultArray[props.num]);
   });
 });
 
+// 悬浮位置（左右/上下）由画布按配置定位，组件只负责渲染正方形图标
 function setConfig(data) {
-  if (!data) return;
-  configObj.value = data;
-  if (configObj.value.componentBgConfig !== undefined) {
-    delete configObj.value['componentBgConfig'];
-  }
-  for (let key in defaultConfig) {
-    if (configObj.value[key] === undefined) {
-      configObj.value[key] = defaultConfig[key];
-    }
-  }
-  imgUrl.value = data.logoConfig.url;
-  positions.value = data.locationConfig.tabVal;
+  imgUrl.value = (data && data.logoConfig && data.logoConfig.url) || '';
 }
 </script>
 
 <style scoped lang="scss">
 .service-box {
   width: 100%;
+  height: 100%;
   display: flex;
-  justify-content: flex-end;
-  padding-right: 10px;
-  &.on {
-    justify-content: flex-start;
-    padding-left: 10px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f3f9ff;
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .img-box {
-    width: 43px;
-    height: 43px;
+  .empty-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
     img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-    }
-    .empty-box {
-      border-radius: 50%;
-      background: #f3f9ff;
-      img {
-        width: 26px;
-        height: 20px;
-      }
-      .iconfont {
-        font-size: 20px;
-      }
+      width: 26px;
+      height: 20px;
     }
   }
 }

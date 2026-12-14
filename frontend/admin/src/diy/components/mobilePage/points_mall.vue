@@ -484,6 +484,25 @@ export const getDefaultConfig = (num) => ({
       },
     ],
   },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+  },
   moduleColor: {
     title: '组件背景',
     name: 'moduleColor',
@@ -501,6 +520,25 @@ export const getDefaultConfig = (num) => ({
       },
       {
         item: '#E93323',
+      },
+    ],
+  },
+  bgColor2: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+      {
+        item: '',
       },
     ],
   },
@@ -809,6 +847,20 @@ onMounted(() => {
 function setConfig(data) {
   if (!data) return;
   let dataClone = JSON.parse(JSON.stringify(data));
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
+  if (!data.bgColor2) {
+    data.bgColor2 = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   for (let key in defaultConfig) {
     if (dataClone[key] == undefined) {
       dataClone[key] = JSON.parse(JSON.stringify(defaultConfig[key]));
@@ -866,11 +918,15 @@ function setConfig(data) {
   goodsPriceColor2.value = dataClone.goodsPriceColor2.color[0].item;
   priceBgColorLeft.value = dataClone.priceBgColor.color[0].item;
   priceBgColorRight.value = dataClone.priceBgColor.color[1].item;
-  let bgColorLeft = dataClone.moduleColor.color[0].item;
-  let bgColorRight = dataClone.moduleColor.color[1].item;
+  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
+  let bgColorLeft = dataClone.bgColor?.color?.[0]?.item || dataClone.moduleColor.color[0].item;
+  let bgColorRight = dataClone.bgColor?.color?.[1]?.item || dataClone.moduleColor.color[1].item;
   bgColor.value = `linear-gradient(90deg,${bgColorRight} 0%,${bgColorLeft} 100%)`;
-  let bgColorLeft2 = dataClone.moduleColor2.color[0].item;
-  let bgColorRight2 = dataClone.moduleColor2.color[1].item;
+  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
+  let bgColorLeft2 =
+    dataClone.bgColor2?.color?.[0]?.item || dataClone.bgColor?.color?.[0]?.item || dataClone.moduleColor2.color[0].item;
+  let bgColorRight2 =
+    dataClone.bgColor2?.color?.[1]?.item || dataClone.bgColor?.color?.[1]?.item || dataClone.moduleColor2.color[1].item;
   bgColor2.value = `linear-gradient(90deg,${bgColorRight2} 0%,${bgColorLeft2} 100%)`;
   bottomBgColor.value = dataClone.bottomBgColor.color[0].item;
   let fillet = dataClone.fillet.type;

@@ -11,7 +11,6 @@
 
 namespace app\services\system;
 
-use app\services\system\log\SystemFileMd5Services;
 use SplFileInfo;
 use think\facade\Config;
 use think\facade\Db;
@@ -48,6 +47,16 @@ class UpgradeServices extends BaseService
     const UPGRADE_LOG_URL = 'http://upgrade.crmeb.net/api/upgrade/log';
 
     /**
+     * 升级包解压允许的最大文件数（升级包含 vendor 等公共资源，需高于插件包限制）
+     */
+    const UPGRADE_EXTRACT_MAX_FILES = 100000;
+
+    /**
+     * 升级包解压允许的最大解压体积（2GB）
+     */
+    const UPGRADE_EXTRACT_MAX_BYTES = 2147483648;
+
+    /**
      * @var array $requestData
      */
     private $requestData = [];
@@ -82,6 +91,14 @@ class UpgradeServices extends BaseService
             'version' => implode('.', $recVersion)
         ];
 
+    }
+
+    /**
+     * 确保远程升级服务已登录（仅远程升级接口需要，跨版本升级不依赖）
+     * @return void
+     */
+    protected function ensureAuth(): void
+    {
         if (!CacheService::get('upgrade_auth_token')) {
             $this->getAuth();
         }
@@ -140,7 +157,7 @@ class UpgradeServices extends BaseService
 
         $authData = json_decode($result, true);
         if (!isset($authData['status']) || $authData['status'] != 200) {
-            Log::error(['msg' => $authData['msg'] ?? '', 'error' => $authData['data'] ?? []]);
+            Log::error('升级服务授权失败:' . json_encode(['msg' => $authData['msg'] ?? '', 'error' => $authData['data'] ?? []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             throw new AdminException($authData['msg'] ?? '授权失败');
         }
         CacheService::set('upgrade_auth_token', $authData['data']['access_token'], 7200);
@@ -192,6 +209,7 @@ class UpgradeServices extends BaseService
      */
     public function getUpgradeList()
     {
+        $this->ensureAuth();
         [$page, $limit] = $this->getPageValue();
         $this->requestData['page'] = (string)($page ?: 1);
         $this->requestData['limit'] = (string)($limit ?: 10);
@@ -214,6 +232,7 @@ class UpgradeServices extends BaseService
      */
     public function getUpgradeableList()
     {
+        $this->ensureAuth();
         $this->getSign($this->timeStamp);
         $result = Http::getRequest(self::UPGRADE_CURRENT_URL, $this->requestData, ['Access-Token: Bearer ' . CacheService::get('upgrade_auth_token')]);
         if (!$result) {
@@ -242,6 +261,7 @@ class UpgradeServices extends BaseService
      */
     public function getAgreement()
     {
+        $this->ensureAuth();
         $this->getSign($this->timeStamp);
         $result = Http::getRequest(self::AGREEMENT_URL, $this->requestData, ['Access-Token: Bearer ' . CacheService::get('upgrade_auth_token')]);
         if (!$result) {
@@ -262,6 +282,7 @@ class UpgradeServices extends BaseService
      */
     public function packageDownload(string $packageKey): bool
     {
+        $this->ensureAuth();
         $token = md5(time());
 
         //检查数据库大小
@@ -363,7 +384,7 @@ class UpgradeServices extends BaseService
         /** @var File $fileService */
         $fileService = app()->make(File::class);
         $downloadFilePath = $downloadPath . DS . pathinfo($fileName, PATHINFO_FILENAME);
-        if (!$fileService->extractFile($filePath, $downloadFilePath)) {
+        if (!$fileService->extractFile($filePath, $downloadFilePath, $this->upgradeExtractOptions())) {
             throw new AdminException('升级包解压失败');
         }
 
@@ -644,6 +665,7 @@ class UpgradeServices extends BaseService
     public function sendUpgradeLog(string $token): bool
     {
         try {
+            $this->ensureAuth();
             $versionBefore = CacheService::get('version_before', '');
             $versionData = $this->getVersion();
             if (empty($versionData)) {
@@ -664,7 +686,7 @@ class UpgradeServices extends BaseService
             $data = json_decode($result, true);
             $this->checkAuth($data);
         } catch (\Exception $e) {
-            Log::error(['msg' => '升级日志发送失败:,失败原因' . ($data['msg'] ?? '') . $e->getMessage(), 'data' => $data]);
+            Log::error('升级日志发送失败:' . json_encode(['msg' => ($data['msg'] ?? '') . $e->getMessage(), 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
         return true;
     }
@@ -792,7 +814,7 @@ class UpgradeServices extends BaseService
             CacheService::set($token . '_database_upgrade', 2, 86400);
         } catch (\Throwable $e) {
             Db::rollback();
-            Log::error(['msg' => '数据库升级失败,失败原因:' . $e->getMessage(), 'data' => json_encode($upgradeSql)]);
+            Log::error('数据库升级失败:' . json_encode(['msg' => $e->getMessage(), 'data' => $upgradeSql], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             CacheService::set($token . 'upgrade_status', -1, 86400);
             CacheService::set($token . 'upgrade_status_tip', '数据库升级失败,失败原因:' . $e->getMessage(), 86400);
             if (!empty($updateSql)) {
@@ -801,6 +823,78 @@ class UpgradeServices extends BaseService
             return false;
         }
         return true;
+    }
+
+    /**
+     * 升级时需要额外保留的目录前缀（可选配置，如站点自定义目录）
+     * 默认/必装插件与驱动不在此列，随主程序升级；可选插件/驱动由升级包内容自动判断
+     * @return string[]
+     */
+    protected function preservePrefixes(): array
+    {
+        return (array)config('upgrade.preserve_paths', []);
+    }
+
+    /**
+     * 计算升级包解压时需要跳过的目录前缀
+     * 默认/必装插件与驱动随主程序升级；可选插件与驱动保留站点现有版本
+     * @param string $packagePath 升级包解压后的临时目录
+     * @return array
+     */
+    protected function packageExcludePrefixes(string $packagePath): array
+    {
+        $prefixes = $this->preservePrefixes();
+        if (!$packagePath || !is_dir($packagePath)) {
+            // 无法读取包内容时退回保守策略：跳过全部插件与驱动
+            return array_values(array_unique(array_merge($prefixes, ['modules/', 'driver/'])));
+        }
+        return array_values(array_unique(array_merge($prefixes, $this->optionalPluginPrefixes($packagePath))));
+    }
+
+    /**
+     * 扫描升级包内的可选插件/驱动目录（没有 required/default_install 标记的插件）
+     * @param string $packagePath 升级包解压后的临时目录
+     * @return array
+     */
+    protected function optionalPluginPrefixes(string $packagePath): array
+    {
+        $prefixes = [];
+        foreach (['modules', 'driver'] as $root) {
+            $rootPath = $packagePath . DS . $root;
+            if (!is_dir($rootPath)) {
+                continue;
+            }
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($rootPath, \FilesystemIterator::SKIP_DOTS)
+            );
+            /** @var \SplFileInfo $file */
+            foreach ($iterator as $file) {
+                if (!$file->isFile() || $file->getFilename() !== 'plugin.json') {
+                    continue;
+                }
+                $data = json_decode((string)@file_get_contents($file->getPathname()), true);
+                // 默认/必装插件随主程序升级；无法解析的清单按可选插件处理，避免覆盖站点插件
+                if (is_array($data) && (!empty($data['required']) || !empty($data['default_install']))) {
+                    continue;
+                }
+                $relativeDir = substr($file->getPath(), strlen($packagePath) + 1);
+                $prefixes[] = strtolower(str_replace(DS, '/', trim($relativeDir, DS))) . '/';
+            }
+        }
+        return array_values(array_unique($prefixes));
+    }
+
+    /**
+     * 升级包解压参数：提高文件数与解压体积上限，兼容包含 vendor 等公共资源的升级包
+     * @param array $options
+     * @return array
+     */
+    protected function upgradeExtractOptions(array $options = []): array
+    {
+        return array_merge([
+            'max_files' => self::UPGRADE_EXTRACT_MAX_FILES,
+            'max_bytes' => self::UPGRADE_EXTRACT_MAX_BYTES,
+        ], $options);
     }
 
     /**
@@ -829,25 +923,36 @@ class UpgradeServices extends BaseService
             throw new AdminException('升级文件异常,请重新下载');
         }
 
-        // 服务端解压前，清空前端相关目录，避免旧文件残留
+        // 服务端解压前，仅清空升级包内实际携带的前端目录，避免旧文件残留；
+        // 未随包更新的目录保持原样，防止把站点现有前端资源清空
         if (is_file($serverPackageName)) {
+            $serverPackagePath = (string)CacheService::get($token . '_server_package_path');
             $clearDirs = [
-                app()->getRootPath() . 'public' . DS . 'admin',
-                app()->getRootPath() . 'public' . DS . 'statics' . DS . 'mp-weixin',
-                app()->getRootPath() . 'public' . DS . 'statics' . DS . 'download',
+                'public/admin' => app()->getRootPath() . 'public' . DS . 'admin',
+                'public/statics/mp-weixin' => app()->getRootPath() . 'public' . DS . 'statics' . DS . 'mp-weixin',
+                'public/statics/download' => app()->getRootPath() . 'public' . DS . 'statics' . DS . 'download',
             ];
-            foreach ($clearDirs as $clearDir) {
-                if (is_dir($clearDir)) {
-                    $this->clearDirectory($clearDir);
+            if ($serverPackagePath && is_dir($serverPackagePath)) {
+                foreach ($clearDirs as $relativeDir => $clearDir) {
+                    $packageDir = $serverPackagePath . DS . str_replace('/', DS, $relativeDir);
+                    if (is_dir($packageDir) && is_dir($clearDir)) {
+                        $this->clearDirectory($clearDir);
+                    }
                 }
             }
-            if (!$fileService->extractFile($serverPackageName, app()->getRootPath())) {
+            // 升级覆盖主程序：默认/必装插件与驱动随主程序升级，可选插件/驱动跳过
+            $serverExcludePrefixes = $this->packageExcludePrefixes($serverPackagePath);
+            if (!$fileService->extractFile($serverPackageName, app()->getRootPath(), $this->upgradeExtractOptions(['exclude_prefixes' => $serverExcludePrefixes]))) {
                 throw new AdminException('服务端解压失败');
             }
         }
 
-        if (is_file($clientPackageName) && !$fileService->extractFile($clientPackageName, app()->getRootPath())) {
-            throw new AdminException('客户端解压失败');
+        if (is_file($clientPackageName)) {
+            $clientPackagePath = (string)CacheService::get($token . '_client_package_path');
+            $clientExcludePrefixes = $this->packageExcludePrefixes($clientPackagePath);
+            if (!$fileService->extractFile($clientPackageName, app()->getRootPath(), $this->upgradeExtractOptions(['exclude_prefixes' => $clientExcludePrefixes]))) {
+                throw new AdminException('客户端解压失败');
+            }
         }
 
         CacheService::set($token . '_coverage_project', 2, 86400);
@@ -887,7 +992,7 @@ class UpgradeServices extends BaseService
                 Db::execute(str_replace('@table', $prefix . $item['table'], $item['rollback_sql']));
             }
         } catch (\Exception $e) {
-            Log::error(['msg' => '数据库结构回滚失败', 'error' => $e->getFile() . '__' . $e->getLine() . '__' . $e->getMessage(), 'data' => $updateSql]);
+            Log::error('数据库结构回滚失败:' . json_encode(['error' => $e->getFile() . '__' . $e->getLine() . '__' . $e->getMessage(), 'data' => $updateSql], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
     }
 
@@ -991,8 +1096,8 @@ class UpgradeServices extends BaseService
             /** @var File $fileService */
             $fileService = app()->make(File::class);
 
-            // 解压zip文件到项目根目录
-            $result = $fileService->extractFile($backupPath, app()->getRootPath());
+            // 解压zip文件到项目根目录；回滚同样不覆盖插件与驱动
+            $result = $fileService->extractFile($backupPath, app()->getRootPath(), $this->upgradeExtractOptions(['exclude_prefixes' => $this->preservePrefixes()]));
             if (!$result) {
                 throw new AdminException('项目文件恢复失败');
             }
@@ -1112,7 +1217,7 @@ class UpgradeServices extends BaseService
             if ($data['status'] == '请输入账号和密码') {
                 $this->getAuth();
             }
-            Log::error(['msg' => $data['msg'] ?? '', 'error' => $data]);
+            Log::error('升级服务校验失败:' . json_encode(['msg' => $data['msg'] ?? '', 'error' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             return false;
         }
         return true;
@@ -1124,12 +1229,12 @@ class UpgradeServices extends BaseService
      */
     public function getUpgradeStatus(): array
     {
+        $this->ensureAuth();
         $this->getSign($this->timeStamp);
         $result = Http::getRequest(self::UPGRADE_STATUS_URL, $this->requestData, ['Access-Token: Bearer ' . CacheService::get('upgrade_auth_token')]);
         if (!$result) {
             throw new AdminException('升级状态获取失败');
         }
-
         $data = json_decode($result, true);
         $this->checkAuth($data);
 

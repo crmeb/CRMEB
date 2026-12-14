@@ -360,7 +360,7 @@ class VersionManager
             return ['success' => true, 'message' => $this->getSuccessMessage($type, $table, $field)];
 
         } catch (\Throwable $e) {
-            Log::error(['type' => 'upgrade_sql_error', 'error' => $e->getMessage(), 'item' => json_encode($sqlItem)]);
+            Log::error('升级SQL执行失败:' . json_encode(['type' => 'upgrade_sql_error', 'error' => $e->getMessage(), 'item' => $sqlItem], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             return ['success' => false, 'message' => $e->getMessage()];
         }
     }

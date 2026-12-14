@@ -1,83 +1,66 @@
 <template>
-	<view :style="colorStyle">
-		<view class="record" v-if="lotteryList.length">
-			<view class="record-list" v-for="item in lotteryList" :key="item.id">
-				<image class="goods-img" :src="item.prize.image" mode=""></image>
-				<view class="right-data">
-					<view class="title line1">
-						{{ item.prize.name }}
-					</view>
-					<view class="goods-msg">
-						{{ $t(`奖品类型`) }}：
-						<text class="num">
-							{{ $t(typeName(item.prize.type)) }}
-						</text>
-					</view>
-					<view class="goods-msg exchange" v-if="item.type == 6 && !item.receive_time" @click="fromAddress(item)">
-						{{ $t(`立即兑换`) }}
-					</view>
-					<view class="goods-msg exchange" v-if="item.type == 4 && item.state == 'WAIT_USER_CONFIRM'"
-						@click="goDetail(item)">
-						{{ $t(`去领取`) }}
-					</view>
-					<view class="goods-msg fail-btn" v-if="item.type == 4 && item.state == 'FAIL'">
-						{{ $t(`已失效`) }}
-					</view>
-					<view class="goods-msg" v-else>
-						{{ $t(`兑换时间`) }}：
-						{{ item.receive_time || '--' }}
-					</view>
-
-					<view class="goods-msg" v-if="item.deliver_info.deliver_name">
-						{{ $t(`快递公司`) }}：
-						{{ item.deliver_info.deliver_name || '--' }}
-					</view>
-					<view class="goods-msg" v-if="item.deliver_info.deliver_number">
-						{{ $t(`快递单号`) }}：
-						{{ item.deliver_info.deliver_number || '--' }}
-						<!-- #ifndef H5 -->
-						<view v-if="item.deliver_info.deliver_number" class="copy"
-							@tap="copyOrderId(item.deliver_info.deliver_number)">{{ $t(`复制`) }}</view>
-						<!-- #endif -->
-						<!-- #ifdef H5 -->
-						<view v-if="item.deliver_info.deliver_number" class="copy copy-data"
-							:data-clipboard-text="item.deliver_info.deliver_number">{{ $t(`复制`) }}</view>
-						<!-- #endif -->
-						<!-- <view v-if="item.deliver_info.deliver_number" class='copy' @tap='copyOrderId(item.deliver_info.deliver_number)'>复制</view> -->
-					</view>
+	<view class="record-page" :style="colorStyle">
+		<view class="record-card" v-for="item in lotteryList" :key="item.id">
+			<view class="record-summary">
+				<image v-if="item.prize && item.prize.image"
+					class="prize-image" :src="item.prize.image" mode="aspectFill" lazy-load />
+				<view v-else class="prize-image prize-placeholder">
+					<text class="iconfont icon-liwu" />
+				</view>
+				<view class="prize-info">
+					<view class="prize-name">{{ (item.prize && item.prize.name) || $t(`奖品`) }}</view>
+					<text class="prize-type">{{ $t(typeName((item.prize && item.prize.type) || item.type)) }}</text>
 				</view>
 			</view>
-			<view class="loadingicon acea-row row-center-wrapper" v-if="lotteryList.length > 0">
-				<text class="loading iconfont icon-jiazai" :hidden="loading == false"></text>
-				{{ loadTitle }}
+
+			<view class="record-details" v-if="item.deliver_info && (item.deliver_info.deliver_name || item.deliver_info.deliver_number)">
+				<view class="detail-row" v-if="item.deliver_info.deliver_name">
+					<text class="detail-label">{{ $t(`快递公司`) }}</text>
+					<text class="detail-value">{{ item.deliver_info.deliver_name }}</text>
+				</view>
+				<view class="detail-row" v-if="item.deliver_info.deliver_number">
+					<text class="detail-label">{{ $t(`快递单号`) }}</text>
+					<text class="detail-value">{{ item.deliver_info.deliver_number }}</text>
+					<view class="copy" @tap="copyTrackingNumber(item.deliver_info.deliver_number)">{{ $t(`复制`) }}</view>
+				</view>
+			</view>
+
+			<view class="record-footer">
+				<text class="record-status" v-if="item.type == 4 && item.state == 'FAIL'">{{ $t(`已失效`) }}</text>
+				<view class="record-time" v-else-if="item.receive_time">
+					<text>{{ $t(`兑换时间`) }}</text>
+					<text class="time-value">{{ item.receive_time }}</text>
+				</view>
+				<button class="record-action" v-if="item.type == 6 && !item.receive_time" @tap="fromAddress(item)">
+					{{ $t(`立即兑换`) }}
+				</button>
+				<button class="record-action" v-if="item.type == 4 && item.state == 'WAIT_USER_CONFIRM'" @tap="goDetail(item)">
+					{{ $t(`去领取`) }}
+				</button>
 			</view>
 		</view>
-		<block v-if="lotteryList.length === 0 && !loading">
-			<emptyPage :title="$t(`暂无中奖记录`)"></emptyPage>
-		</block>
-		<userAddress :aleartStatus="addressModel" @getAddress="getAddress" @close="
-				() => {
-					addressModel = false;
-				}
-			"></userAddress>
-		<view v-if="addressModel" class="mask" @close="
-				() => {
-					addressModel = false;
-				}
-			"></view>
+
+		<view class="record-pagination" v-if="lotteryList.length || loading">
+			<text v-if="loading" class="loading iconfont icon-jiazai" />
+			<text>{{ loading ? $t(`加载中`) : loadTitle }}</text>
+		</view>
+		<view v-else class="record-empty">
+			<view class="empty-icon"><text class="iconfont icon-liwu" /></view>
+			<text>{{ $t(`暂无中奖记录`) }}</text>
+		</view>
+		<userAddress :aleartStatus="addressModel" @getAddress="getAddress" @close="addressModel = false" />
+		<view v-if="addressModel" class="mask" @tap="addressModel = false" />
 	</view>
 </template>
 
 <script setup>
-	import { ref, nextTick } from 'vue';
-	import { onShow, onReady, onReachBottom } from '@dcloudio/uni-app';
-	import ClipboardJS from '@/plugin/clipboard/clipboard.js';
+	import { ref } from 'vue';
+	import { onShow, onReachBottom } from '@dcloudio/uni-app';
 	import {
 		getLotteryList as getLotteryListApi,
 		receiveLottery
 	} from '@/api/lottery.js';
 	import userAddress from '../components/userAddress.vue';
-	import emptyPage from '@/components/emptyPage.vue';
 	import { useColorTheme } from '@/composables/useColorTheme';
 	import util from '@/utils/util.js';
 	import i18n from '@/utils/lang.js';
@@ -104,19 +87,6 @@
 		getLotteryList();
 	});
 
-	onReady(() => {
-		// #ifdef H5 || APP-PLUS
-		nextTick(() => {
-			const clipboard = new ClipboardJS('.copy-data');
-			clipboard.on('success', () => {
-				util.Tips({
-					title: i18n.t(`复制成功`)
-				});
-			});
-		});
-		// #endif
-	});
-
 	function typeName(type) {
 		if (type == 2) {
 			return '积分';
@@ -129,6 +99,7 @@
 		} else if (type == 6) {
 			return '商品';
 		}
+		return '其他';
 	}
 	function getAddress(data) {
 		let addData = data;
@@ -162,13 +133,20 @@
 		addid = item.id;
 		addressModel.value = true;
 	}
-	// #ifndef H5
-	function copyOrderId(data) {
+	function copyTrackingNumber(number) {
 		uni.setClipboardData({
-			data: data
+			data: String(number),
+			// #ifdef H5
+			showToast: false,
+			success() {
+				util.Tips({ title: i18n.t(`复制成功`) });
+			},
+			fail() {
+				util.Tips({ title: i18n.t(`复制失败`) });
+			}
+			// #endif
 		});
 	}
-	// #endif
 	function getLotteryList() {
 		if (loadend.value) return;
 		if (loading.value) return;
@@ -201,76 +179,191 @@
 </script>
 
 <style lang="scss" scoped>
-	.record {
-		background-color: #eee;
+	.record-page {
+		box-sizing: border-box;
+		min-height: calc(100vh - var(--window-top, 0px));
+		padding: 24rpx 24rpx 32rpx;
+		padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+		background: #f5f6f8;
+		color: #20242b;
 	}
 
-	.record-list {
+	.record-card {
+		padding: 24rpx;
+		border: 1rpx solid #edf0f3;
+		border-radius: 24rpx;
+		background: #fff;
+	}
+
+	.record-card + .record-card {
+		margin-top: 20rpx;
+	}
+
+	.record-summary {
 		display: flex;
 		align-items: center;
-		background-color: #fff;
-		padding: 30rpx;
-		border-bottom: 1px solid #eeeeee;
-		height: 100%;
+	}
 
-		.goods-img {
-			width: 170rpx;
-			height: 170rpx;
-			border-radius: 6rpx;
-			margin-right: 15rpx;
+	.prize-image {
+		flex-shrink: 0;
+		width: 112rpx;
+		height: 112rpx;
+		margin-right: 20rpx;
+		border-radius: 18rpx;
+		background: #f5f6f8;
+	}
+
+	.prize-placeholder,
+	.empty-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--view-op-ten, #f3f4f6);
+		color: var(--view-theme, #626b78);
+
+		.iconfont {
+			font-size: 44rpx;
 		}
+	}
 
-		.right-data {
-			display: flex;
-			flex-direction: column;
-			justify-content: space-between;
-			min-height: 170rpx;
+	.prize-info {
+		flex: 1;
+		min-width: 0;
+	}
 
-			.title {
-				font-size: 28rpx;
-			}
+	.prize-name {
+		font-size: 30rpx;
+		font-weight: 600;
+		line-height: 1.4;
+		overflow-wrap: break-word;
+	}
 
-			.goods-msg {
-				font-size: 24rpx;
-				color: #999;
+	.prize-type,
+	.record-status {
+		display: inline-block;
+		padding: 4rpx 14rpx;
+		border-radius: 999rpx;
+		font-size: 22rpx;
+		line-height: 1.5;
+	}
 
-				.num {
-					color: var(--view-theme);
-				}
+	.prize-type {
+		margin-top: 10rpx;
+		background: var(--view-op-ten, #f3f4f6);
+		color: var(--view-theme, #626b78);
+	}
 
-				.copy {
-					display: -webkit-inline-box;
-					display: -webkit-inline-flex;
-					width: 60rpx;
-					margin-left: 10rpx;
-					padding: 0rpx 4rpx;
-					border: 2rpx solid;
-				}
-			}
-			.fail-btn{
-				color: #fff;
-				background-color: #999;
-				border-radius: 30rpx;
-				text-align: center;
-				padding: 4rpx 0;
-			}
-			.exchange {
-				color: #fff;
-				background-color: var(--view-theme);
-				border-radius: 30rpx;
-				text-align: center;
-				padding: 4rpx 0;
-			}
+	.record-details {
+		margin-top: 20rpx;
+		padding: 10rpx 16rpx;
+		border-radius: 14rpx;
+		background: #f6f7f9;
+	}
+
+	.detail-row,
+	.record-time {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		font-size: 24rpx;
+		line-height: 1.5;
+		color: #626b78;
+	}
+
+	.detail-row {
+		min-height: 52rpx;
+	}
+
+	.detail-label {
+		flex-shrink: 0;
+		margin-right: 16rpx;
+	}
+
+	.detail-value {
+		flex: 1;
+		min-width: 0;
+		color: #323b49;
+		word-break: break-all;
+	}
+
+	.copy {
+		flex-shrink: 0;
+		margin-left: 8rpx;
+		padding: 12rpx 8rpx;
+		color: var(--view-theme, #323b49);
+	}
+
+	.record-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.record-time {
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		margin: 20rpx 16rpx 0 0;
+	}
+
+	.time-value {
+		margin-left: 12rpx;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.record-status {
+		margin-top: 20rpx;
+		background: #f3f4f6;
+		color: #626b78;
+	}
+
+	.record-action {
+		margin: 20rpx 0 0 auto;
+		padding: 0 26rpx;
+		border-radius: 999rpx;
+		background: var(--view-theme, #323b49);
+		color: #fff;
+		font-size: 24rpx;
+		line-height: 68rpx;
+	}
+
+	.record-action::after {
+		border: 0;
+	}
+
+	.record-pagination,
+	.record-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #626b78;
+	}
+
+	.record-pagination {
+		padding-top: 28rpx;
+		font-size: 24rpx;
+
+		.loading {
+			margin-right: 8rpx;
 		}
+	}
 
-		.mask {
-			position: fixed;
-			top: 0;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			background-color: rgba(0, 0, 0, 0.8);
-			z-index: 9;
-		}
+	.record-empty {
+		flex-direction: column;
+		padding: 144rpx 24rpx 56rpx;
+		font-size: 28rpx;
+	}
+
+	.empty-icon {
+		width: 120rpx;
+		height: 120rpx;
+		margin-bottom: 24rpx;
+		border-radius: 50%;
+	}
+
+	.mask {
+		position: fixed;
+		inset: 0;
+		z-index: 9;
+		background: rgba(0, 0, 0, 0.45);
 	}
 </style>

@@ -10,11 +10,14 @@
 
 # backend 本地文件与目录
 /backend/tests/
+# 升级包构建/归档产物（整个目录不入库）
+/backend/upgrade/packages/
 !/backend/public/admin/
 !/backend/public/assets/
 !/backend/public/pages/
 !/backend/public/static/
 !/backend/public/index.html
+!/backend/public/statics/mp-weixin/
 /backend/public/theme/
 # 忽略 uploads 运行期内容，放行安装演示图 uploads/demo
 /backend/public/uploads/*

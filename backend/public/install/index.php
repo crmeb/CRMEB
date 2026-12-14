@@ -190,12 +190,10 @@ switch ($step) {
                 if (version_compare(mysqli_get_server_info($conn), '5.7', '<')) {
                     die(json_encode(-5));//版本过低
                 }
-                $result = mysqli_query($conn, "SELECT @@global.sql_mode");
-                $result = $result->fetch_array();
-                $version = mysqli_get_server_info($conn);
-                if (version_compare($version, '5.7', '>=')) {
-                    if (strstr($result[0], 'STRICT_TRANS_TABLES') || strstr($result[0], 'STRICT_ALL_TABLES') || strstr($result[0], 'TRADITIONAL') || strstr($result[0], 'ANSI'))
-                        exit(json_encode(-2));//数据库配置需要修改
+                $result = mysqli_query($conn, "SELECT @@SESSION.sql_mode");
+                $sqlMode = $result->fetch_row()[0];
+                if (in_array('ANSI_QUOTES', explode(',', $sqlMode), true)) {
+                    exit(json_encode(-2));//安装 SQL 需要保留双引号字符串语义
                 }
                 $result = mysqli_query($conn, "select count(table_name) as c from information_schema.`TABLES` where table_schema='$dbName'");
                 $result = $result->fetch_array();
@@ -405,6 +403,7 @@ switch ($step) {
             //读取配置文件，并替换真实配置数据1
             $strConfig = file_get_contents(SITE_DIR . 'install/' . $configFile);
             $strConfig = str_replace('#APP_KEY#', 'app_key_' . $unique, $strConfig);
+            $strConfig = str_replace('#CRONTAB_KEY#', 'crontab_key_' . $unique, $strConfig);
             $strConfig = str_replace('#DB_HOST#', $dbHost, $strConfig);
             $strConfig = str_replace('#DB_NAME#', $dbName, $strConfig);
             $strConfig = str_replace('#DB_USER#', $dbUser, $strConfig);
@@ -692,6 +691,7 @@ function finalizeBaseInstall($conn, array $config): void
     $strConfig = file_get_contents(SITE_DIR . 'install/' . '.env');
     $replacements = [
         '#APP_KEY#' => 'app_key_' . $unique,
+        '#CRONTAB_KEY#' => 'crontab_key_' . $unique,
         '#DB_HOST#' => $config['dbHost'],
         '#DB_NAME#' => $config['dbName'],
         '#DB_USER#' => $config['dbUser'],

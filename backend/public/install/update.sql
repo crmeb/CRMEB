@@ -32,3 +32,6 @@ WHERE `id` IN (2965, 2966, 2967, 2968, 2969, 2970)
         'finance-extract-edit'
    )
    OR (`api_url` LIKE 'finance/extract%' AND `api_url` <> '');
+
+-- 2026-12-05 文件校验快照改存 backend/config/file_md5.php，删除 eb_system_file_md5 表
+DROP TABLE IF EXISTS `eb_system_file_md5`;

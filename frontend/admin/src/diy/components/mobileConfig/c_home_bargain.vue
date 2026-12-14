@@ -8,6 +8,8 @@
         @getConfig="getConfig"
         :key="key"
         :configNme="item.configNme"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -34,10 +36,6 @@ const props = defineProps({
 const mobildConfigStore = useMobildConfigStore();
 const configObj = ref({});
 const rCom = ref([
-  {
-    components: toolCom.c_card_select,
-    configNme: 'goodStyleConfig',
-  },
   {
     components: toolCom.c_set_up,
     configNme: 'setUp',
@@ -117,6 +115,13 @@ const fourContent = [
   },
 ];
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
+  {
+    components: toolCom.c_card_select,
+    configNme: 'goodStyleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
@@ -237,6 +242,10 @@ const bntStyle = [
 ];
 const currencyStyle = [
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'commonStyle',
   },
@@ -251,6 +260,13 @@ watch(
   () => props.num,
   (nVal) => {
     configObj.value = mobildConfigStore.defaultArray[nVal];
+    if (!configObj.value.bgColor) {
+      configObj.value.bgColor = {
+        title: '内容区背景',
+        default: [{ item: '' }, { item: '' }],
+        color: [{ item: '' }, { item: '' }],
+      };
+    }
   },
 );
 watch(
@@ -265,10 +281,6 @@ watch(
   (nVal, oVal) => {
     setUp = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -288,10 +300,6 @@ watch(
     type = nVal;
     var arr = [
       {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -309,10 +317,6 @@ watch(
   (nVal, oVal) => {
     type2 = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -332,10 +336,6 @@ watch(
     type3 = nVal;
     var arr = [
       {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -354,10 +354,6 @@ watch(
     type5 = nVal;
     var arr = [
       {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -373,10 +369,6 @@ watch(
   (nVal, oVal) => {
     type4 = nVal;
     var arr = [
-      {
-        components: toolCom.c_card_select,
-        configNme: 'goodStyleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -396,6 +388,13 @@ onMounted(() => {
 });
 function patchConfig(data) {
   if (!data) return data;
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   if (!data.headerBgColor) {
     data['headerBgColor'] = {
       title: '头部背景',

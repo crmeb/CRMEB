@@ -75,7 +75,7 @@ class OrderCenterController extends AuthController
      */
     public function detail(OrderCenterServices $services, int $id)
     {
-        return app('json')->success($services->getDetail($id));
+        return app('json')->success($this->maskUserPhone($services->getDetail($id)));
     }
 
     /**

@@ -10,7 +10,10 @@
     <div class="outapi-doc__body">
       <el-card shadow="never" class="outapi-doc__aside">
         <div class="outapi-doc__aside-head">
-          <div class="outapi-doc__aside-title">接口目录</div>
+          <div class="outapi-doc__aside-title">
+            <span>接口目录</span>
+            <el-button link type="primary" v-db-click :loading="syncLoading" @click="syncApiDoc">同步接口</el-button>
+          </div>
           <el-input v-model="keyword"
             clearable
             placeholder="搜索接口名称 / 路径"
@@ -36,7 +39,9 @@
               </div>
             </template>
           </el-tree>
-          <el-empty v-else description="暂无接口数据" :image-size="80" />
+          <el-empty v-else description="暂无接口数据" :image-size="80">
+            <el-button type="primary" v-db-click :loading="syncLoading" @click="syncApiDoc">同步接口</el-button>
+          </el-empty>
         </el-scrollbar>
       </el-card>
 
@@ -134,7 +139,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
-import { routeList, routeDet } from '@/api/systemBackendRouting';
+import { routeList, routeDet, syncRoute } from '@/api/systemBackendRouting';
 
 defineOptions({ name: 'systemBackendRouting' });
 
@@ -143,6 +148,7 @@ const apiType = ref('adminapi');
 const keyword = ref('');
 const treeLoading = ref(false);
 const detailLoading = ref(false);
+const syncLoading = ref(false);
 const treeData = ref([]);
 const expandedKeys = ref([]);
 const currentKey = ref('');
@@ -407,6 +413,24 @@ function onNodeClick(data) {
   loadDetail(data.id);
 }
 
+function syncApiDoc() {
+  if (syncLoading.value) return;
+  syncLoading.value = true;
+  syncRoute(apiType.value)
+    .then(() => {
+      ElMessage.success('同步成功');
+      detail.value = {};
+      currentKey.value = '';
+      loadTree();
+    })
+    .catch((err) => {
+      ElMessage.error(err.msg || '同步接口失败');
+    })
+    .finally(() => {
+      syncLoading.value = false;
+    });
+}
+
 function loadDetail(id) {
   if (!id) {
     detail.value = {};
@@ -497,6 +521,9 @@ async function copyText(text) {
 }
 
 .outapi-doc__aside-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 16px;
   font-weight: 500;
   color: var(--prev-color-text-regular);

@@ -12,7 +12,7 @@
               :index="index"
               :style="{
                 background: bgColor,
-                borderRadius: bgRadius,
+                borderRadius: goodsRadius,
               }"
             >
               <div class="img-box">
@@ -119,7 +119,7 @@
               :index="index"
               :style="{
                 background: bgColor,
-                borderRadius: bgRadius,
+                borderRadius: goodsRadius,
               }"
             >
               <div class="img-box">
@@ -129,14 +129,14 @@
                   :src="item.image"
                   alt=""
                   :style="{
-                    borderRadius: imgRadius2,
+                    borderRadius: imgRadius,
                   }"
                 />
                 <div
                   v-else
                   class="empty-box"
                   :style="{
-                    borderRadius: imgRadius2,
+                    borderRadius: imgRadius,
                   }"
                 >
                   <img src="@diy/assets/images/shan.png" />
@@ -153,7 +153,7 @@
                     : ''
                 "
                 :style="{
-                  borderRadius: bgRadius2,
+                  borderRadius: imgRadius,
                 }"
               >
                 <div class="hd">
@@ -216,7 +216,7 @@
               :key="index"
               :style="{
                 background: bgColor,
-                borderRadius: bgRadius,
+                borderRadius: goodsRadius,
               }"
             >
               <div class="img-box">
@@ -240,7 +240,7 @@
                 </div>
               </div>
               <div
-                class="conter"
+                class="goods-conter"
                 :class="
                   ((checkboxInfo.length == 1 &&
                     (checkboxInfo.indexOf(1) != -1 ||
@@ -255,7 +255,7 @@
               >
                 <div
                   class="name"
-                  v-if="checkboxInfo.indexOf(0) != -1"
+                  v-if="checkboxInfo.indexOf(0) != -1 || !checkboxInfo.length"
                   :style="{
                     fontWeight: goodsName,
                     color: toneConfig ? goodsNameColor : '#333',
@@ -267,7 +267,7 @@
                 <div class="price acea-row row-middle">
                   <div
                     class="num"
-                    v-if="checkboxInfo.indexOf(2) != -1"
+                    v-if="checkboxInfo.indexOf(2) != -1 || !checkboxInfo.length"
                     :style="{
                       color: toneConfig ? goodsPriceColor : colorStyle.theme,
                     }"
@@ -279,7 +279,7 @@
                 </div>
                 <div
                   class="bottom"
-                  v-if="checkboxInfo.indexOf(3) != -1"
+                  v-if="checkboxInfo.indexOf(3) != -1 || !checkboxInfo.length"
                   :style="{
                     color: toneConfig ? soldNumColor : '#999999',
                   }"
@@ -318,7 +318,7 @@
             class="listCross acea-row row-between-wrapper"
             :style="{
               background: bgColor,
-              borderRadius: bgRadius,
+              borderRadius: goodsRadius,
             }"
           >
             <div class="item acea-row row-middle" v-for="(item, index) in list" :key="index" :index="index">
@@ -371,7 +371,7 @@
             :class="styleConfig == 5 ? 'itemD' : ''"
             :style="{
               background: bgColor,
-              borderRadius: bgRadius,
+              borderRadius: goodsRadius,
             }"
           >
             <div class="list">
@@ -530,20 +530,20 @@ export const getDefaultConfig = (num) => ({
   titleRight: '商品样式',
   titleCurrency: '通用样式',
   styleConfig: {
-    title: '选择风格',
+    title: '样式切换',
     tabVal: 1,
     tabList: [
       {
-        name: '单列展示',
+        name: '单列横向',
       },
       {
-        name: '两列展示',
+        name: '两列竖向',
       },
       {
-        name: '三列展示',
+        name: '三列竖向',
       },
       {
-        name: '两列展示',
+        name: '两列横向',
       },
       {
         name: '大图展示',
@@ -701,6 +701,38 @@ export const getDefaultConfig = (num) => ({
         name: '自定义',
       },
     ],
+  },
+  goodsBgColor: {
+    title: '商品模块背景色',
+    name: 'goodsBgColor',
+    default: [
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+    ],
+  },
+  goodsFillet: {
+    title: '商品模块圆角',
+    type: 0,
+    list: [
+      {
+        val: '全部',
+        icon: 'iconcaozuo-zhengti',
+      },
+      {
+        val: '单个',
+        icon: 'iconcaozuo-bianjiao',
+      },
+    ],
+    valName: '圆角值',
+    val: 0,
+    min: 0,
+    valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
   },
   goodsNameColor: {
     title: '商品名称',
@@ -860,8 +892,8 @@ export const getDefaultConfig = (num) => ({
     tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '背景颜色',
-      default: [{ item: '#FFFFFF' }, { item: '#FFFFFF' }],
-      color: [{ item: '#FFFFFF' }, { item: '#FFFFFF' }],
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
     },
     colorDirection: {
       title: '渐变方向',
@@ -951,7 +983,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
+import { computed, ref, watch, onMounted, nextTick } from 'vue';
 import { useMobildConfigStore } from '@diy/store/mobildConfig';
 
 defineOptions({
@@ -990,6 +1022,7 @@ const cartConfig = ref(0);
 const bntStyleConfig = ref(0);
 const imgRadius = ref(0);
 const imgRadius2 = ref(0);
+const goodsRadius = ref('0px');
 const goodsName = ref('');
 const toneConfig = ref(0);
 const goodsNameColor = ref('');
@@ -1003,7 +1036,10 @@ const bottomBgColor = ref('');
 const configObj = ref(null);
 const bgRadius = ref(0);
 const bgRadius2 = ref(0);
-const themeColor = ref('');
+// 主题色随 colorStyle 变化实时响应，避免主题色异步返回后仍用旧值
+const themeColor = computed(
+  () => `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`,
+);
 
 watch(
   pageData,
@@ -1043,8 +1079,23 @@ function setConfig(data) {
       data[key] = defaultConfig[key];
     }
   }
+  // 组件容器背景历史默认纯白视为未设置，让底部背景透出
+  const containerBg = data.componentBgConfig;
+  if (
+    containerBg &&
+    containerBg.tabVal === 0 &&
+    containerBg.colorConfig &&
+    Array.isArray(containerBg.colorConfig.color) &&
+    containerBg.colorConfig.color.length &&
+    containerBg.colorConfig.color.every((c) => String(c.item || '').toUpperCase() === '#FFFFFF')
+  ) {
+    containerBg.colorConfig.color.forEach((c) => {
+      c.item = '';
+    });
+  }
   styleConfig.value = data.styleConfig.tabVal;
-  checkboxInfo.value = data.checkboxInfo.type;
+  // 勾选项可能是字符串（历史数据/控件写入），统一转为数字后再做 indexOf 判断
+  checkboxInfo.value = (data.checkboxInfo.type || []).map((val) => Number(val));
   cartConfig.value = data.cartConfig.tabVal;
   bntStyleConfig.value = data.bntStyleConfig.tabVal;
   let filletImg = data.filletImg.type;
@@ -1056,6 +1107,18 @@ function setConfig(data) {
   imgRadius2.value = filletImg
     ? valListImg[0].val + 'px ' + valListImg[1].val + 'px 0 0'
     : filletValImg + 'px ' + filletValImg + 'px 0 0';
+  // 商品模块圆角：新增配置，旧模板数据缺省为 0
+  const goodsFillet = data.goodsFillet;
+  goodsRadius.value = goodsFillet.type
+    ? goodsFillet.valList[0].val +
+      'px ' +
+      goodsFillet.valList[1].val +
+      'px ' +
+      goodsFillet.valList[3].val +
+      'px ' +
+      goodsFillet.valList[2].val +
+      'px'
+    : goodsFillet.val + 'px';
   let goodsTabVal = data.goodsName.tabVal;
   goodsName.value = data.goodsName.tabList[goodsTabVal].style;
   toneConfig.value = data.toneConfig.tabVal;
@@ -1067,10 +1130,9 @@ function setConfig(data) {
   let bntBgColorLeft = data.bntBgColor.color[0].item;
   let bntBgColorRight = data.bntBgColor.color[1].item;
   bntBgColor.value = `linear-gradient(90deg,${bntBgColorLeft} 0%,${bntBgColorRight} 100%)`;
-  let bgColorLeft = data.moduleColor.color[0].item;
-  let bgColorRight = data.moduleColor.color[1].item;
-  bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
-  themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
+  // 商品模块背景色：未设置时透明，透出组件背景（兼容历史模板）
+  const goodsBgColorItem = data.goodsBgColor?.color?.[0]?.item;
+  bgColor.value = goodsBgColorItem || 'transparent';
   // 兼容旧数据
   if (!data.paddingConfig) {
     let paddingConfig = {
@@ -1151,6 +1213,13 @@ function setConfig(data) {
 }
 .pageOn {
   border-radius: 8px !important;
+}
+// 商品卡片圆角裁切，避免内部图片以直角破坏圆角
+.item,
+.itemBig,
+.listCross,
+.itemD {
+  overflow: hidden;
 }
 .listCross {
   width: 100%;
@@ -1245,10 +1314,10 @@ function setConfig(data) {
         }
       }
     }
-    .conter {
+    .goods-conter {
       padding: 0 12px 12px 12px;
       &.on {
-        height: 45px;
+        min-height: 45px;
       }
       .name {
         margin-top: 10px;
@@ -1617,6 +1686,9 @@ function setConfig(data) {
       height: 100px;
     }
   }
+}
+.item {
+  overflow: hidden;
 }
 .itemC {
   .item {

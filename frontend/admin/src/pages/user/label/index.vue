@@ -40,12 +40,14 @@
       </el-col>
       <el-col v-bind="grid2" ref="rightBox">
         <el-card :bordered="false" shadow="never" class="left-radius-none">
-          <el-row class="action-row">
-            <el-col>
-              <el-button v-auth="['admin-user-label_add']" type="primary" @click="add">添加标签</el-button>
-              <!-- <el-button v-auth="['admin-user-label_add']" type="success" @click="addSort">添加分类</el-button> -->
-            </el-col>
-          </el-row>
+          <div class="action-row acea-row row-middle">
+            <el-button v-auth="['admin-user-label_add']" type="primary" class="mr14" @click="add">添加标签</el-button>
+            <!-- <el-button v-auth="['admin-user-label_add']" type="success" @click="addSort">添加分类</el-button> -->
+            <span class="header-description">
+              <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+              用户标签：用于给用户打标记（如高意向、老客户），按左侧分类管理；可在用户列表批量设置或编辑用户时关联，并按标签筛选用户。
+            </span>
+          </div>
           <el-table :data="labelLists"
             ref="table"
             class="mt14"

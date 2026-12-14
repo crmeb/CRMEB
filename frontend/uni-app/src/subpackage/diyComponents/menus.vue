@@ -33,7 +33,15 @@
 
         <!-- 列表样式 -->
         <view class="list-menu" v-if="menuStyleConfig === 2">
-          <view class="list-item" v-for="(item, index) in menus" :key="index">
+          <view
+            class="list-item"
+            v-for="(item, index) in menus"
+            :key="index"
+            :style="{
+              borderBottom:
+                index === menus.length - 1 ? 'none' : listLineBorder,
+            }"
+          >
             <view
               v-if="
                 !item.routine_contact_type ||
@@ -121,7 +129,10 @@
               </button>
               <!-- #endif -->
             </template>
-            <text class="iconfont icon-xiangyou list-arrow"></text>
+            <text
+              class="iconfont icon-xiangyou list-arrow"
+              :style="{ color: listArrowColor }"
+            ></text>
           </view>
         </view>
 
@@ -142,6 +153,7 @@
                     :class="{
                       'grid-three': menuStyleConfig === 1 && gridStyle === 0,
                       'grid-four': menuStyleConfig === 1 && gridStyle === 1,
+                      'grid-five': menuStyleConfig === 1 && gridStyle === 2,
                     }"
                     :style="[gridContainerStyle]"
                   >
@@ -260,6 +272,7 @@
               :class="{
                 'grid-three': menuStyleConfig === 1 && gridStyle === 0,
                 'grid-four': menuStyleConfig === 1 && gridStyle === 1,
+                'grid-five': menuStyleConfig === 1 && gridStyle === 2,
               }"
               :style="[gridContainerStyle]"
             >
@@ -544,6 +557,22 @@ const gridItemStyle = computed(() => {
 });
 const listStyle = computed(() => {
   return props.dataConfig.menuConfig.listStyle || 0;
+});
+// 列表展示分割线：旧数据缺少配置时回退到升级前样式（1rpx 实线 #eee）
+const listLineBorder = computed(() => {
+  const config = props.dataConfig;
+  const style = config.listLineStyle ? config.listLineStyle.tabVal : 0;
+  const width = config.listLineWidth ? config.listLineWidth.val : 1;
+  const color = config.listLineColor
+    ? config.listLineColor.color[0].item
+    : "#eee";
+  return `${width * 2}rpx ${["solid", "dashed", "dotted"][style] || "solid"} ${color}`;
+});
+// 列表展示右侧箭头颜色，旧数据回退到 #999
+const listArrowColor = computed(() => {
+  return props.dataConfig.listArrowColor
+    ? props.dataConfig.listArrowColor.color[0].item
+    : "#999";
 });
 const iconStyleConfig = computed(() => {
   let iconConfig = props.dataConfig.iconStyleConfig || {};
@@ -847,6 +876,10 @@ function goMenuPage(url) {
 
 .grid-four {
   grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.grid-five {
+  grid-template-columns: repeat(5, 1fr) !important;
 }
 
 .grid-item {

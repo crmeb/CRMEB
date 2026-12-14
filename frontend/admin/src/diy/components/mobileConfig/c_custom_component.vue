@@ -143,10 +143,21 @@ onMounted(() => {
 });
 function patchConfig(data) {
   if (!data) return data;
+  // 「内容区背景」面板入口已下线，字段保留：历史模板的 bgColor 继续参与渲染兜底，不丢存量配置
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   // Ensure structure exists if missing
   if (!data.setUp) {
     data['setUp'] = { tabVal: 0 };
   }
+  // 样式设置中的布局分组标题，旧数据补齐
+  data.layoutTitle = '布局设置';
+  data.dataStyleTitle = '组件样式';
   if (!data.customBtnConfig) {
     data['customBtnConfig'] = {
       title: '设计组件',
@@ -203,8 +214,14 @@ function patchConfig(data) {
           {
             item: '#fff',
           },
+          {
+            item: '#fff',
+          },
         ],
         default: [
+          {
+            item: '#fff',
+          },
           {
             item: '#fff',
           },
@@ -232,8 +249,14 @@ function patchConfig(data) {
           {
             item: '#fff',
           },
+          {
+            item: '#fff',
+          },
         ],
         default: [
+          {
+            item: '#fff',
+          },
           {
             item: '#fff',
           },
@@ -488,6 +511,25 @@ function patchConfig(data) {
   return data;
 }
 function updateRCom() {
+  // 展示方式/排列方式随「选择信息」的类型切换
+  let layoutArr = [];
+  if (type.value === 'article') {
+    layoutArr = [
+      { components: toolCom.c_radio, configNme: 'articleDisplayMode' },
+      { components: toolCom.c_radio, configNme: 'articleColumnStyle' },
+    ];
+  } else if (type.value === 'coupon') {
+    layoutArr = [
+      { components: toolCom.c_radio, configNme: 'couponDisplayMode' },
+      { components: toolCom.c_radio, configNme: 'couponColumnStyle' },
+    ];
+  } else if (type.value === 'goods') {
+    layoutArr = [
+      { components: toolCom.c_radio, configNme: 'goodsDisplayMode' },
+      { components: toolCom.c_radio, configNme: 'goodsColumnStyle' },
+    ];
+  }
+
   if (setUp === 0) {
     // Content Config
     let arr = [
@@ -507,8 +549,6 @@ function updateRCom() {
 
     if (type.value === 'article') {
       arr = arr.concat([
-        { components: toolCom.c_radio, configNme: 'articleDisplayMode' },
-        { components: toolCom.c_radio, configNme: 'articleColumnStyle' },
         {
           components: toolCom.c_title,
           configNme: 'dataTitle',
@@ -527,12 +567,9 @@ function updateRCom() {
           { components: toolCom.c_radio, configNme: 'articleSort' },
           { components: toolCom.c_radio, configNme: 'articleSortRule' },
         );
-        arr.push({ components: toolCom.c_input_number, configNme: 'articleNum' });
       }
     } else if (type.value === 'coupon') {
       arr = arr.concat([
-        { components: toolCom.c_radio, configNme: 'couponDisplayMode' },
-        { components: toolCom.c_radio, configNme: 'couponColumnStyle' },
         {
           components: toolCom.c_title,
           configNme: 'dataTitle',
@@ -566,8 +603,6 @@ function updateRCom() {
       // arr.push({ components: toolCom.c_input_number, configNme: 'couponNum' });
     } else if (type.value === 'goods') {
       arr = arr.concat([
-        { components: toolCom.c_radio, configNme: 'goodsDisplayMode' },
-        { components: toolCom.c_radio, configNme: 'goodsColumnStyle' },
         {
           components: toolCom.c_title,
           configNme: 'dataTitle',
@@ -589,22 +624,27 @@ function updateRCom() {
       }
     }
 
+    // 布局设置与组件设计归入内容设置，置于数据设置之后
+    if (layoutArr.length) {
+      arr.push({ components: toolCom.c_title, configNme: 'layoutTitle' }, ...layoutArr);
+    }
     arr.push(
-      {
-        components: toolCom.c_title,
-        configNme: 'designTitle',
-      },
+      { components: toolCom.c_title, configNme: 'designTitle' },
       { components: toolCom.c_custom_btn, configNme: 'customBtnConfig' },
     );
 
     rCom.value = arr;
   } else {
     // Style Config
-    rCom.value = [
+    let styleArr = [
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
+    ];
+    // 超级组件卡片背景统一由「组件样式 → 背景设置」控制，
+    // 不再提供「内容区背景」入口，避免与组件背景在同一元素上互相覆盖
+    styleArr.push(
       {
         components: toolCom.c_data_style,
         configNme: 'c_data_style',
@@ -618,7 +658,8 @@ function updateRCom() {
         configNme: 'c_common_style',
       },
       // Can add padding/margin config here if c_slider/c_margin_style is available and configured
-    ];
+    );
+    rCom.value = styleArr;
   }
 }
 function getConfig(data) {

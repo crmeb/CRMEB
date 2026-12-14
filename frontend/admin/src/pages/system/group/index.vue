@@ -1,5 +1,8 @@
 <template>
   <div>
+    <pages-header class="mb16"
+      :title="$route.meta.title"
+      description="维护前台按 KEY 读取的数据组：新增数据组定义字段后，到「数据列表」维护内容，常用于幻灯片、热搜词、友情链接、广告位、公告等，方便页面局部调用动态数据用。"></pages-header>
     <el-card :bordered="false" shadow="never" class="ivu-mb-16" :body-style="{ padding: 0 }">
       <div class="padding-add">
         <el-form ref="formValidateRef"

@@ -1,0 +1,1 @@
+import{Nu as e,Yu as t,bd as n,zd as r}from"./common-CgqPiLZU.js";import{t as i}from"./error-content-CUgsK2CO.js";e();var a=`/admin/system_static/error-500-_U3ethY6.svg`,o=Object.assign({name:`error_500`},{__name:`index`,setup(e){let o=a;return(e,a)=>(n(),t(i,{code:`500`,desc:`抱歉，服务器出错了`,src:r(o)},null,8,[`src`]))}});export{o as default};

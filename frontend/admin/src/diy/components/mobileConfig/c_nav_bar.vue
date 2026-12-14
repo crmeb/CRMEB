@@ -10,6 +10,8 @@
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -41,23 +43,11 @@ const rCom = ref([
   //     configNme: 'titleLeft'
   // },
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
 ]);
 const oneContent = [
-  {
-    components: toolCom.c_title,
-    configNme: 'titleLeft',
-  },
-  {
-    components: toolCom.c_radio,
-    configNme: 'stickyConfig',
-  },
   {
     components: toolCom.c_title,
     configNme: 'titleTab',
@@ -68,9 +58,21 @@ const oneContent = [
   },
 ];
 const oneStyle = [
+  // 样式风格选择归入样式设置（参考商品列表）
+  {
+    components: toolCom.c_card_select,
+    configNme: 'styleConfig',
+    cardTitle: '样式风格',
+    cardDesc: '',
+  },
   {
     components: toolCom.c_title,
     configNme: 'titleRight',
+  },
+  // 滑动置顶归入样式设置（从内容设置移入）
+  {
+    components: toolCom.c_radio,
+    configNme: 'stickyConfig',
   },
   {
     components: toolCom.c_radio,
@@ -89,12 +91,7 @@ const twoStyle2 = [
     configNme: 'decorateColor2',
   },
 ];
-const threeStyle = [
-  {
-    components: toolCom.c_bg_color,
-    configNme: 'textColor',
-  },
-];
+const threeStyle = [];
 const fourStyle = [
   {
     components: toolCom.c_bg_color,
@@ -109,6 +106,10 @@ const fiveStyle = [
 ];
 const currencyStyle = [
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'commonStyle',
   },
@@ -122,6 +123,13 @@ watch(
     // debugger;
     let value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[nVal]));
     configObj.value = value;
+    if (!value.bgColor) {
+      value.bgColor = {
+        title: '内容区背景',
+        default: [{ item: '' }, { item: '' }],
+        color: [{ item: '' }, { item: '' }],
+      };
+    }
   },
 );
 watch(
@@ -140,10 +148,6 @@ watch(
       //     components: toolCom.c_title,
       //     configNme: 'titleLeft'
       // },
-      {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
       {
         components: toolCom.c_set_up,
         configNme: 'setUp',
@@ -185,10 +189,6 @@ watch(
       //     configNme: 'titleLeft'
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -227,10 +227,6 @@ watch(
       //     configNme: 'titleLeft'
       // },
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -263,6 +259,13 @@ onMounted(() => {
   nextTick(() => {
     let value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[props.num]));
     configObj.value = value;
+    if (!value.bgColor) {
+      value.bgColor = {
+        title: '内容区背景',
+        default: [{ item: '' }, { item: '' }],
+        color: [{ item: '' }, { item: '' }],
+      };
+    }
   });
 });
 function patchConfig(data) {

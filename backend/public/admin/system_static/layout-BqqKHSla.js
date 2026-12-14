@@ -1,0 +1,1 @@
+import{Id as e,Nu as t,ju as n}from"./common-CgqPiLZU.js";t();var r=n(`layout`,()=>{let t=e(!1);function n(e){t.value=e}return{menuCollapse:t,changeCol:n}},{persist:!0});export{r as t};

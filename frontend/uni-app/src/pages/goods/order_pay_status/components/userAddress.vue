@@ -130,88 +130,86 @@
 			initialize();
 		})
 	}
-	// 处理地址数据
+	// 处理地址数据（按当前已选地区反查省市索引，未匹配时回落到第一个）
 	function initialize() {
 		let province = [],
 			city = [],
 			area = [];
-		if (district.value.length) {
-			let cityChildren = district.value[0].c || [];
-			let areaChildren = cityChildren.length ? (cityChildren[0].c || []) : [];
-			district.value.forEach(function(item) {
-				province.push(item.n);
-			});
-			cityChildren.forEach(function(item) {
-				city.push(item.n);
-			});
-			areaChildren.forEach(function(item) {
-				area.push(item.n);
-			});
-			multiArray.value = [province, city, area]
-		}
+		if (!district.value.length) return;
+		let provinceIndex = 0;
+		district.value.forEach(function(item, i) {
+			if (item.n === region.value[0]) provinceIndex = i;
+			province.push(item.n);
+		});
+		let cityList = district.value[provinceIndex].c || [];
+		let cityIndex = 0;
+		cityList.forEach(function(item, i) {
+			if (item.n === region.value[1]) cityIndex = i;
+			city.push(item.n);
+		});
+		let areaList = (cityList[cityIndex] && cityList[cityIndex].c) || [];
+		let areaIndex = 0;
+		areaList.forEach(function(item, i) {
+			if (item.n === region.value[2]) areaIndex = i;
+			area.push(item.n);
+		});
+		multiIndex.value = [provinceIndex, cityIndex, areaIndex];
+		valueRegion.value = [provinceIndex, cityIndex, areaIndex];
+		multiArray.value = [province, city, area];
 	}
 	function bindRegionChange(e) {
-		let multiIndex = multiIndex.value,
-			province = district.value[multiIndex[0]] || {
-				c: []
-			},
-			city = province.c[multiIndex[1]] || {
-				v: 0
-			},
-			multiArray = multiArray.value,
-			value = e.detail.value;
-
-		region.value = [multiArray[0][value[0]], multiArray[1][value[1]], multiArray[2][value[2]]]
-		// this.region[0] = multiArray[0][value[0]];
-		// this.region[1] = multiArray[1][value[1]];
-		// this.region[2] = multiArray[2][value[2]];
-		cityId.value = city.v
-		valueRegion.value = [0, 0, 0]
+		let index = e.detail.value;
+		if (!multiArray.value.length) return;
+		region.value = [
+			multiArray.value[0][index[0]] || '',
+			multiArray.value[1][index[1]] || '',
+			multiArray.value[2][index[2]] || ''
+		];
+		let provinceNode = district.value[index[0]] || {
+			c: []
+		};
+		let cityNode = provinceNode.c[index[1]] || {};
+		cityId.value = cityNode.v || 0;
 		initialize();
 	}
 	function bindMultiPickerColumnChange(e) {
 		let column = e.detail.column,
-			value = e.detail.value,
-			currentCity = district.value[value] || {
+			value = e.detail.value;
+		if (!district.value.length) return;
+		let multiArrayCur = multiArray.value.slice(),
+			multiIndexCur = multiIndex.value.slice();
+		multiIndexCur[column] = value;
+		if (column === 0) {
+			let currentCity = district.value[value] || {
 				c: []
-			},
-			multiArray = multiArray.value,
-			multiIndex = multiIndex.value;
-		multiIndex[column] = value;
-		switch (column) {
-			case 0:
-				let areaList = currentCity.c[0] || {
-					c: []
-				};
-				multiArray[1] = currentCity.c.map((item) => {
-					return item.n;
-				});
-				multiArray[2] = areaList.c.map((item) => {
-					return item.n;
-				});
-				break;
-			case 1:
-				let cityList = district.value[multiIndex[0]].c[multiIndex[1]].c || [];
-				multiArray[2] = cityList.map((item) => {
-					return item.n;
-				});
-				break;
-			case 2:
-
-				break;
+			};
+			let areaList = currentCity.c[0] || {
+				c: []
+			};
+			multiArrayCur[1] = currentCity.c.map(function(item) {
+				return item.n;
+			});
+			multiArrayCur[2] = areaList.c.map(function(item) {
+				return item.n;
+			});
+			multiIndexCur[1] = 0;
+			multiIndexCur[2] = 0;
+		} else if (column === 1) {
+			let currentCity = district.value[multiIndexCur[0]] || {
+				c: []
+			};
+			let currentArea = currentCity.c[multiIndexCur[1]] || {
+				c: []
+			};
+			multiArrayCur[2] = (currentArea.c || []).map(function(item) {
+				return item.n;
+			});
+			multiIndexCur[2] = 0;
 		}
-		// #ifdef MP || APP-PLUS
-		multiArray.value[0] = multiArray[0];
-		multiArray.value[1] = multiArray[1];
-		multiArray.value[2] = multiArray[2];
-		// #endif
-		// #ifdef H5
-		multiArray.value = multiArray;
-		// #endif
-
-
-		multiIndex.value = multiIndex
-		// this.setData({ multiArray: multiArray, multiIndex: multiIndex});
+		// 重新赋值以触发 picker 更新（H5 下原地修改不会触发视图刷新）
+		multiIndex.value = multiIndexCur;
+		valueRegion.value = multiIndexCur;
+		multiArray.value = multiArrayCur;
 	}
 	// 授权回调
 	function onLoadFun() {

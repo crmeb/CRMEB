@@ -171,8 +171,13 @@ function patchConfig(data) {
       tabList: [{ name: '颜色' }, { name: '图片' }],
       colorConfig: {
         title: '背景颜色',
-        default: [{ item: '#fff' }],
-        color: [{ item: '#fff' }],
+        default: [{ item: '#fff' }, { item: '#fff' }],
+        color: [{ item: '#fff' }, { item: '#fff' }],
+      },
+      colorDirection: {
+        title: '渐变方向',
+        tabVal: 0,
+        tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
       },
       imageConfig: {
         url: '',

@@ -18,7 +18,7 @@
     <image
       class="border-img"
       :src="borderSrc"
-      mode="aspectFill"
+      :mode="borderMode"
       v-if="loadImg && !isLoadError && borderSrc"
       v-show="showImg"
       :style="[imgStyle]"
@@ -56,6 +56,10 @@ const props = defineProps({
   borderSrc: {
     type: String,
     default: "",
+  },
+  borderMode: {
+    type: String,
+    default: "aspectFill",
   },
   mode: {
     type: String,

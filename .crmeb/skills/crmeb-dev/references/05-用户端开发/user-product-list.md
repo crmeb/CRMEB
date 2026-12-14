@@ -23,7 +23,7 @@ GET /api/products
 ```
 
 - 控制器：[CenterProductController::productList()](../../../../../backend/app/api/controller/v1/product/CenterProductController.php#L31)
-- 服务层：[CenterProductServices::getUserList()](../../../../../backend/app/services/product/CenterProductServices.php#L3791)
+- 服务层：[CenterProductServices::getStorefrontProductList()](../../../../../backend/app/services/product/CenterProductServices.php#L4039)
 - 路由注册：[app/api/route/v1.php:366](../../../../../backend/app/api/route/v1.php#L366)
 
 ### 2.2 请求参数
@@ -93,7 +93,8 @@ GET /api/products
 | `is_virtual` | 由 `product_type` 推导 | `isVirtualProduct()` 判断 |
 | `cart_button` | 由 `cart_strategy.cart_mode` 决定 | `getCartModeByType()` 计算，direct=0/cart=1 |
 | `activity`/`presale`/`custom_form`/`min_qty`/`label_list`/`store_info`/`star` | 默认值补充 | 中台表无对应列，按默认值填充 |
-| `type_info` | **控制器附加**（非 getUserList 返回） | 遍历列表调用 `Handler::getListExtend()` |
+| `type_info` | **控制器附加**（非 getStorefrontProductList 返回） | 遍历列表调用 `Handler::getListExtend()` |
+| `extensions.product_card.image_border` | 可选的 `ProductListExtend` 监听器 | 透明边框图的完整 URL，缺省时显示原商品图 |
 
 ### 2.4 响应格式
 
@@ -131,7 +132,7 @@ public function productList(Request $request, CenterProductServices $services)
     }
 
     // 2. 调用服务层查询（返回字段映射后的数组）
-    $list = $services->getUserList($where, $page, $limit);
+    $list = $services->getStorefrontProductList($where, $page, $limit, (int)$request->uid());
 
     // 3. 为每个商品附加 type_info（通过 Handler 动态获取）
     $registry = app()->make(\crmeb\trade\product\ProductTypeRegistry::class);
@@ -147,15 +148,16 @@ public function productList(Request $request, CenterProductServices $services)
 }
 ```
 
-### 3.2 服务层 getUserList 字段映射
+### 3.2 服务层 getStorefrontProductList 字段映射
 
-[CenterProductServices::getUserList()](../../../../../backend/app/services/product/CenterProductServices.php#L3791) 查询 `eb_product_center` 中 `is_show=1, is_del=0` 的商品：
+[CenterProductServices::getStorefrontProductList()](../../../../../backend/app/services/product/CenterProductServices.php#L4039) 查询 `eb_product_center` 中 `is_show=1, is_del=0` 的商品：
 
 ```php
-public function getUserList(array $where, int $page, int $limit): array
+public function getStorefrontProductList(array $where, int $page, int $limit, int $uid = 0): array
 {
     $where['is_show'] = 1;
     $where['is_del'] = 0;
+    $where['vip_user'] = $this->resolveVipUserLevel($uid);
 
     // 查询字段：中台列 → 前端期望字段名
     $field = [
@@ -197,11 +199,17 @@ public function getUserList(array $where, int $page, int $limit): array
 }
 ```
 
-> **type_info 不在 getUserList 返回**：服务层只负责字段映射与默认值补充，`type_info` 由控制器遍历列表调用 `Handler::getListExtend()` 附加。这样服务层不依赖 Handler，控制器承担扩展点调度。
+> **type_info 不在 getStorefrontProductList 返回**：控制器遍历列表，调用 `Handler::getListExtend()` 附加 `type_info`。
+
+#### 商品卡片展示扩展
+
+`getStorefrontProductList()` 完成筛选和分页后，对非空列表触发一次 [`ProductListExtend`](../../../../rules/事件规范.md#44-商品事件)。监听器按 `product_ids` 批量查找展示数据，再按商品 ID 写入引用参数 `extensions`。有数据的商品项才会带 `extensions`。例如，边框插件为商品 `42` 写入 `$eventData['extensions'][42]['product_card']['image_border']`，客户端读取 `item.extensions?.product_card?.image_border`。
+
+边框图使用能被客户端访问的完整 URL，正式环境使用 HTTPS。商城商品列表和首页、专题页共用的瀑布流卡片会将边框叠加在商品图上。插件停用或活动未命中时，重新请求列表后显示原商品图。
 
 ### 3.3 cart_button 计算铁律
 
-`cart_button` 字段必须由 `getCartModeByType($productType)` 返回的 `cart_mode` 决定（direct=0/cart=1），不可再用 custom_form/is_virtual/presale 旧逻辑判断。CenterProductServices 共 5 处 cart_button 计算（getDetail / buildDefaultPageConfig / getProducts 列表 / productDetail / getUserList）需统一走该方法（带静态缓存），否则带自定义表单的 normal 商品会错误隐藏加入购物车按钮。
+`cart_button` 字段必须由 `getCartModeByType($productType)` 返回的 `cart_mode` 决定（direct=0/cart=1），不可再用 custom_form/is_virtual/presale 旧逻辑判断。CenterProductServices 共 5 处 cart_button 计算（getDetail / buildDefaultPageConfig / getProducts 列表 / productDetail / getStorefrontProductList）需统一走该方法（带静态缓存），否则带自定义表单的 normal 商品会错误隐藏加入购物车按钮。
 
 ---
 
@@ -519,14 +527,14 @@ const res = await getProductTypeList();
 
 1. **接口路径**：用户端列表接口为 `GET /api/products`（非 `/api/center/product/list`），前端 API 封装在 product-center.js（当前路径：`frontend/uni-app/src/api/product-center.js`） 的 `getCenterProductList`
 
-2. **字段映射**：中台表 `eb_product_center` 列名与前端期望字段名不同，`getUserList()` 做了映射：
+2. **字段映射**：中台表 `eb_product_center` 列名与前端期望字段名不同，`getStorefrontProductList()` 做了映射：
    - `name` → `store_name`
    - `original_price` → `ot_price`
    - `sales + virtual_sales` → `sales`
    - `image` → `recommend_image`
    前端消费时必须用映射后的字段名
 
-3. **type_info 由控制器附加**：`getUserList()` 不返回 `type_info`，控制器遍历列表调用 `Handler::getListExtend()` 附加。新增产品类型只需在 Handler 覆盖 `getListExtend()`，无需改中台/控制器
+3. **type_info 由控制器附加**：`getStorefrontProductList()` 不返回 `type_info`，控制器遍历列表调用 `Handler::getListExtend()` 附加。新增产品类型只需在 Handler 覆盖 `getListExtend()`，无需改中台/控制器
 
 4. **响应无分页字段**：响应直接返回数组，不含 `total`/`count`，前端通过 `list.length < limit` 判断是否加载完毕
 

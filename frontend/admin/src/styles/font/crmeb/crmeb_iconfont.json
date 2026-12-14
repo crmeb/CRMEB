@@ -6,6 +6,293 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "48979502",
+      "name": "690-企业通讯录-线性",
+      "font_class": "a-690-qiyetongxunlu-xianxing",
+      "unicode": "ec85",
+      "unicode_decimal": 60549
+    },
+    {
+      "icon_id": "48979500",
+      "name": "762-汇报管理-线性",
+      "font_class": "a-762-huibaoguanli-xianxing",
+      "unicode": "eb99",
+      "unicode_decimal": 60313
+    },
+    {
+      "icon_id": "48979365",
+      "name": "908-上升-面性",
+      "font_class": "a-908-shangsheng-mianxing",
+      "unicode": "eb16",
+      "unicode_decimal": 60182
+    },
+    {
+      "icon_id": "48979366",
+      "name": "909-下降-面性",
+      "font_class": "a-909-xiajiang-mianxing",
+      "unicode": "eb17",
+      "unicode_decimal": 60183
+    },
+    {
+      "icon_id": "48978075",
+      "name": "CRMEB-932-智谱AI-面性",
+      "font_class": "CRMEB-932-zhipuAI-mianxing",
+      "unicode": "ecb9",
+      "unicode_decimal": 60601
+    },
+    {
+      "icon_id": "48978076",
+      "name": "CRMEB-930-腾讯元宝-面性",
+      "font_class": "CRMEB-930-tengxunyuanbao-mianxing",
+      "unicode": "ecba",
+      "unicode_decimal": 60602
+    },
+    {
+      "icon_id": "48978077",
+      "name": "CRMEB-936-堆友-面性",
+      "font_class": "CRMEB-936-duiyou-mianxing",
+      "unicode": "ecbb",
+      "unicode_decimal": 60603
+    },
+    {
+      "icon_id": "48978078",
+      "name": "CRMEB-924-openclaw-面性",
+      "font_class": "CRMEB-924-openclaw-mianxing",
+      "unicode": "ecbd",
+      "unicode_decimal": 60605
+    },
+    {
+      "icon_id": "48978079",
+      "name": "533-宫图视图-面性",
+      "font_class": "a-533-gongtushitu-mianxing1",
+      "unicode": "ece7",
+      "unicode_decimal": 60647
+    },
+    {
+      "icon_id": "48971775",
+      "name": "809-发起会议-面性",
+      "font_class": "a-809-faqihuiyi-mianxing",
+      "unicode": "ece6",
+      "unicode_decimal": 60646
+    },
+    {
+      "icon_id": "48971772",
+      "name": "CRMEB-947-manus-线性",
+      "font_class": "CRMEB-947-manus-xianxing",
+      "unicode": "ecce",
+      "unicode_decimal": 60622
+    },
+    {
+      "icon_id": "48971773",
+      "name": "CRMEB-949-vidu-线性",
+      "font_class": "CRMEB-949-vidu-xianxing",
+      "unicode": "ece4",
+      "unicode_decimal": 60644
+    },
+    {
+      "icon_id": "48971757",
+      "name": "763-汇报管理-面性",
+      "font_class": "a-763-huibaoguanli-mianxing",
+      "unicode": "eba5",
+      "unicode_decimal": 60325
+    },
+    {
+      "icon_id": "48971758",
+      "name": "775-采购-面性",
+      "font_class": "a-775-caigou-mianxing",
+      "unicode": "eba6",
+      "unicode_decimal": 60326
+    },
+    {
+      "icon_id": "48971759",
+      "name": "242-发货-线性",
+      "font_class": "a-242-fahuo-xianxing",
+      "unicode": "ebb6",
+      "unicode_decimal": 60342
+    },
+    {
+      "icon_id": "48971752",
+      "name": "CRMEB-920-智谱清言-线性",
+      "font_class": "CRMEB-920-zhipuqingyan-xianxing",
+      "unicode": "ebba",
+      "unicode_decimal": 60346
+    },
+    {
+      "icon_id": "48971761",
+      "name": "657-清理-面性",
+      "font_class": "a-657-qingli-mianxing",
+      "unicode": "ebeb",
+      "unicode_decimal": 60395
+    },
+    {
+      "icon_id": "48971765",
+      "name": "808-发起会议-线性",
+      "font_class": "a-808-faqihuiyi-xianxing",
+      "unicode": "ec0f",
+      "unicode_decimal": 60431
+    },
+    {
+      "icon_id": "48971760",
+      "name": "CRMEB-945-midjourney-线性",
+      "font_class": "CRMEB-945-midjourney-xianxing",
+      "unicode": "ec10",
+      "unicode_decimal": 60432
+    },
+    {
+      "icon_id": "48971762",
+      "name": "656-清理-线性",
+      "font_class": "a-656-qingli-xianxing",
+      "unicode": "ec11",
+      "unicode_decimal": 60433
+    },
+    {
+      "icon_id": "48971767",
+      "name": "654-车辆管理-线性",
+      "font_class": "a-654-cheliangguanli-xianxing",
+      "unicode": "ec15",
+      "unicode_decimal": 60437
+    },
+    {
+      "icon_id": "48971768",
+      "name": "346-关注-线性",
+      "font_class": "a-346-guanzhu-xianxing",
+      "unicode": "ecb5",
+      "unicode_decimal": 60597
+    },
+    {
+      "icon_id": "48971766",
+      "name": "744-锁定-线性",
+      "font_class": "a-744-suoding-xianxing",
+      "unicode": "ecb6",
+      "unicode_decimal": 60598
+    },
+    {
+      "icon_id": "48971770",
+      "name": "655-车辆管理-面性",
+      "font_class": "a-655-cheliangguanli-mianxing",
+      "unicode": "ecc5",
+      "unicode_decimal": 60613
+    },
+    {
+      "icon_id": "48971764",
+      "name": "347-关注-面性",
+      "font_class": "a-347-guanzhu-mianxing",
+      "unicode": "ecca",
+      "unicode_decimal": 60618
+    },
+    {
+      "icon_id": "48971763",
+      "name": "CRMEB-946-可灵-线性",
+      "font_class": "CRMEB-946-keling-xianxing",
+      "unicode": "eccc",
+      "unicode_decimal": 60620
+    },
+    {
+      "icon_id": "48971750",
+      "name": "474-用户3-线形",
+      "font_class": "a-474-yonghu3-xianxing",
+      "unicode": "eb41",
+      "unicode_decimal": 60225
+    },
+    {
+      "icon_id": "48971754",
+      "name": "774-采购-线性",
+      "font_class": "a-774-caigou-xianxing",
+      "unicode": "eb72",
+      "unicode_decimal": 60274
+    },
+    {
+      "icon_id": "48971755",
+      "name": "745-锁定-面性",
+      "font_class": "a-745-suoding-mianxing",
+      "unicode": "eb79",
+      "unicode_decimal": 60281
+    },
+    {
+      "icon_id": "48971753",
+      "name": "CRMEB-921-chat gpt-线性",
+      "font_class": "a-CRMEB-921-chatgpt-xianxing",
+      "unicode": "eb8f",
+      "unicode_decimal": 60303
+    },
+    {
+      "icon_id": "48971751",
+      "name": "866-链接-线性",
+      "font_class": "a-866-lianjie-xianxing",
+      "unicode": "ea33",
+      "unicode_decimal": 59955
+    },
+    {
+      "icon_id": "48823563",
+      "name": "CRMEB-964-爱心-线性",
+      "font_class": "CRMEB-964-aixin-xianxing",
+      "unicode": "ece2",
+      "unicode_decimal": 60642
+    },
+    {
+      "icon_id": "48823562",
+      "name": "CRMEB-964-爱心-面性",
+      "font_class": "CRMEB-964-aixin-mianxing",
+      "unicode": "ece3",
+      "unicode_decimal": 60643
+    },
+    {
+      "icon_id": "48792329",
+      "name": "CRMEB-960-AI对话-面性",
+      "font_class": "CRMEB-960-AIduihua-mianxing",
+      "unicode": "ece0",
+      "unicode_decimal": 60640
+    },
+    {
+      "icon_id": "48792330",
+      "name": "CRMEB-960-AI对话-线性",
+      "font_class": "CRMEB-960-AIduihua-xianxing",
+      "unicode": "ece1",
+      "unicode_decimal": 60641
+    },
+    {
+      "icon_id": "48792308",
+      "name": "CRMEB-958-键盘-线性",
+      "font_class": "CRMEB-958-jianpan-xianxing",
+      "unicode": "ecdc",
+      "unicode_decimal": 60636
+    },
+    {
+      "icon_id": "48792309",
+      "name": "CRMEB-961-方向箭头-线性",
+      "font_class": "CRMEB-961-fangxiangjiantou-xianxing",
+      "unicode": "ecdd",
+      "unicode_decimal": 60637
+    },
+    {
+      "icon_id": "48792310",
+      "name": "CRMEB-957-语音-线性",
+      "font_class": "CRMEB-957-yuyin-xianxing",
+      "unicode": "ecde",
+      "unicode_decimal": 60638
+    },
+    {
+      "icon_id": "48792311",
+      "name": "CRMEB-961-方向箭头-面性",
+      "font_class": "CRMEB-961-fangxiangjiantou-mianxing",
+      "unicode": "ecdf",
+      "unicode_decimal": 60639
+    },
+    {
+      "icon_id": "48792288",
+      "name": "CRMEB-959-发送-面性",
+      "font_class": "CRMEB-959-fasong-mianxing",
+      "unicode": "ecda",
+      "unicode_decimal": 60634
+    },
+    {
+      "icon_id": "48792289",
+      "name": "CRMEB-959-发送-线性",
+      "font_class": "CRMEB-959-fasong-xianxing",
+      "unicode": "ecdb",
+      "unicode_decimal": 60635
+    },
+    {
       "icon_id": "48587124",
       "name": "CRMEB-951-AI会话-线性",
       "font_class": "CRMEB-951-AIhuihua-xianxing",
@@ -83,20 +370,6 @@
       "unicode_decimal": 60596
     },
     {
-      "icon_id": "48398487",
-      "name": "CRMEB-920-智谱清言-面性",
-      "font_class": "CRMEB-920-zhipuqingyan-mianxing",
-      "unicode": "ecb5",
-      "unicode_decimal": 60597
-    },
-    {
-      "icon_id": "48398488",
-      "name": "CRMEB-921-chat gpt-面性",
-      "font_class": "CRMEB-921-chatgpt-mianxing",
-      "unicode": "ecb6",
-      "unicode_decimal": 60598
-    },
-    {
       "icon_id": "48398489",
       "name": "CRMEB-922-Cloud code-面性",
       "font_class": "CRMEB-922-Cloudcode-mianxing",
@@ -111,39 +384,11 @@
       "unicode_decimal": 60600
     },
     {
-      "icon_id": "48398491",
-      "name": "CRMEB-932-智谱AI-面性",
-      "font_class": "CRMEB-932-zhipuAI-mianxing",
-      "unicode": "ecb9",
-      "unicode_decimal": 60601
-    },
-    {
-      "icon_id": "48398492",
-      "name": "CRMEB-930-腾讯元宝-面性",
-      "font_class": "CRMEB-930-tengxunyuanbao-mianxing",
-      "unicode": "ecba",
-      "unicode_decimal": 60602
-    },
-    {
-      "icon_id": "48398493",
-      "name": "CRMEB-924-openclaw-面性",
-      "font_class": "CRMEB-924-openclaw-mianxing",
-      "unicode": "ecbb",
-      "unicode_decimal": 60603
-    },
-    {
       "icon_id": "48398494",
       "name": "CRMEB-929-腾讯混元-面性",
       "font_class": "CRMEB-929-tengxunhunyuan-mianxing",
       "unicode": "ecbc",
       "unicode_decimal": 60604
-    },
-    {
-      "icon_id": "48398495",
-      "name": "CRMEB-936-堆友-面性",
-      "font_class": "CRMEB-936-duiyou-mianxing",
-      "unicode": "ecbd",
-      "unicode_decimal": 60605
     },
     {
       "icon_id": "48398496",
@@ -195,13 +440,6 @@
       "unicode_decimal": 60612
     },
     {
-      "icon_id": "48398503",
-      "name": "CRMEB-946-可灵-面性",
-      "font_class": "CRMEB-946-keling-mianxing",
-      "unicode": "ecc5",
-      "unicode_decimal": 60613
-    },
-    {
       "icon_id": "48398504",
       "name": "CRMEB-940-百川智能-面性",
       "font_class": "CRMEB-940-baichuanzhineng-mianxing",
@@ -230,13 +468,6 @@
       "unicode_decimal": 60617
     },
     {
-      "icon_id": "48398508",
-      "name": "CRMEB-945-midjourney-面性",
-      "font_class": "CRMEB-945-midjourney-mianxing",
-      "unicode": "ecca",
-      "unicode_decimal": 60618
-    },
-    {
       "icon_id": "48398509",
       "name": "CRMEB-928-通义千问-面性",
       "font_class": "CRMEB-928-tongyiqianwen-mianxing",
@@ -244,25 +475,11 @@
       "unicode_decimal": 60619
     },
     {
-      "icon_id": "48398510",
-      "name": "CRMEB-949-vidu-面性",
-      "font_class": "CRMEB-949-vidu-mianxing",
-      "unicode": "eccc",
-      "unicode_decimal": 60620
-    },
-    {
       "icon_id": "48398511",
       "name": "CRMEB-948-即梦-面性",
       "font_class": "CRMEB-948-jimeng-mianxing",
       "unicode": "eccd",
       "unicode_decimal": 60621
-    },
-    {
-      "icon_id": "48398512",
-      "name": "CRMEB-947-manus-面性",
-      "font_class": "CRMEB-947-manus-mianxing",
-      "unicode": "ecce",
-      "unicode_decimal": 60622
     },
     {
       "icon_id": "48398513",
@@ -613,13 +830,6 @@
       "font_class": "CRMEB-538-jifendikoujine-xianxing",
       "unicode": "ec84",
       "unicode_decimal": 60548
-    },
-    {
-      "icon_id": "47596370",
-      "name": "CRMEB-533-宫图视图-线性",
-      "font_class": "CRMEB-533-gongtushitu-xianxing",
-      "unicode": "ec85",
-      "unicode_decimal": 60549
     },
     {
       "icon_id": "47596372",
@@ -1399,27 +1609,6 @@
       "unicode_decimal": 60430
     },
     {
-      "icon_id": "47596488",
-      "name": "CRMEB-656-清理-线性",
-      "font_class": "CRMEB-656-qingli-xianxing",
-      "unicode": "ec0f",
-      "unicode_decimal": 60431
-    },
-    {
-      "icon_id": "47596486",
-      "name": "CRMEB-657-清理-面性",
-      "font_class": "CRMEB-657-qingli-mianxing",
-      "unicode": "ec10",
-      "unicode_decimal": 60432
-    },
-    {
-      "icon_id": "47596489",
-      "name": "CRMEB-654-车辆管理-线性",
-      "font_class": "CRMEB-654-cheliangguanli-xianxing",
-      "unicode": "ec11",
-      "unicode_decimal": 60433
-    },
-    {
       "icon_id": "47596490",
       "name": "CRMEB-667-财务管理-面性",
       "font_class": "CRMEB-667-caiwuguanli-mianxing",
@@ -1439,13 +1628,6 @@
       "font_class": "CRMEB-659-bangong-mianxing",
       "unicode": "ec14",
       "unicode_decimal": 60436
-    },
-    {
-      "icon_id": "47596484",
-      "name": "CRMEB-655-车辆管理-面性",
-      "font_class": "CRMEB-655-cheliangguanli-mianxing",
-      "unicode": "ec15",
-      "unicode_decimal": 60437
     },
     {
       "icon_id": "47596504",
@@ -1698,13 +1880,6 @@
       "font_class": "CRMEB-698-hetongdingdan-xianxing",
       "unicode": "ebea",
       "unicode_decimal": 60394
-    },
-    {
-      "icon_id": "47596524",
-      "name": "CRMEB-690-企业通讯录-线性",
-      "font_class": "CRMEB-690-qiyetongxunlu-xianxing",
-      "unicode": "ebeb",
-      "unicode_decimal": 60395
     },
     {
       "icon_id": "47596543",
@@ -1973,13 +2148,6 @@
       "unicode_decimal": 60345
     },
     {
-      "icon_id": "47596573",
-      "name": "CRMEB-744-锁定-线性",
-      "font_class": "CRMEB-744-suoding-xianxing",
-      "unicode": "ebba",
-      "unicode_decimal": 60346
-    },
-    {
       "icon_id": "47596575",
       "name": "CRMEB-740-企业信息-线性",
       "font_class": "CRMEB-740-qiyexinxi-xianxing",
@@ -2106,13 +2274,6 @@
       "unicode_decimal": 60341
     },
     {
-      "icon_id": "47596578",
-      "name": "CRMEB-745-锁定-面性",
-      "font_class": "CRMEB-745-suoding-mianxing",
-      "unicode": "ebb6",
-      "unicode_decimal": 60342
-    },
-    {
       "icon_id": "47596576",
       "name": "CRMEB-742-应用搭建-线性",
       "font_class": "CRMEB-742-yingyongdajian-xianxing",
@@ -2153,20 +2314,6 @@
       "font_class": "CRMEB-764-shenqingfapiao-xianxing",
       "unicode": "eba4",
       "unicode_decimal": 60324
-    },
-    {
-      "icon_id": "47596595",
-      "name": "CRMEB-763-汇报管理-面性",
-      "font_class": "CRMEB-763-huibaoguanli-mianxing",
-      "unicode": "eba5",
-      "unicode_decimal": 60325
-    },
-    {
-      "icon_id": "47596594",
-      "name": "CRMEB-762-汇报管理-线性",
-      "font_class": "CRMEB-762-huibaoguanli-xianxing",
-      "unicode": "eba6",
-      "unicode_decimal": 60326
     },
     {
       "icon_id": "47596593",
@@ -2216,13 +2363,6 @@
       "font_class": "CRMEB-776-yongzhang-xianxing",
       "unicode": "eb98",
       "unicode_decimal": 60312
-    },
-    {
-      "icon_id": "47596607",
-      "name": "CRMEB-774-采购-线性",
-      "font_class": "CRMEB-774-caigou-xianxing",
-      "unicode": "eb99",
-      "unicode_decimal": 60313
     },
     {
       "icon_id": "47596606",
@@ -2293,13 +2433,6 @@
       "font_class": "CRMEB-787-tiaogangshenqing-mianxing",
       "unicode": "eb8e",
       "unicode_decimal": 60302
-    },
-    {
-      "icon_id": "47596615",
-      "name": "CRMEB-775-采购-面性",
-      "font_class": "CRMEB-775-caigou-mianxing",
-      "unicode": "eb8f",
-      "unicode_decimal": 60303
     },
     {
       "icon_id": "47596617",
@@ -2421,13 +2554,6 @@
       "unicode_decimal": 60280
     },
     {
-      "icon_id": "47596644",
-      "name": "CRMEB-809-发起会议-面性",
-      "font_class": "CRMEB-809-faqihuiyi-mianxing",
-      "unicode": "eb79",
-      "unicode_decimal": 60281
-    },
-    {
       "icon_id": "47596642",
       "name": "CRMEB-803-周-面性",
       "font_class": "CRMEB-803-zhou-mianxing",
@@ -2524,13 +2650,6 @@
       "font_class": "CRMEB-812-jiekuanshenqing-xianxing",
       "unicode": "eb71",
       "unicode_decimal": 60273
-    },
-    {
-      "icon_id": "47596650",
-      "name": "CRMEB-808-发起会议-线性",
-      "font_class": "CRMEB-808-faqihuiyi-xianxing",
-      "unicode": "eb72",
-      "unicode_decimal": 60274
     },
     {
       "icon_id": "47596648",
@@ -2862,13 +2981,6 @@
       "unicode_decimal": 60224
     },
     {
-      "icon_id": "47596700",
-      "name": "CRMEB-866-链接-线性",
-      "font_class": "CRMEB-866-lianjie-xianxing",
-      "unicode": "eb41",
-      "unicode_decimal": 60225
-    },
-    {
       "icon_id": "47596698",
       "name": "CRMEB-859-右外边距-线性",
       "font_class": "CRMEB-859-youwaibianju-xianxing",
@@ -3091,20 +3203,6 @@
       "font_class": "CRMEB-907-jian-xianxing",
       "unicode": "eb15",
       "unicode_decimal": 60181
-    },
-    {
-      "icon_id": "47596743",
-      "name": "CRMEB-909-下降-线性",
-      "font_class": "CRMEB-909-xiajiang-xianxing",
-      "unicode": "eb16",
-      "unicode_decimal": 60182
-    },
-    {
-      "icon_id": "47596742",
-      "name": "CRMEB-908-上升-线性",
-      "font_class": "CRMEB-908-shangsheng-xianxing",
-      "unicode": "eb17",
-      "unicode_decimal": 60183
     },
     {
       "icon_id": "47596741",
@@ -4164,13 +4262,6 @@
       "unicode_decimal": 60040
     },
     {
-      "icon_id": "47596061",
-      "name": "CRMEB-242-发货-线性",
-      "font_class": "CRMEB-242-fahuo-xianxing",
-      "unicode": "e98b",
-      "unicode_decimal": 59787
-    },
-    {
       "icon_id": "47596059",
       "name": "CRMEB-248-下载中心-线性",
       "font_class": "CRMEB-248-xiazaizhongxin-xianxing",
@@ -4920,25 +5011,11 @@
       "unicode_decimal": 59953
     },
     {
-      "icon_id": "47596165",
-      "name": "CRMEB-346-关注-线性",
-      "font_class": "CRMEB-346-guanzhu-xianxing",
-      "unicode": "e99b",
-      "unicode_decimal": 59803
-    },
-    {
       "icon_id": "47596161",
       "name": "CRMEB-344-分销员-线性",
       "font_class": "CRMEB-344-fenxiaoyuan-xianxing",
       "unicode": "ea32",
       "unicode_decimal": 59954
-    },
-    {
-      "icon_id": "47596164",
-      "name": "CRMEB-347-关注-面性",
-      "font_class": "CRMEB-347-guanzhu-mianxing",
-      "unicode": "ea33",
-      "unicode_decimal": 59955
     },
     {
       "icon_id": "47596163",
@@ -5898,13 +5975,6 @@
       "font_class": "CRMEB-476-xinzengyonghushu-xianxing",
       "unicode": "e9ca",
       "unicode_decimal": 59850
-    },
-    {
-      "icon_id": "47596289",
-      "name": "CRMEB-474-用户3-面性",
-      "font_class": "CRMEB-474-yonghu3-mianxing",
-      "unicode": "e9cb",
-      "unicode_decimal": 59851
     },
     {
       "icon_id": "47596290",

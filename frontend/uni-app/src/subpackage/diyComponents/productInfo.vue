@@ -52,12 +52,15 @@
                 </view>
               </view>
               <!-- 图片项 -->
-              <image
-                v-else
-                :src="item"
-                mode="aspectFill"
-                class="slide-image"
-              ></image>
+              <view v-else class="slide-photo">
+                <image :src="item" mode="aspectFill" class="slide-image"></image>
+                <image
+                  v-if="imageBorder"
+                  :src="imageBorder"
+                  mode="scaleToFill"
+                  class="slide-image slide-image-border"
+                ></image>
+              </view>
             </swiper-item>
           </swiper>
           <!-- 镜像效果 -->
@@ -512,6 +515,9 @@ const sliderImage = computed(() => {
   }
   return images;
 });
+const imageBorder = computed(
+  () => props.productData.extensions?.product_card?.image_border
+);
 const currentSlideImage = computed(() => {
   const currentItem = sliderImage.value[currentSwiper.value];
   if (currentItem) {
@@ -536,13 +542,17 @@ const configData = computed(() => {
 const infoBoxBg = computed(() => {
   const componentBgConfig = props.dataConfig.componentBgConfig;
   const colorConfig = componentBgConfig && componentBgConfig.colorConfig;
-  const colors = colorConfig && colorConfig.color ? colorConfig.color.map((item) => item.item || "#ffffff") : [];
-  if (!colors.length) return "linear-gradient(180deg, #ffffff 0%, #ffffff 100%)";
+  // 空色值与后台 common_wrapper 同一口径：视为未设置，不再兜底白色
+  const colors =
+    colorConfig && colorConfig.color ? colorConfig.color.map((item) => item.item).filter((c) => c) : [];
+  // 组件样式里有 background:#fff 兜底，未设置色值时要显式透明才能与后台预览一致
+  if (!colors.length) return "transparent";
   if (colors.length === 1) return colors[0];
   const directionMap = ["90deg", "180deg", "135deg", "200deg"];
+  // 缺 colorDirection 的老数据与后台预览保持同一缺省方向（横向 90deg）
   const direction =
-    componentBgConfig && componentBgConfig.colorDirection ? componentBgConfig.colorDirection.tabVal : 1;
-  return `linear-gradient(${directionMap[direction] || "180deg"}, ${colors[0]} 0%, ${colors[1]} 100%)`;
+    componentBgConfig && componentBgConfig.colorDirection ? componentBgConfig.colorDirection.tabVal : 0;
+  return `linear-gradient(${directionMap[direction] || "90deg"}, ${colors[0]} 0%, ${colors[1]} 100%)`;
 });
 const specStyle = computed(() => {
   return props.dataConfig.specStyle ? props.dataConfig.specStyle.tabVal : 0;
@@ -818,9 +828,22 @@ watch(() => props.attrValue, () => {
       width: 100%;
       height: 750rpx;
 
+      .slide-photo {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
       .slide-image {
         width: 100%;
         height: 100%;
+      }
+
+      .slide-image-border {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
       }
 
       .video-item {

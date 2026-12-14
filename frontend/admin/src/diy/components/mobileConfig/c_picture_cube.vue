@@ -104,8 +104,8 @@ watch(
           configNme: 'filletImg',
         },
         {
-          components: toolCom.c_title,
-          configNme: 'titleCurrency',
+          components: toolCom.c_content_style,
+          configNme: 'contentStyle',
         },
         {
           components: toolCom.c_common_style,
@@ -157,6 +157,14 @@ function patchConfig(config) {
       type: 0,
     };
   }
+  // 内容区背景（图片间隙取色）：旧数据补空色值，渲染保持透明→透出组件容器背景
+  if (!config.bgColor) {
+    config.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }],
+      color: [{ item: '' }],
+    };
+  }
   // 兼容旧版「隐藏/显示」语义，统一为「颜色/图片」语义
   if (config.componentBgConfig) {
     let bg = config.componentBgConfig;
@@ -174,6 +182,18 @@ function patchConfig(config) {
         tabVal: 0,
         tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
       };
+    }
+    // 背景颜色需要两个色值才能展示渐变，旧数据只有一个色值时补齐
+    if (bg.colorConfig) {
+      if (!bg.colorConfig.default) bg.colorConfig.default = [];
+      if (!bg.colorConfig.color) bg.colorConfig.color = [];
+      const first = bg.colorConfig.color[0]?.item || bg.colorConfig.default[0]?.item || '#fff';
+      if (bg.colorConfig.color.length < 2) {
+        bg.colorConfig.color = [{ item: first }, { item: first }];
+      }
+      if (bg.colorConfig.default.length < 2) {
+        bg.colorConfig.default = [{ item: first }, { item: first }];
+      }
     }
     if (!bg.imageConfig) {
       bg.imageConfig = {

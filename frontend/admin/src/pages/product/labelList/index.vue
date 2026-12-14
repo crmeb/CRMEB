@@ -40,11 +40,13 @@
       </el-col>
       <el-col v-bind="grid2" ref="rightBox">
         <el-card :bordered="false" shadow="never">
-          <el-row class="action-row">
-            <el-col>
-              <el-button type="primary" @click="add">添加标签</el-button>
-            </el-col>
-          </el-row>
+          <div class="action-row acea-row row-middle">
+            <el-button type="primary" class="mr14" @click="add">添加标签</el-button>
+            <span class="header-description">
+              <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+              商品标签用于给商品打标记（如新品、热卖），商品中选用后展示在移动端，支持分组、文字/图片样式和显示开关。
+            </span>
+          </div>
           <el-table :data="labelLists"
             ref="table"
             class="mt14"

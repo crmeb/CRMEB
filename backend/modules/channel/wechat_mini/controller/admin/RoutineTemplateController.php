@@ -108,17 +108,22 @@ class RoutineTemplateController extends AuthController
     }
 
     /**
-     * 替换url
-     * @param $url
+     * 替换小程序代码中的接口域名为当前站点域名
+     * 兼容旧构建（common/vendor.js）与新构建（config/app.js）
+     * @param string $url
+     * @return void
      */
     public function updateUrl($url)
     {
-        $fileUrl = app()->getRootPath() . "public/statics/download/common/vendor.js";
-        $string = file_get_contents($fileUrl); //加载配置文件
-        $string = str_replace('https://demo.crmeb.com', $url, $string); // 正则查找然后替换
-        $newFileUrl = app()->getRootPath() . "public/statics/download/common/vendor.js";
-        @file_put_contents($newFileUrl, $string); // 写入配置文件
-
+        foreach (['common/vendor.js', 'config/app.js'] as $file) {
+            $fileUrl = app()->getRootPath() . 'public/statics/download/' . $file;
+            if (!is_file($fileUrl)) {
+                continue;
+            }
+            $string = file_get_contents($fileUrl);
+            $string = str_replace('https://demo.crmeb.com', $url, $string);
+            @file_put_contents($fileUrl, $string);
+        }
     }
 
     /**

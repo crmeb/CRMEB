@@ -22,6 +22,7 @@ use crmeb\utils\SnowflakeIdGenerator;
 use crmeb\exceptions\ApiException;
 use app\dao\driver\pay\PayChannelDao;
 use app\services\pay\PayRecordServices;
+use app\services\system\UserPhoneMaskServices;
 use app\dao\user\UserBillDao;
 use think\facade\Log;
 
@@ -3010,7 +3011,8 @@ class OrderCenterServices extends BaseService implements OrderCenterSyncInterfac
         event('OrderCenterListExtend', $eventData);
         $list = $eventData['list'];
 
-        return compact('total', 'list');
+        // 订单列表展示用户手机号，非超级管理员看到的统一脱敏
+        return app()->make(UserPhoneMaskServices::class)->maskData(compact('total', 'list'));
     }
 
     /**

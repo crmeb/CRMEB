@@ -1,5 +1,8 @@
 <template>
   <div>
+    <pages-header class="mb16"
+      :title="$route.meta.title"
+      description="维护系统配置的分组：分类既可作为「系统设置」的页签，也可关联菜单单独成页；新增分类后到「配置列表」维护具体配置项。系统采用万能表单自动生成各种类型系统配置项，方便二开随时可以增加系统配置变量方便系统调用。"></pages-header>
     <el-card :bordered="false" shadow="never" class="ivu-mb-16" :body-style="{ padding: 0 }">
       <div class="padding-add">
         <el-form ref="formValidateRef"

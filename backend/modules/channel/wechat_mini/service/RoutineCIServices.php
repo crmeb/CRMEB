@@ -451,23 +451,26 @@ class RoutineCIServices extends BaseService
      *
      * 将小程序代码中的默认 API 域名 (https://demo.crmeb.com)
      * 替换为当前服务器的域名，确保小程序能正确调用后端接口。
+     * 兼容旧构建（common/vendor.js）与新构建（config/app.js）。
      *
      * @param string $url 要替换成的新域名 (如 https://your-domain.com)
      */
     protected function updateUrl(string $url): void
     {
-        // 构建 vendor.js 文件路径 (包含 API 域名配置)
-        $fileUrl = $this->projectPath . DIRECTORY_SEPARATOR . 'common' . DIRECTORY_SEPARATOR . 'vendor.js';
-        if (!file_exists($fileUrl)) {
-            return;
-        }
+        // 旧构建把接口域名内联在 vendor.js，新构建独立输出到 config/app.js，两处都处理
+        foreach (['common/vendor.js', 'config/app.js'] as $file) {
+            $fileUrl = $this->projectPath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $file);
+            if (!file_exists($fileUrl)) {
+                continue;
+            }
 
-        // 读取文件内容
-        $string = file_get_contents($fileUrl);
-        // 替换默认域名为当前服务器域名
-        $string = str_replace('https://demo.crmeb.com', $url, $string);
-        // 写回文件
-        file_put_contents($fileUrl, $string);
+            // 读取文件内容
+            $string = file_get_contents($fileUrl);
+            // 替换默认域名为当前服务器域名
+            $string = str_replace('https://demo.crmeb.com', $url, $string);
+            // 写回文件
+            file_put_contents($fileUrl, $string);
+        }
     }
 
     /**

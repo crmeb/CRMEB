@@ -14,7 +14,7 @@
             class="item"
             v-for="(item, index) in picList"
             :key="index"
-            :style="{ border: imgConfig + 'px solid ' + bottomBgColor }"
+            :style="{ border: imgConfig + 'px solid ' + gapColor }"
           >
             <img
               class="img"
@@ -40,7 +40,7 @@
             class="item"
             v-for="(item, index) in picList"
             :key="index"
-            :style="{ border: imgConfig + 'px solid ' + bottomBgColor }"
+            :style="{ border: imgConfig + 'px solid ' + gapColor }"
           >
             <img
               class="img"
@@ -66,7 +66,7 @@
             class="item"
             v-for="(item, index) in picList"
             :key="index"
-            :style="{ border: imgConfig + 'px solid ' + bottomBgColor }"
+            :style="{ border: imgConfig + 'px solid ' + gapColor }"
           >
             <img
               class="img"
@@ -89,7 +89,7 @@
         </div>
         <div class="advertItem07 advertItem08" v-if="style === 3">
           <div class="item acea-row">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img
                 class="img"
                 :src="picList[0].image"
@@ -108,7 +108,7 @@
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img
                 class="img"
                 :src="picList[1].image"
@@ -122,7 +122,7 @@
               </div>
             </div>
           </div>
-          <div class="item" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+          <div class="item" :style="{ border: imgConfig + 'px solid ' + gapColor }">
             <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
               <img src="@diy/assets/images/shan.png" />
@@ -130,20 +130,20 @@
           </div>
         </div>
         <div class="advertItem07 advertItem08" v-if="style === 4">
-          <div class="item" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+          <div class="item" :style="{ border: imgConfig + 'px solid ' + gapColor }">
             <img class="img" :src="picList[0].image" v-if="picList[0].image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
               <img src="@diy/assets/images/shan.png" />
             </div>
           </div>
           <div class="item acea-row">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[1].image" v-if="picList[1].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
@@ -152,20 +152,20 @@
           </div>
         </div>
         <div class="advertItem04 acea-row" v-if="style === 5">
-          <div class="item" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+          <div class="item" :style="{ border: imgConfig + 'px solid ' + gapColor }">
             <img class="img" :src="picList[0].image" v-if="picList[0].image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
               <img src="@diy/assets/images/shan.png" />
             </div>
           </div>
           <div class="item">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[1].image" v-if="picList[1].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
@@ -175,20 +175,20 @@
         </div>
         <div class="advertItem04 acea-row" v-if="style === 6">
           <div class="item">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[0].image" v-if="picList[0].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[1].image" v-if="picList[1].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
           </div>
-          <div class="item" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+          <div class="item" :style="{ border: imgConfig + 'px solid ' + gapColor }">
             <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
               <img src="@diy/assets/images/shan.png" />
@@ -200,7 +200,7 @@
             class="item"
             v-for="(item, index) in picList"
             :key="index"
-            :style="{ border: imgConfig + 'px solid ' + bottomBgColor }"
+            :style="{ border: imgConfig + 'px solid ' + gapColor }"
           >
             <img class="img" :src="item.image" v-if="item.image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
@@ -210,13 +210,13 @@
         </div>
         <div class="advertItem07 advertItem08" v-if="style === 8">
           <div class="item acea-row">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[0].image" v-if="picList[0].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[1].image" v-if="picList[1].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
@@ -224,19 +224,19 @@
             </div>
           </div>
           <div class="items acea-row">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[3].image" v-if="picList[3].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[4].image" v-if="picList[4].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
@@ -245,27 +245,27 @@
           </div>
         </div>
         <div class="advertItem04 acea-row" v-if="style === 9">
-          <div class="item" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+          <div class="item" :style="{ border: imgConfig + 'px solid ' + gapColor }">
             <img class="img" :src="picList[0].image" v-if="picList[0].image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
               <img src="@diy/assets/images/shan.png" />
             </div>
           </div>
           <div class="item">
-            <div class="pic" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+            <div class="pic" :style="{ border: imgConfig + 'px solid ' + gapColor }">
               <img class="img" :src="picList[1].image" v-if="picList[1].image" :style="{ borderRadius: imgRadius }" />
               <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                 <img src="@diy/assets/images/shan.png" />
               </div>
             </div>
             <div class="pic acea-row">
-              <div class="picItem" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+              <div class="picItem" :style="{ border: imgConfig + 'px solid ' + gapColor }">
                 <img class="img" :src="picList[2].image" v-if="picList[2].image" :style="{ borderRadius: imgRadius }" />
                 <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                   <img src="@diy/assets/images/shan.png" />
                 </div>
               </div>
-              <div class="picItem" :style="{ border: imgConfig + 'px solid ' + bottomBgColor }">
+              <div class="picItem" :style="{ border: imgConfig + 'px solid ' + gapColor }">
                 <img class="img" :src="picList[3].image" v-if="picList[3].image" :style="{ borderRadius: imgRadius }" />
                 <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
                   <img src="@diy/assets/images/shan.png" />
@@ -280,7 +280,7 @@
             class="advertItem01 acea-row"
             v-for="(item, index) in picList"
             :key="index"
-            :style="{ border: imgConfig + 'px solid ' + bottomBgColor }"
+            :style="{ border: imgConfig + 'px solid ' + gapColor }"
           >
             <img class="img" :src="item.image" v-if="item.image" :style="{ borderRadius: imgRadius }" />
             <div class="empty-box" v-else :style="{ borderRadius: imgRadius }">
@@ -294,7 +294,7 @@
             v-for="(item, index) in docPicList"
             :key="index"
             :style="{
-              border: imgConfig + 'px solid ' + bottomBgColor,
+              border: imgConfig + 'px solid ' + gapColor,
               width: (item.doc.w / 375) * 100 + '%',
               height: (item.doc.h / 375) * 100 + '%',
               left: (item.doc.startX / 375) * 100 + '%',
@@ -426,8 +426,8 @@ export const getDefaultConfig = (num) => ({
     tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '背景颜色',
-      default: [{ item: '#fff' }],
-      color: [{ item: '#fff' }],
+      default: [{ item: '#fff' }, { item: '#fff' }],
+      color: [{ item: '#fff' }, { item: '#fff' }],
     },
     colorDirection: {
       title: '渐变方向',
@@ -465,6 +465,19 @@ export const getDefaultConfig = (num) => ({
     val: 0,
     min: 0,
     valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
+  },
+  bgColor: {
+    title: '内容区背景',
+    default: [
+      {
+        item: '',
+      },
+    ],
+    color: [
+      {
+        item: '',
+      },
+    ],
   },
   bottomBgColor: {
     title: '底部背景',
@@ -534,7 +547,7 @@ const style = ref(0);
 const imgConfig = ref(0);
 const picList = ref([]);
 const configObj = ref(null);
-const bottomBgColor = ref('');
+const gapColor = ref('transparent');
 const paddingConfig = ref({
   title: '内边距',
   val: 0,
@@ -616,7 +629,9 @@ function setConfig(data) {
   paddingConfig.value = dataClone.paddingConfig;
 
   style.value = dataClone.styleConfig.tabVal;
-  bottomBgColor.value = dataClone.bottomBgColor.color[0].item;
+  // 图片间隙透出「内容区背景」；未设置时透明，由组件容器背景填充，与移动端一致
+  const contentColors = (dataClone.bgColor?.color || []).map((c) => c.item).filter((c) => c);
+  gapColor.value = contentColors[0] || 'transparent';
   let filletImg = dataClone.filletImg.type;
   let filletValImg = dataClone.filletImg.val;
   let valListImg = dataClone.filletImg.valList;

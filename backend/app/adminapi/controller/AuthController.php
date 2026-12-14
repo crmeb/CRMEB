@@ -11,6 +11,7 @@
 namespace app\adminapi\controller;
 
 
+use app\services\system\UserPhoneMaskServices;
 use crmeb\basic\BaseController;
 use think\facade\Validate;
 
@@ -48,6 +49,17 @@ class AuthController extends BaseController
         $this->adminId = $this->request->adminId();
         $this->adminInfo = $this->request->adminInfo();
         $this->auth = $this->request->adminInfo['rule'] ?? [];
+    }
+
+    /**
+     * 用户手机号脱敏：非超级管理员登录后台时，用户手机号中间四位显示为 ****
+     * 开关见 config/demo.php，仅用于用户/订单等展示接口的出参
+     * @param array $data 待输出数据
+     * @return array
+     */
+    protected function maskUserPhone(array $data): array
+    {
+        return app()->make(UserPhoneMaskServices::class)->maskData($data);
     }
 
     /**

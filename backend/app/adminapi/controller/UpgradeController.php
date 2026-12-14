@@ -389,6 +389,9 @@ class UpgradeController
         //读取配置文件，并替换真实配置数据1
         $strConfig = file_get_contents(root_path() . 'public/install/.env');
         $strConfig = str_replace('#APP_KEY#', 'app_key_' . $unique, $strConfig);
+        // 保留已配置的定时任务密钥；旧站点未配置时补一个默认值
+        $crontabKey = (string)Env::get('CRONTAB.KEY', '');
+        $strConfig = str_replace('#CRONTAB_KEY#', $crontabKey !== '' ? $crontabKey : 'crontab_key_' . $unique, $strConfig);
         $strConfig = str_replace('#DB_HOST#', Env::get('DATABASE.HOSTNAME', ''), $strConfig);
         $strConfig = str_replace('#DB_NAME#', Env::get('DATABASE.DATABASE', ''), $strConfig);
         $strConfig = str_replace('#DB_USER#', Env::get('DATABASE.USERNAME', ''), $strConfig);
@@ -655,7 +658,7 @@ class UpgradeController
                 'message' => $availability['message'],
                 'current_version' => $availability['current_version'],
                 // 截取当前版本号，只保留主版本号（如：CRMEB-BZ v6.0.0截取为 v6.0.0）
-                'current_version_main' => str_replace('CRMEB-BZ ', '', $availability['current_version']),
+                'current_version_main' => $this->versionMain($availability['current_version']),
                 'current_code' => $availability['current_code'],
                 'min_version' => $availability['min_version'],
                 'min_code' => $availability['min_code']
@@ -671,12 +674,22 @@ class UpgradeController
             'message' => $needUpgrade ? "有{$versionGap}个版本待升级" : '当前已是最新版本',
             'current_version' => $availability['current_version'],
             // 截取当前版本号，只保留主版本号（如：CRMEB-BZ v6.0.0截取为 v6.0.0）
-            'current_version_main' => str_replace('CRMEB-BZ ', '', $availability['current_version']),
+            'current_version_main' => $this->versionMain($availability['current_version']),
             'current_min_version' => $availability['current_version'],
             'current_code' => $availability['current_code'],
             'min_version' => $availability['min_version'],
             'min_code' => $availability['min_code']
         ]);
+    }
+
+    /**
+     * 去掉版本号中的品牌前缀，仅保留 vX.Y.Z（如 CRMEB-KY v8.0.0 → v8.0.0）
+     * @param string $version
+     * @return string
+     */
+    protected function versionMain(string $version): string
+    {
+        return (string)preg_replace('/^CRMEB-[A-Za-z0-9]+\s+/i', '', trim($version));
     }
 
     /**

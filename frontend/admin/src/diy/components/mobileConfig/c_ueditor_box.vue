@@ -75,6 +75,10 @@ watch(
     } else {
       let tempArr = [
         {
+          components: toolCom.c_content_style,
+          configNme: 'contentStyle',
+        },
+        {
           components: toolCom.c_title,
           configNme: 'titleRight',
         },

@@ -8,8 +8,8 @@
     </div>
 
     <div class="header-right">
-      <el-button icon="View" @click="$emit('preview')">预览</el-button>
-      <el-button v-if="!isMicroPage" @click="$emit('save-template')">另存主题</el-button>
+      <el-button v-if="showPreview" icon="View" @click="$emit('preview')">预览</el-button>
+      <el-button v-if="!isMicroPage && showSaveTemplate" @click="$emit('save-template')">另存主题</el-button>
       <el-button v-db-click @click="$emit('save')">保存</el-button>
       <el-button v-db-click type="primary" @click="$emit('save-close')">保存并关闭</el-button>
     </div>
@@ -61,6 +61,15 @@ const props = defineProps({
   isMicroPage: {
     type: Boolean,
     default: false,
+  },
+  // 商城风格/商品分类没有对应的 DIY 画布预览入口，隐藏无效的预览与另存主题按钮
+  showPreview: {
+    type: Boolean,
+    default: true,
+  },
+  showSaveTemplate: {
+    type: Boolean,
+    default: true,
   },
 });
 

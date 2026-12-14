@@ -22,17 +22,15 @@ const props = defineProps({
 
 const wrapperStyle = computed(() => {
   const config = props.config || {};
-  // 外层背景优先取 moduleColor（"背景颜色"，系统标准字段，支持双色渐变），其次 bottomBgColor
+  // 外层背景优先取 moduleColor（"背景颜色"，系统标准字段，支持双色渐变），无有效颜色时回退 bottomBgColor
   const moduleColor = config.moduleColor;
+  const moduleColors = moduleColor && moduleColor.color ? moduleColor.color.map((c) => c.item).filter((c) => c) : [];
   let bottomBgColor = '';
-  if (moduleColor && moduleColor.color && moduleColor.color.length) {
-    const colors = moduleColor.color.map((c) => c.item).filter((c) => c);
-    if (colors.length > 1) {
-      bottomBgColor = `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`;
-    } else if (colors.length === 1) {
-      bottomBgColor = colors[0];
-    }
-  } else if (config.bottomBgColor && config.bottomBgColor.color) {
+  if (moduleColors.length > 1) {
+    bottomBgColor = `linear-gradient(90deg, ${moduleColors[0]} 0%, ${moduleColors[1]} 100%)`;
+  } else if (moduleColors.length === 1) {
+    bottomBgColor = moduleColors[0];
+  } else if (config.bottomBgColor && config.bottomBgColor.color && config.bottomBgColor.color[0]) {
     bottomBgColor = config.bottomBgColor.color[0].item;
   }
   return {
@@ -44,19 +42,19 @@ const wrapperStyle = computed(() => {
 const boxStyle = computed(() => {
   const config = props.config || {};
   const marginConfig = config.marginConfig || {
-    val: 0,
-    valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
+    val: 10,
+    valList: [{ val: 10 }, { val: 10 }, { val: 10 }, { val: 10 }],
   };
   const paddingConfig = config.paddingConfig || {
-    val: 0,
-    valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
+    val: 10,
+    valList: [{ val: 10 }, { val: 10 }, { val: 10 }, { val: 10 }],
   };
   // bottomBgColor logic moved to wrapperStyle
   const componentBgConfig = config.componentBgConfig;
   const zIndexConfig = config.zIndexConfig;
   const borderConfig = config.borderConfig;
   const shadowConfig = config.shadowConfig;
-  const fillet = config.fillet;
+  const fillet = config.fillet || { type: 0, val: 10 };
   const borderRadius = config.borderRadius || '0';
   const style = {
     marginTop: (!marginConfig.isAll ? marginConfig.val : marginConfig.valList[0].val) + 'px',
@@ -77,7 +75,8 @@ const boxStyle = computed(() => {
       const colorDirection = componentBgConfig.colorDirection;
 
       if (colorConfig && colorConfig.color) {
-        const colors = colorConfig.color.map((c) => c.item);
+        // 与背景颜色（moduleColor）同一口径：空色值视为未设置，避免拼出非法渐变导致整块背景失效
+        const colors = colorConfig.color.map((c) => c.item).filter((c) => c);
         if (colors.length > 1) {
           let deg = '90deg';
           if (colorDirection) {
@@ -97,7 +96,7 @@ const boxStyle = computed(() => {
             }
           }
           style.background = `linear-gradient(${deg}, ${colors[0]} 0%, ${colors[1]} 100%)`;
-        } else {
+        } else if (colors.length === 1) {
           style.background = colors[0];
         }
       }

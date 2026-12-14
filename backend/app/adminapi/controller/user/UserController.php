@@ -11,6 +11,7 @@
 namespace app\adminapi\controller\user;
 
 use app\services\user\UserServices;
+use app\services\system\UserPhoneMaskServices;
 use app\adminapi\controller\AuthController;
 use think\exception\ValidateException;
 use think\facade\App;
@@ -410,6 +411,10 @@ class UserController extends AuthController
             ['true_pwd']
         ]);
         if (!$id) return app('json')->fail('参数错误');
+        // 子管理员看到的手机号为脱敏值，原样回传时保留数据库原值，避免把 **** 写入用户表
+        if (app()->make(UserPhoneMaskServices::class)->isMasked($data['phone'])) {
+            $data['phone'] = (string)$this->services->value(['uid' => $id], 'phone');
+        }
         if (!$data['real_name']) {
             return app('json')->fail('请填写姓名和电话');
         }

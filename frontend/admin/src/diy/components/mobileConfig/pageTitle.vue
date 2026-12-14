@@ -21,7 +21,7 @@
       </el-col>
     </div>
     <div class="c_row-item acea-row row-top">
-      <el-col class="label" :span="4"> 背景设置 </el-col>
+      <el-col class="label" :span="4"> 屏幕背景 </el-col>
       <el-col :span="19" class="slider-box">
         <div class="acea-row row-between row-top color">
           <el-checkbox v-model="bgColor" @change="bgColorTap">背景色</el-checkbox>

@@ -1,13 +1,6 @@
 <template>
   <div>
-    <ConfigLink
-      :curComponent="curComponent"
-      :type="type"
-      :currentFieldList="currentFieldList"
-      :showLinkType="true"
-      @change="onChange"
-      @get-link="getLink"
-    />
+    <ConfigLink :curComponent="curComponent" :type="type" :showLinkType="true" @change="onChange" @get-link="getLink" />
   </div>
 </template>
 

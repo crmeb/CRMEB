@@ -1142,14 +1142,14 @@ class File
      * @param string $folder 文件夹前缀，保存时需要去掉的父级文件夹
      * @return boolean
      */
-    public function extractFile(string $source, string $folder): bool
+    public function extractFile(string $source, string $folder, array $options = []): bool
     {
         if (!extension_loaded('zip') || !file_exists($source)) {
             return false;
         }
 
         try {
-            SafeZip::extract($source, $folder);
+            SafeZip::extract($source, $folder, $options);
             return true;
         } catch (\Throwable $e) {
             return false;

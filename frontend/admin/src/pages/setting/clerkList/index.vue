@@ -17,7 +17,13 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt">
-      <el-button v-auth="['merchant-store_staff-create']" type="primary" class="action-row" @click="add">添加核销员</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['merchant-store_staff-create']" type="primary" class="mr14" @click="add">添加核销员</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          核销员由商城用户绑定所属门店生成，核销开关与状态都开启后，可在移动端核销该门店的自提订单。
+        </span>
+      </div>
       <el-table :data="storeLists"
         ref="table"
         class="mt14"

@@ -52,7 +52,7 @@
       </div>
       <div class="conter">
         <div class="media-toolbar acea-row row-middle df-jcsb">
-          <div class="">
+          <div class="media-toolbar-btns">
             <el-button type="primary" :disabled="checkPicList.length === 0" @click="checkPics" v-if="isShow !== 0">使用选中视频</el-button>
             <!-- <el-button type="primary" @click="uploadModal">上传视频</el-button> -->
             <el-button class="mr8" v-if="upload_type !== '1'" type="primary" @click="zh_uploadFile">上传视频</el-button>
@@ -68,7 +68,9 @@
               <el-button type="primary">上传视频</el-button>
             </el-upload>
             <!-- 输入链接 -->
-            <el-button type="primary" :icon="Link" @click="openInputModal"></el-button>
+            <el-tooltip content="输入视频链接" placement="top">
+              <el-button type="primary" :icon="Link" @click="openInputModal"></el-button>
+            </el-tooltip>
             <el-button class="mr8"
               :disabled="!checkPicList.length && !ids.length"
               v-db-click
@@ -83,8 +85,8 @@
               @visible-change="moveImg"
               @change="moveChange"></el-cascader>
           </div>
-          <div>
-            <el-input class="mr8"
+          <div class="acea-row row-middle">
+            <el-input class="mr10"
               v-model="fileData.real_name"
               placeholder="请输入视频名"
               style="width: 150px"
@@ -1088,6 +1090,17 @@ function bindTxt(item) {
   padding: 0 0px 20px 0px;
   box-sizing: border-box;
   flex-wrap: nowrap;
+}
+
+/* 左侧按钮组用 gap 统一间距：el-upload 包裹上传按钮时不再是 .el-button 相邻，
+   EP 2.14 的 el-upload 根节点也没有类名，无法用相邻选择器兜底 */
+.conter .media-toolbar .media-toolbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  :deep(.el-button + .el-button) {
+    margin-left: 0 !important;
+  }
 }
 
 .conter .pictrueList {

@@ -202,7 +202,7 @@ class Driver extends BaseExpress
 
 ## 10. 打包与交付（`.plugin-packages/`）
 
-首版阶段 `version` 固定 `1.0.0`，不写 `upgrades/`（见 [架构规范「当前发布阶段」](../../../../rules/架构规范.md)）。
+`version` 按驱动升级链递增；可选驱动 SQL 变更补 `upgrades/`，默认/必装驱动随主程序升级时 SQL 写入核心版本脚本 `update_sql`（见 [架构规范「当前发布阶段」](../../../../rules/架构规范.md)）。
 
 ```bash
 cd backend

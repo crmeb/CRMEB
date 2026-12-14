@@ -124,7 +124,7 @@ const richTextStyle = computed(() => {
 <style lang="scss">
 .richText {
   padding: 30rpx;
-  background-color: #fff;
+  // 背景由通用样式控制，未设置时保持透明
 
   // margin: 0 20rpx;
   // border-radius: 24rpx;

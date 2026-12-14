@@ -65,12 +65,12 @@ const styleList = [
     configNme: 'textPosition',
   },
   {
-    components: toolCom.c_bg_color,
-    configNme: 'textColor',
-  },
-  {
     components: toolCom.c_slider,
     configNme: 'fontSize',
+  },
+  {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
   },
   {
     components: toolCom.c_common_style,

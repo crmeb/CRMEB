@@ -314,14 +314,14 @@ Route::group('setting', function () {
 
     /** 服务人员管理 */
     Route::group(function () {
-        Route::get('service_personnel/index', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'index'])->option(['real_name' => '服务人员列表']);
-        Route::get('service_personnel/add', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'add'])->option(['real_name' => '新增服务人员表单']);
-        Route::post('service_personnel/save', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'save'])->option(['real_name' => '保存服务人员']);
-        Route::get('service_personnel/<id>/edit', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'edit'])->option(['real_name' => '编辑服务人员表单']);
-        Route::put('service_personnel/<id>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'update'])->option(['real_name' => '修改服务人员']);
-        Route::delete('service_personnel/del/<id>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'delete'])->option(['real_name' => '删除服务人员']);
-        Route::put('service_personnel/set_status/<id>/<status>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'setStatus'])->option(['real_name' => '服务人员状态修改']);
-    })->option(['parent' => 'setting', 'cate_name' => '服务人员管理']);
+        Route::get('service_personnel/index', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'index'])->option(['real_name' => '配送员列表']);
+        Route::get('service_personnel/add', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'add'])->option(['real_name' => '新增配送员表单']);
+        Route::post('service_personnel/save', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'save'])->option(['real_name' => '保存配送员']);
+        Route::get('service_personnel/<id>/edit', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'edit'])->option(['real_name' => '编辑配送员表单']);
+        Route::put('service_personnel/<id>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'update'])->option(['real_name' => '修改配送员']);
+        Route::delete('service_personnel/del/<id>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'delete'])->option(['real_name' => '删除配送员']);
+        Route::put('service_personnel/set_status/<id>/<status>', [\app\adminapi\controller\personnel\ServicePersonnelController::class, 'setStatus'])->option(['real_name' => '配送员状态修改']);
+    })->option(['parent' => 'setting', 'cate_name' => '配送员管理']);
 
     /** 多语言 */
     Route::group(function () {

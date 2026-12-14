@@ -12,6 +12,7 @@ import request from "@/utils/request.js";
 
 /**
  * 获取产品详情
+ * storeInfo 可带 extensions.product_card.image_border，供详情轮播图显示边框
  * @param int id 中台商品ID
  * @param string activityType 活动类型（normal/integral/seckill/combination/bargain）
  * @param int activityId 活动商品ID
@@ -93,6 +94,7 @@ export function getCategoryList() {
 
 /**
  * 获取产品列表
+ * 商品项可带 extensions.product_card.image_border，供商品卡片显示边框
  * @param object data
  */
 export function getProductslist(data) {
@@ -193,24 +195,6 @@ export function postCartNum(data) {
 	return request.post('v2/set_cart_num', data);
 }
 /**
- * 代理商申请
- * 
- */
-export function create(data) {
-	return request.post(`distribution/apply/${data.id}`, data);
-}
-
-/**
- * 代理商规则
- * @param object data
- */
-export function getAgentAgreement(data) {
-	return request.get('distribution/get_agent_agreement', {}, {
-		noAuth: true
-	});
-}
-
-/**
  * h5用户发送验证码
  * @param data object 用户手机号
  */
@@ -228,15 +212,6 @@ export function getCodeApi() {
 		noAuth: true
 	});
 }
-/**
- * 获取代理商表单信息
- */
-export function getHistoryData() {
-	return request.get("distribution/apply/info", {}, {
-		noAuth: true
-	});
-}
-
 /**
  * 获取首页的属性
  * @returns {*}

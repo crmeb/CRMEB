@@ -1724,14 +1724,6 @@ CREATE TABLE IF NOT EXISTS `eb_system_crud_list` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='crud数据字典列表';
 
--- eb_system_file_md5：文件md5
-CREATE TABLE IF NOT EXISTS `eb_system_file_md5` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `filename` varchar(255) NOT NULL DEFAULT '' COMMENT '文件路径',
-  `md5` varchar(255) NOT NULL DEFAULT '' COMMENT '文件md5',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=963 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='文件md5';
-
 -- eb_system_group：组合数据表
 CREATE TABLE IF NOT EXISTS `eb_system_group` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '组合数据ID',
@@ -1785,7 +1777,7 @@ CREATE TABLE IF NOT EXISTS `eb_system_menus` (
   `api_url` varchar(100) NOT NULL DEFAULT '' COMMENT 'api接口地址',
   `methods` varchar(10) NOT NULL DEFAULT '' COMMENT '提交方式POST GET PUT DELETE',
   `params` varchar(128) NOT NULL DEFAULT '[]' COMMENT '参数',
-  `sort` tinyint NOT NULL DEFAULT '1' COMMENT '排序',
+  `sort` smallint NOT NULL DEFAULT '1' COMMENT '排序',
   `is_show` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '是否为隐藏菜单0=隐藏菜单,1=显示菜单',
   `is_show_path` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否为隐藏菜单供前台使用',
   `access` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '子管理员是否可用',
@@ -1849,7 +1841,7 @@ CREATE TABLE IF NOT EXISTS `eb_system_route` (
   `request_example` longtext NOT NULL COMMENT '请求示例',
   `response_example` longtext NOT NULL COMMENT '返回示例',
   `type` tinyint(1) NOT NULL DEFAULT '0' COMMENT '类型',
-  `add_time` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '添加时间',
+  `add_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '添加时间',
   `delete_time` timestamp NULL DEFAULT NULL COMMENT '删除字段',
   `error_code` longtext NOT NULL COMMENT '错误码',
   PRIMARY KEY (`id`),

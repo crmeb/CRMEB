@@ -53,7 +53,7 @@
         <!-- 列表样式 -->
         <div class="mobile-page" v-if="menuStyleConfig === 2">
           <div class="list-menu">
-            <div class="list-item" v-for="(item, index) in vuexMenu" :key="index">
+            <div class="list-item" v-for="(item, index) in vuexMenu" :key="index" :style="getListItemStyle(index)">
               <div class="list-item-content">
                 <div
                   class="list-img-box"
@@ -123,7 +123,7 @@
                   {{ item.info[0].value }}
                 </p>
               </div>
-              <span class="list-arrow">›</span>
+              <span class="list-arrow" :style="{ color: listArrowColor }">›</span>
             </div>
           </div>
         </div>
@@ -136,7 +136,7 @@
             :style="
               menuStyleConfig === 1
                 ? {
-                    gridTemplateColumns: gridStyle === 0 ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)',
+                    gridTemplateColumns: 'repeat(' + (gridStyle + 3) + ', 1fr)',
                     columnGap: gridItemStyle.itemPadding + 'px',
                     rowGap: gridItemStyle.itemPaddingTop + 'px',
                   }
@@ -147,7 +147,13 @@
               class="item"
               :class="[
                 menuStyleConfig === 0 ? (number === 1 ? 'four' : number === 2 ? 'five' : '') : '',
-                menuStyleConfig === 1 ? (gridStyle === 0 ? 'grid-three' : 'grid-four') : '',
+                menuStyleConfig === 1
+                  ? gridStyle === 0
+                    ? 'grid-three'
+                    : gridStyle === 1
+                    ? 'grid-four'
+                    : 'grid-five'
+                  : '',
               ]"
               v-for="(item, index) in vuexMenu"
               :key="index"
@@ -271,8 +277,7 @@ export const getDefaultConfig = (num) => ({
   },
   titleLeft: '展示设置',
   titleContent: '内容设置',
-  titleRight: '图片样式',
-  titlePointer: '指示器设置',
+  titleRight: '单个菜单设置',
   titleCurrency: '通用样式',
   zIndexConfig: {
     title: '组件上浮',
@@ -325,19 +330,22 @@ export const getDefaultConfig = (num) => ({
     ],
   },
   gridStyle: {
-    title: '宫格样式',
+    title: '单行显示',
     tabVal: 0,
     tabList: [
       {
-        name: '3个/行',
+        name: '3个',
       },
       {
-        name: '4个/行',
+        name: '4个',
+      },
+      {
+        name: '5个',
       },
     ],
   },
   gridItemStyle: {
-    title: '宫格项样式',
+    title: '单个菜单设置',
     itemPadding: 8,
     itemBgColor: '#ffffff',
     itemRadius: 8,
@@ -419,8 +427,34 @@ export const getDefaultConfig = (num) => ({
     min: 0,
     valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
   },
+  // 列表展示的菜单项分割线与右侧箭头样式
+  listLineStyle: {
+    title: '线条样式',
+    tabVal: 0,
+    tabList: [
+      { name: '实线', style: 'solid' },
+      { name: '虚线', style: 'dashed' },
+      { name: '点状线', style: 'dotted' },
+    ],
+  },
+  listLineWidth: {
+    title: '线条粗细',
+    val: 1,
+    min: 1,
+    max: 10,
+  },
+  listLineColor: {
+    title: '线条颜色',
+    default: [{ item: '#eee' }],
+    color: [{ item: '#eee' }],
+  },
+  listArrowColor: {
+    title: '箭头颜色',
+    default: [{ item: '#999' }],
+    color: [{ item: '#999' }],
+  },
   toneConfig: {
-    title: '色调',
+    title: '指示器颜色',
     tabVal: 0,
     tabList: [
       {
@@ -759,7 +793,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
+import { ref, watch, onMounted, nextTick, computed } from 'vue';
 import { useMobildConfigStore } from '@diy/store/mobildConfig';
 
 defineOptions({
@@ -824,6 +858,10 @@ const headerStyle = ref({
 });
 const gridItemStyle = ref({ itemPadding: 8, itemBgColor: '#ffffff', itemRadius: 8, itemPaddingTop: 0 });
 const listStyle = ref(0);
+const listLineStyle = ref(0);
+const listLineWidth = ref(1);
+const listLineColor = ref('#eee');
+const listArrowColor = ref('#999');
 const iconStyleConfig = ref({
   color: '#333',
   size: 24,
@@ -833,6 +871,12 @@ const iconStyleConfig = ref({
   shadow: 0,
 });
 const configObj = ref(null);
+
+// 列表展示分割线：样式、粗细、颜色组合成 border-bottom
+const listLineBorderStyle = computed(() => {
+  const style = ['solid', 'dashed', 'dotted'][listLineStyle.value] || 'solid';
+  return `${listLineWidth.value}px ${style} ${listLineColor.value}`;
+});
 
 watch(
   pageData,
@@ -870,6 +914,14 @@ function objToArr(data) {
   let obj = Object.keys(data);
   let m = obj.map((key) => data[key]);
   return m;
+}
+
+// 列表项分割线：最后一项不画线，其余项使用配置的线条样式
+function getListItemStyle(index) {
+  if (index === vuexMenu.value.length - 1) {
+    return { borderBottom: 'none' };
+  }
+  return { borderBottom: listLineBorderStyle.value };
 }
 
 function setConfig(data) {
@@ -953,6 +1005,10 @@ function setConfig(data) {
       data.gridItemStyle,
     );
     listStyle.value = data.menuConfig.listStyle || 0;
+    listLineStyle.value = data.listLineStyle ? data.listLineStyle.tabVal : 0;
+    listLineWidth.value = data.listLineWidth ? data.listLineWidth.val : 1;
+    listLineColor.value = data.listLineColor ? data.listLineColor.color[0].item : '#eee';
+    listArrowColor.value = data.listArrowColor ? data.listArrowColor.color[0].item : '#999';
     let iconConfig = data.iconStyleConfig || {};
     iconStyleConfig.value = {
       color: iconConfig.color ? iconConfig.color.color[0].item : '#333',
@@ -1027,6 +1083,10 @@ function setConfig(data) {
       width: 25%;
     }
 
+    &.grid-five {
+      width: 20%;
+    }
+
     .item-content {
       display: flex;
       flex-direction: column;
@@ -1060,7 +1120,14 @@ function setConfig(data) {
       justify-content: center;
       position: relative;
 
+      // 包裹层须与图标框同尺寸，否则 img 的百分比高度会退化为按原图比例自动高度，竖图会溢出
+      > div:not(.empty-box) {
+        width: 100%;
+        height: 100%;
+      }
+
       img {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -1098,7 +1165,8 @@ function setConfig(data) {
     align-items: center;
     justify-content: space-between;
     padding: 6px 0;
-    border-bottom: 1px solid #f5f5f5;
+    // 兜底：分割线样式由 listLineStyle/listLineWidth/listLineColor 行内样式控制
+    border-bottom: 1px solid #eee;
 
     &:last-child {
       border-bottom: none;

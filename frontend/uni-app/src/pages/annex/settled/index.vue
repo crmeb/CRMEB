@@ -2,87 +2,7 @@
 	<view v-if="status == -1 && !inloading" :style="colorStyle">
 			<view class='merchantsSettled'>
 				<image mode="widthFix" class="merchantBg" :src="headerBg" alt="" />
-					<!-- <view class="application-record" @click="jumpToList">
-						申请记录
-						<text class="iconfont icon-xiangyou"></text>
-					</view> -->
-					<view class='list' v-if="isAgent">
-						<view class="item">
-							<view class="acea-row row-middle">
-								<!-- <i class="icon iconfont icon-qiye"></i> -->
-								<text class="item-name">{{$t(`代理商名称`)}}</text>
-								<input type="text" maxlength="30" :placeholder="$t(`请输入代理商名称`)"
-									v-model="merchantData.agent_name" @input="validateBtn"
-									placeholder-class='placeholder' />
-							</view>
-						</view>
-						<view class="item">
-							<view class="acea-row row-middle">
-								<!-- <i class="icon iconfont icon-yonghu3"></i> -->
-								<text class="item-name">{{$t(`用户姓名`)}}</text>
-								<input type="text" :placeholder="$t(`请输入姓名`)" v-model="merchantData.name"
-									@input="validateBtn" placeholder-class='placeholder' />
-							</view>
-						</view>
-						<view class="item">
-							<view class="acea-row row-middle">
-								<!-- <i class="icon iconfont icon-shoujihao"></i> -->
-								<text class="item-name">{{$t(`联系电话`)}}</text>
-								<input type="text" :placeholder="$t(`请输入手机号`)" v-model="merchantData.phone"
-									@input="validateBtn" placeholder-class='placeholder' />
-							</view>
-						</view>
-						<view class="item rel">
-							<view class="acea-row row-middle">
-								<!-- <i class="icon iconfont icon-yanzhengma"></i> -->
-								<text class="item-name">{{$t(`验证码`)}}</text>
-								<input type="text" :placeholder="$t(`填写验证码`)" v-model="merchantData.code"
-									@input="validateBtn" class="codeIput" placeholder-class='placeholder' />
-								<button class="code" :disabled="disabled" :class="disabled === true ? 'on' : ''"
-									@click="code">
-									{{ codeText }}
-								</button>
-
-							</view>
-						</view>
-						<view class="item">
-							<view class="acea-row row-middle">
-								<!-- <i class="icon iconfont icon-shoujihao"></i> -->
-								<text class="item-name">{{$t(`邀请码`)}}</text>
-								<input type="text" :placeholder="$t(`请输入代理商邀请码`)" v-model="merchantData.division_invite"
-									@input="validateBtn" placeholder-class='placeholder' />
-							</view>
-						</view>
-						<view class="item no-border">
-							<view class='acea-row row-middle'>
-								<text class="item-title">{{$t(`请上传营业执照及行业相关资质证明图片`)}}</text>
-								<text class="item-desc">({{$t(`图片最多可上传10张,图片格式支持JPG、PNG、JPEG`)}})</text>
-								<view class="upload">
-									<view class='pictrue' v-for="(item,index) in images" :key="index"
-										:data-index="index" @click="getPhotoClickIdx">
-										<image :src='item'></image>
-										<text class='iconfont icon-guanbi1' @click.stop='DelPic(index)'></text>
-									</view>
-									<view class='pictrue acea-row row-center-wrapper row-column' @click='uploadpic'
-										v-if="images.length < 10">
-										<text class='iconfont icon-icon25201'></text>
-										<view>{{$t(`上传图片`)}}</view>
-									</view>
-								</view>
-							</view>
-						</view>
-
-						<view class="item no-border acea-row row-middle">
-							<checkbox-group @change='ChangeIsAgree'>
-								<checkbox class="checkbox" :checked="isAgree ? true : false" backgroundColor="#ffffff" activeBackgroundColor="var(--view-theme, #E93323)" activeBorderColor="var(--view-theme, #E93323)" iconColor="#ffffff" />{{$t(`已阅读并同意`)}}
-							</checkbox-group>
-							<button class="settleAgree" @click="getAgentAgreement">《{{$t(`代理商协议`)}}》</button>
-						</view>
-						<button class='submitBtn' :class="isAgree === true ? 'on':''"
-							@click="formSubmit">{{$t(`提交申请`)}}</button>
-
-					</view>
-					<view class='list' v-else>
+					<view class='list'>
 						<view class="item">
 							<view class="acea-row row-middle row-between">
 								<!-- <i class="icon iconfont icon-qiye"></i> -->
@@ -101,23 +21,20 @@
 							<view class="acea-row row-middle row-between">
 								<!-- <i class="icon iconfont icon-shoujihao"></i> -->
 								<text class="item-name">{{$t(`分销员姓名`)}}</text>
-								<input class="text-right" type="text" :placeholder="$t(`请输入分销员姓名`)" v-model="form.real_name"
-									@input="validateBtn" placeholder-class='placeholder' />
+								<input class="text-right" type="text" :placeholder="$t(`请输入分销员姓名`)" v-model="form.real_name" placeholder-class='placeholder' />
 							</view>
 						</view><view class="item">
 							<view class="acea-row row-middle row-between">
 								<!-- <i class="icon iconfont icon-shoujihao"></i> -->
 								<text class="item-name">{{$t(`联系电话`)}}</text>
-								<input class="text-right" type="text" :placeholder="$t(`请输入手机号`)" v-model="form.phone"
-									@input="validateBtn" placeholder-class='placeholder' />
+								<input class="text-right" type="text" :placeholder="$t(`请输入手机号`)" v-model="form.phone" placeholder-class='placeholder' />
 							</view>
 						</view>
 						<view class="item rel">
 							<view class="acea-row row-middle">
 								<!-- <i class="icon iconfont icon-yanzhengma"></i> -->
 								<text class="item-name">{{$t(`验证码`)}}</text>
-								<input type="text" :placeholder="$t(`填写验证码`)" v-model="form.code"
-									@input="validateBtn" class="codeIput" placeholder-class='placeholder' />
+								<input type="text" :placeholder="$t(`填写验证码`)" v-model="form.code" class="codeIput" placeholder-class='placeholder' />
 								<button class="code" :disabled="disabled" :class="disabled === true ? 'on' : ''"
 									@click="code">
 									{{ codeText }}
@@ -136,7 +53,7 @@
 							<checkbox-group @change='ChangeIsAgree'>
 								<checkbox class="checkbox" :checked="isAgree ? true : false" backgroundColor="#ffffff" activeBackgroundColor="var(--view-theme, #E93323)" activeBorderColor="var(--view-theme, #E93323)" iconColor="#ffffff" />{{$t(`已阅读并同意`)}}
 							</checkbox-group>
-							<button class="settleAgree" @click="getAgentAgreement">《{{$t(`分销员协议`)}}》</button>
+							<button class="settleAgree" @click="openProtocol">《{{$t(`分销员协议`)}}》</button>
 						</view>
 						<button class='submitBtn' :class="isAgree === true ? 'on':''"
 							@click="formSpeadSubmit">{{$t(`提交申请`)}}</button>
@@ -146,7 +63,7 @@
 		<view class="settlementAgreement" v-if="showProtocol">
 			<view class="setAgCount">
 				<i class="icon iconfont icon-cha" @click="showProtocol = false"></i>
-				<div class="title">{{ $t(isAgent?`代理商入驻协议`:'分销说明')}}</div>
+				<div class="title">{{ $t(`分销说明`)}}</div>
 				<view class="content">
 					<mp-html :content="protocol" :tag-style="tagStyle" />
 				</view>
@@ -199,24 +116,17 @@
 		toLogin
 	} from '@/libs/login.js';
 	import {
-		create,
 		getCodeApi,
 		registerVerify,
-		getHistoryData as getHistoryDataApi,
-		getAgentAgreement as getAgentAgreementApi,
 		userSpreadInfo,
 		spreadCreateApi
 	} from '@/api/store.js';
 	import {
 		ref,
-		computed,
-		nextTick,
-		onBeforeUnmount,
-		getCurrentInstance
+		computed
 	} from 'vue';
 	import {
-		onLoad,
-		onShow
+		onLoad
 	} from '@dcloudio/uni-app';
 	import {
 		useAppStore
@@ -238,7 +148,6 @@
 	import i18n from '@/utils/lang.js';
 	import { HTTP_REQUEST_URL } from '@/config/app';
 	const app = getApp();
-	const instance = getCurrentInstance();
 
 	const {
 		colorStyle
@@ -258,23 +167,13 @@
 	} = storeToRefs(appStore);
 
 	// ---------- data ----------
-	const isAgent = ref(false);
 	const inloading = ref(true);
 	const status = ref(-1);
 	const isAuto = ref(false); //没有授权的不会自动授权
 	const isShowAuth = ref(false); //是否隐藏授权
-	const codeUrl = ref("");
 	const isAgree = ref(false);
 	const showProtocol = ref(false);
-	const isShowCode = ref(false);
 	const loading = ref(false);
-	const merchantData = ref({
-		agent_name: "",
-		name: "",
-		phone: "",
-		classification: '',
-		division_invite: ''
-	});
 	const form = ref({
 		nickname: '',
 		uid: '',
@@ -283,50 +182,26 @@
 		real_name: '',
 		content: ''
 	});
-	const validate = ref(false);
-	const successful = ref(false);
 	const keyCode = ref("");
-	const codeVal = ref("");
-	const codeKey = ref("");
 	const protocol = ref(app.globalData.sys_intention_agree);
-	const timer = ref("");
-	const index = ref(0);
-	const index1 = ref(0);
-	const mer_classification = ref("");
-	const mer_storeType = ref('');
-	const images = ref([]);
 	const tagStyle = ref({
 		img: 'width:100%;display:block;',
 		table: 'width:100%',
 		video: 'width:100%'
 	});
-	const mer_i_id = ref(null); // 代理商申请id
-	const isType = ref(false);
 	const id = ref(0);
 	const refusal_reason = ref("");
+	// 短信验证码场景标识（与后端 register/verify 的 type 参数对应）
 	const type = ref('agent');
-	const region = ref('');
 	// 模板 ref：验证码弹层
 	const verify = ref(null);
 
 	// ---------- computed ----------
 	const headerBg = computed(() => {
-		return HTTP_REQUEST_URL + `/statics/images/${isAgent.value ? 'agent_apply.jpg' : 'spread_apply.jpg'}`;
-	});
-
-	onBeforeUnmount(() => {
-		clearTimeout(timer.value)
+		return HTTP_REQUEST_URL + '/statics/images/spread_apply.jpg';
 	});
 
 	onLoad((options) => {
-		if (options.type === 'agent') {
-			util.Tips({
-				title: i18n.t(`代理商由后台添加`)
-			}, {
-				tab: 3
-			});
-			return;
-		}
 		if (options.id) {
 			id.value = options.id
 			uni.showLoading({
@@ -334,13 +209,7 @@
 			});
 		}
 		if (isLogin.value) {
-			nextTick(() => {
-				if (!isAgent.value) {
-					getInfo()
-				} else {
-					getHistoryData()
-				}
-			})
+			getInfo()
 		} else {
 			// #ifdef H5 || APP-PLUS
 			toLogin();
@@ -353,26 +222,13 @@
 
 	});
 
-	onShow(() => {
-
-	});
-
 	// ---------- methods ----------
-	function getAgentAgreement() {
-		if (isAgent.value) {
-			getAgentAgreementApi().then(res => {
-				isType.value = false;
-				showProtocol.value = true;
-				protocol.value = res.data.content
-			})
-		} else {
-			isType.value = false;
-			showProtocol.value = true;
-		}
-
+	// 打开协议弹层（分销说明）
+	function openProtocol() {
+		showProtocol.value = true;
 	}
 	function code() {
-		let phone = isAgent.value ? merchantData.value.phone : form.value.phone
+		let phone = form.value.phone
 		if (!phone) return util.Tips({
 			title: i18n.t(`请填写手机号码`)
 		});
@@ -396,7 +252,7 @@
 	}
 	async function getCode(data) {
 		await registerVerify({
-				phone: isAgent.value ? merchantData.value.phone : form.value.phone,
+				phone: form.value.phone,
 				type: type.value,
 				key: keyCode.value,
 				captchaType: captchaType,
@@ -414,48 +270,6 @@
 				});
 			});
 	}
-	// 获取历史提交数据详情
-	function getHistoryData() {
-		getHistoryDataApi().then(res => {
-			status.value = res.data.status
-			let resData = res.data
-			if (res.data.status !== -1) {
-				let arr = Object.keys(merchantData.value)
-				arr.map(item => {
-					merchantData.value[item] = resData[item]
-				})
-				uni.hideLoading();
-			}
-			if (status.value === 2) {
-				refusal_reason.value = resData.refusal_reason
-			}
-			inloading.value = false
-		})
-	}
-	//获取代理商分类名称
-	function getCategoryName(id, arr) {
-		for (let i = 0; i < arr.length; i++) {
-			if (arr[i].merchant_category_id === id) {
-				return arr[i]['category_name']
-			}
-		}
-	}
-	// 图片预览
-	// 获得相册 idx
-	function getPhotoClickIdx(e) {
-		let idx = e.currentTarget.dataset.index;
-		imgPreview(images.value, idx);
-	}
-	// 图片预览
-	function imgPreview(list, idx) {
-		// list：图片 url 数组
-		if (list && list.length > 0) {
-			uni.previewImage({
-				current: list[idx], //  传 Number H5端出现不兼容 
-				urls: list
-			});
-		}
-	}
 	// 授权回调
 	function onLoadFun() {
 		isShowAuth.value = false;
@@ -463,9 +277,6 @@
 	// 授权关闭
 	function authColse(e) {
 		isShowAuth.value = e
-	}
-	function toggleTab(str) {
-		instance.proxy.$refs[str].show();
 	}
 	// 首页
 	function goHome() {
@@ -476,42 +287,8 @@
 	function applyAgain() {
 		status.value = -1
 	}
-	/**
-	 * 上传文件
-	 * 
-	 */
-	function uploadpic() {
-		util.uploadImageOne('upload/image', (res) => {
-			images.value.push(res.data.url);
-		});
-
-	}
-	/**
-	 * 删除图片
-	 * 
-	 */
-	function DelPic(index) {
-		images.value.splice(index, 1);
-	}
-
-	// 历史遗留：getCaptcha 接口在 api/user.js 中从未存在（Vue2 下点图形验证码即报错），
-	// Vite 下缺失具名导入会阻断模块加载，此处降级为本地 stub 保持模块可用
-	const getCaptcha = () => Promise.reject(new Error('getCaptcha api not defined'));
-
-	function getcaptcha() {
-		getCaptcha().then(data => {
-			codeUrl.value = data.data.captcha; //图片路径
-			codeVal.value = data.data.code; //图片验证码
-			codeKey.value = data.data.key //图片验证码key
-		})
-		isShowCode.value = true;
-	}
-	function onConfirm(val) {
-		region.value = val.checkArr[0] + '-' + val.checkArr[1] + '-' + val.checkArr[2];
-	}
 	function ChangeIsAgree(e) {
-		isAgree.value = !isAgree.value;
-		validateBtn()
+		isAgree.value = !isAgree.value
 	}
 	function getInfo() {
 		userSpreadInfo()
@@ -556,85 +333,6 @@
 					title: err
 				});
 			});
-	}
-	function formSubmit(e) {
-		if (validateForm() && validate.value) {
-			let requestData = {
-				uid: appStore.uid,
-				phone: merchantData.value.phone,
-				agent_name: merchantData.value.agent_name,
-				name: merchantData.value.name,
-				code: merchantData.value.code,
-				division_invite: merchantData.value.division_invite,
-				images: images.value,
-				id: id.value
-			}
-			create(requestData).then(data => {
-				if (data.status == 200) {
-					timer.value = setTimeout(() => {
-						getHistoryData()
-					}, 1000)
-				}
-
-			}).catch(res => {
-				util.Tips({
-					title: res
-				});
-			})
-		}
-	}
-	function validateBtn() {
-		let value = merchantData.value;
-		if (value.agent_name && value.name && value.phone && /^1(3|4|5|7|8|9|6)\d{9}$/i.test(value
-				.phone) &&
-			value.code && isAgree.value && value.classification) {
-			if (!isShowCode.value) {
-				validate.value = true;
-			} else {
-				if (codeVal.value) {
-					validate.value = true;
-				} else {
-					validate.value = false;
-				}
-			}
-
-		}
-	}
-
-	function validateForm() {
-		let value = merchantData.value;
-
-		if (!value.agent_name) return util.Tips({
-			title: i18n.t(`请输入代理商名称`)
-		});
-		if (!value.name) return util.Tips({
-			title: i18n.t(`请输入姓名`)
-		});
-		if (!value.phone) return util.Tips({
-			title: i18n.t(`请输入手机号`)
-		});
-		if (!/^1(3|4|5|7|8|9|6)\d{9}$/i.test(value.phone)) return util.Tips({
-			title: i18n.t(`请输入正确的手机号码`)
-		});
-		if (!value.code) return util.Tips({
-			title: i18n.t(`填写验证码`)
-		});
-		if (isShowCode.value && !codeVal.value) return util.Tips({
-			title: i18n.t(`请填写图片验证码`)
-		});
-		if (!images.value.length) return util.Tips({
-			title: i18n.t(`请上传营业执照`)
-		});
-		if (!isAgree.value) return util.Tips({
-			title: i18n.t(`请勾选并同意入驻协议`)
-		});
-		validate.value = true;
-		return true;
-	}
-	function jumpToList() {
-		uni.navigateTo({
-			url: "/pages/store/applicationRecord/index"
-		})
 	}
 </script>
 
@@ -687,18 +385,6 @@
 		width: calc(100% - 30px);
 	}
 
-	.application-record {
-		position: absolute;
-		display: flex;
-		align-items: center;
-		top: 240rpx;
-		right: 0;
-		color: #fff;
-		font-size: 22rpx;
-		background-color: rgba(0, 0, 0, 0.3);
-		padding: 8rpx 18rpx;
-		border-radius: 20px 0px 0px 20px;
-	}
 
 	.merchantsSettled .list .item {
 		padding: 50rpx 0 20rpx;
@@ -716,23 +402,10 @@
 			padding-right: 0;
 		}
 
-		.item-title {
-			color: #666666;
-			font-size: 28rpx;
-			display: block;
-		}
 
-		.item-desc {
-			color: #B2B2B2;
-			font-size: 22rpx;
-			display: block;
-			margin-top: 9rpx;
-			line-height: 36rpx;
-		}
 	}
 
-	.acea-row,
-	.upload {
+	.acea-row {
 		display: -webkit-box;
 		display: -moz-box;
 		display: -webkit-flex;
@@ -746,9 +419,6 @@
 		flex-wrap: wrap;
 	}
 
-	.upload {
-		margin-top: 20rpx;
-	}
 
 	.acea-row.row-middle {
 		-webkit-box-align: center;
@@ -784,51 +454,6 @@
 		justify-content: center;
 	}
 
-	.merchantsSettled .list .item .pictrue {
-		width: 130rpx;
-		height: 130rpx;
-		margin: 24rpx 22rpx 0 0;
-		position: relative;
-		font-size: 11px;
-		color: #bbb;
-
-		&:nth-child(4n) {
-			margin-right: 0;
-		}
-
-		&:nth-last-child(1) {
-			border: 0.5px solid #ddd;
-			box-sizing: border-box;
-		}
-
-
-		uni-image,
-		image {
-			width: 100%;
-			height: 100%;
-			border-radius: 1px;
-
-			img {
-				-webkit-touch-callout: none;
-				-webkit-user-select: none;
-				-moz-user-select: none;
-				display: block;
-				position: absolute;
-				top: 0;
-				left: 0;
-				opacity: 0;
-				width: 100%;
-				height: 100%;
-			}
-		}
-
-		.icon-guanbi1 {
-			font-size: 33rpx;
-			position: absolute;
-			top: -10px;
-			right: -10px;
-		}
-	}
 
 	.uni-list-cell-db {
 		position: relative;

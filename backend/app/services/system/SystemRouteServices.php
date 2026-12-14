@@ -340,6 +340,8 @@ class SystemRouteServices extends BaseService
                 app()->make(SystemMenusServices::class)->deleteMenu($item['path'], $item['method']);
             }
         }
+        //同步后按控制器源码补齐接口文档字段，避免接口管理页只有名称路径、没有参数说明
+        app()->make(SystemRouteDocBuilder::class)->build($app);
         CacheService::clear();
     }
 

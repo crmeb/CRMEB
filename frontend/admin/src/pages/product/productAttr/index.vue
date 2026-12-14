@@ -22,11 +22,16 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt mt16">
-      <el-button v-auth="['product-rule-save']" type="primary" class="action-row" @click="openAddAttr">添加商品规格</el-button>
-      <el-button v-auth="['product-product-rule-delete']"
-        class="action-row"
-        v-db-click
-        @click="del(null, '批量删除规格')">批量删除</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['product-rule-save']" type="primary" @click="openAddAttr">添加商品规格</el-button>
+        <el-button v-auth="['product-product-rule-delete']"
+          v-db-click
+          @click="del(null, '批量删除规格')">批量删除</el-button>
+        <span class="header-description ml20">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          规格模板用于添加商品时快速带入规格与规格值（如鞋子有尺码、颜色），选择模板即可生成对应规格，无需重复录入。
+        </span>
+      </div>
       <el-table ref="tableRef"
         :data="tableList"
         v-loading="loading"

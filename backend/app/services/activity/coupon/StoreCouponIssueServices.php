@@ -781,6 +781,16 @@ class StoreCouponIssueServices extends BaseService
         unset($where['order'], $where['sort'], $where['limit'], $where['is_min_price'], $where['send_type']);
         $where['is_del'] = 0;
         $list = $this->dao->getThemeCoupon($where, $order, $limit);
+        // 补充自定义组件「信息类型」展示字段（表内无 receive_time/use_time/receive_count 列）
+        foreach ($list as &$row) {
+            $row['receive_time'] = (int)($row['is_permanent'] ?? 0) === 1
+                ? '长期'
+                : (($row['start_time'] && $row['end_time']) ? date('Y-m-d', (int)$row['start_time']) . ' ~ ' . date('Y-m-d', (int)$row['end_time']) : '');
+            $row['use_time'] = ($row['start_use_time'] && $row['end_use_time']) ? date('Y-m-d', (int)$row['start_use_time']) . ' ~ ' . date('Y-m-d', (int)$row['end_use_time']) : '';
+            $row['receive_count'] = (int)($row['total_count'] ?? 0);
+            $row['add_time'] = $row['add_time'] ? date('Y-m-d H:i:s', (int)$row['add_time']) : '';
+        }
+        unset($row);
         if (empty($where['ids'])) return $list;
         // 将$list转换为以id为键的数组
         $list = array_column($list, null, 'id');

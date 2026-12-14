@@ -510,6 +510,38 @@ export const useMobildConfigStore = defineStore(
         } else {
           defaultConf = data.element.defaultConfig;
         }
+        // 所有组件通用样式默认值统一：背景圆角 / 外边距 / 内边距 均为 10
+        // 只作用于新增组件；历史页面走 ADDARRAY 直接落已存配置，取值不变
+        const commonStyleVal = 10;
+        [
+          ['fillet', '背景圆角'],
+          ['marginConfig', '外边距'],
+          ['paddingConfig', '内边距'],
+        ].forEach(([key, title]) => {
+          if (!defaultConf[key]) {
+            defaultConf[key] = { title, min: 0 };
+          }
+          const item = defaultConf[key];
+          if (key === 'fillet') {
+            item.type = 0;
+          } else {
+            item.isAll = false;
+          }
+          item.val = commonStyleVal;
+          item.valList = [0, 0, 0, 0].map(() => ({ val: commonStyleVal }));
+        });
+        // 底部背景 / 兜底底色默认留空：未设置时透出页面底色，不再默认 #fff
+        ['moduleColor', 'bottomBgColor'].forEach((key) => {
+          const bgConfig = defaultConf[key];
+          if (!bgConfig) return;
+          [bgConfig.color, bgConfig.default].forEach((colors) => {
+            if (Array.isArray(colors)) {
+              colors.forEach((color) => {
+                color.item = '';
+              });
+            }
+          });
+        });
         newArr.splice(data.newIndex, 0, defaultConf);
         sortArr = JSON.parse(JSON.stringify(swapArray(newArr, 0, 0)));
       }
@@ -523,9 +555,15 @@ export const useMobildConfigStore = defineStore(
      * @param {Object} data
      */
     function UPDATEARR(data) {
-      for (var k in defaultArray.value) {
-        if (defaultArray.value[k].id == data.val.id) {
-          defaultArray.value[k] = data.val;
+      // defaultArray 以组件 num（timestamp）为键，优先按键写入，避免 id 缺失/不一致时画布拿不到新配置
+      const key = data?.num;
+      if (key !== undefined && key !== null && defaultArray.value[key]) {
+        defaultArray.value[key] = data.val;
+      } else {
+        for (var k in defaultArray.value) {
+          if (defaultArray.value[k].id == data.val.id) {
+            defaultArray.value[k] = data.val;
+          }
         }
       }
       let value = Object.assign({}, defaultArray.value);

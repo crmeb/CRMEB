@@ -24,7 +24,13 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt mt16">
-      <el-button v-auth="['admin-user-level_add']" type="primary" class="action-row" @click="add">添加用户等级</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['admin-user-level_add']" type="primary" class="mr14" @click="add">添加用户等级</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          用户等级：按经验值自动升级：达到「解锁经验值」即升级，可设置等级折扣、图标与背景，展示在会员中心。
+        </span>
+      </div>
       <el-table :data="levelLists"
         ref="table"
         class="mt14"

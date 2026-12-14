@@ -526,8 +526,14 @@ class TradeStatisticServices extends BaseService
                     $data['end_time'] = $timeKey['end_time'];
                     $data['days'] = $days;
                 } else {
-                    $data['start_time'] = date("Y-m-d 00:00:00", strtotime("-$days day"));
-                    $data['end_time'] = $timeKey['start_time'];
+                    // 上一期以所选区间为基准，向前平移一个含首尾的等长区间；
+                    // 不能从运行当天倒推，否则历史区间的上一期会倒置且随查看日期漂移。
+                    $startTimestamp = $datetime_start->getTimestamp();
+                    $rangeSeconds = max(1, $datetime_end->getTimestamp() - $startTimestamp + 1);
+                    $lastEndTimestamp = $startTimestamp - 1;
+                    $lastStartTimestamp = $lastEndTimestamp - $rangeSeconds + 1;
+                    $data['start_time'] = date('Y-m-d H:i:s', $lastStartTimestamp);
+                    $data['end_time'] = date('Y-m-d H:i:s', $lastEndTimestamp);
                     $data['days'] = $days;
                 }
 
@@ -805,8 +811,8 @@ class TradeStatisticServices extends BaseService
     public function countRate($nowValue, $lastValue)
     {
         if ($lastValue == 0 && $nowValue == 0) return 0;
-        // 无上期基数时无法计算环比，返回 0，避免 now*100 产生百万级虚假增长率
-        if ($lastValue == 0) return 0;
+        // 上期为 0 且本期有数据，按环比增长 100% 展示；不能直接 now*100，会产生百万级虚假增长率
+        if ($lastValue == 0) return 100;
         if ($nowValue == 0) return -100;
         return bcmul(bcdiv((bcsub($nowValue, $lastValue, 2)), $lastValue, 2), 100, 2);
     }

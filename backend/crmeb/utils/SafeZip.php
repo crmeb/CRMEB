@@ -94,11 +94,13 @@ class SafeZip
     /**
      * 安全解压到目标目录（逐条写出，禁止 extractTo 直落）。
      *
-     * @param array{max_files?:int,max_bytes?:int,require_plugin_json?:bool} $options
+     * @param array{max_files?:int,max_bytes?:int,require_plugin_json?:bool,exclude_prefixes?:string[]} $options
+     *        exclude_prefixes：需要跳过的条目前缀（相对 ZIP 根目录，如 modules/、driver/）
      */
     public static function extract(string $zipPath, string $destDir, array $options = []): void
     {
         self::assertMagic($zipPath);
+        $excludePrefixes = self::normalizePrefixes($options['exclude_prefixes'] ?? []);
 
         $destDir = rtrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $destDir), DIRECTORY_SEPARATOR);
         if ($destDir === '') {
@@ -123,6 +125,11 @@ class SafeZip
                 $stat = $zip->statIndex($i);
                 $name = str_replace('\\', '/', (string)$stat['name']);
                 self::assertSafeEntryName($name);
+
+                // 跳过需要保留的目录（升级只覆盖主框架，不覆盖插件与驱动）
+                if ($excludePrefixes && self::isExcludedEntry($name, $excludePrefixes)) {
+                    continue;
+                }
 
                 $relative = str_replace('/', DIRECTORY_SEPARATOR, $name);
                 $target = $destReal . DIRECTORY_SEPARATOR . $relative;
@@ -165,6 +172,41 @@ class SafeZip
         } finally {
             $zip->close();
         }
+    }
+
+    /**
+     * 归一化排除前缀（统一小写、统一以 / 结尾）
+     * @param array $prefixes
+     * @return string[]
+     */
+    private static function normalizePrefixes(array $prefixes): array
+    {
+        $result = [];
+        foreach ($prefixes as $prefix) {
+            $prefix = strtolower(str_replace('\\', '/', trim((string)$prefix)));
+            if ($prefix === '') {
+                continue;
+            }
+            $result[] = rtrim($prefix, '/') . '/';
+        }
+        return $result;
+    }
+
+    /**
+     * 条目是否命中排除前缀
+     * @param string $name 归一化后的条目名
+     * @param string[] $prefixes 已归一化的前缀
+     * @return bool
+     */
+    private static function isExcludedEntry(string $name, array $prefixes): bool
+    {
+        $name = strtolower(ltrim($name, '/'));
+        foreach ($prefixes as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

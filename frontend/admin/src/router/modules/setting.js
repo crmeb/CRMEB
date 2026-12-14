@@ -430,7 +430,7 @@ export default {
       name: `${pre}servicePersonnel`,
       meta: {
         auth: ['setting-service-personnel'],
-        title: '服务人员列表',
+        title: '配送员列表',
       },
       component: () => import('@/pages/personnel/index'),
     },

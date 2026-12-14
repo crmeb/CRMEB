@@ -87,6 +87,10 @@ watch(
           configNme: 'boxColor',
         },
         {
+          components: toolCom.c_content_style,
+          configNme: 'contentStyle',
+        },
+        {
           components: toolCom.c_common_style,
           configNme: 'c_common_style',
         },

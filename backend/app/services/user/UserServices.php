@@ -24,6 +24,7 @@ use app\services\product\product\StoreProductLogServices;
 use app\services\product\product\StoreProductRelationServices;
 
 use app\services\system\SystemUserLevelServices;
+use app\services\system\UserPhoneMaskServices;
 use app\services\user\member\MemberCardServices;
 use crmeb\exceptions\AdminException;
 use crmeb\exceptions\ApiException;
@@ -570,7 +571,8 @@ class UserServices extends BaseService
         // 渠道筛选 Tab：仅展示已安装且已启用的渠道模块
         $tabs = $this->getChannelTabs();
 
-        return compact('count', 'list', 'tabs');
+        // 用户列表同时用于「选择商城用户」弹窗，非超级管理员看到的手机号统一脱敏
+        return app()->make(UserPhoneMaskServices::class)->maskData(compact('count', 'list', 'tabs'));
     }
 
     /**
@@ -1094,9 +1096,12 @@ class UserServices extends BaseService
             $address = $address[0] ?? [];
         }
         $userInfo = $this->getUserInfo($uid);
+        // 用户详情以 name/value 结构展示，字段名不是 phone，需在此处显式脱敏
+        /** @var UserPhoneMaskServices $maskServices */
+        $maskServices = app()->make(UserPhoneMaskServices::class);
         return [
-            ['name' => '默认收货地址', 'value' => $address ? '收货人:' . $address['real_name'] . '邮编:' . $address['post_code'] . ' 收货人电话:' . $address['phone'] . ' 地址:' . $address['province'] . ' ' . $address['city'] . ' ' . $address['district'] . ' ' . $address['detail'] : ''],
-            ['name' => '手机号码', 'value' => $userInfo['phone']],
+            ['name' => '默认收货地址', 'value' => $address ? $maskServices->maskText('收货人:' . $address['real_name'] . '邮编:' . $address['post_code'] . ' 收货人电话:' . $address['phone'] . ' 地址:' . $address['province'] . ' ' . $address['city'] . ' ' . $address['district'] . ' ' . $address['detail']) : ''],
+            ['name' => '手机号码', 'value' => $maskServices->maskPhone($userInfo['phone'])],
             ['name' => '姓名', 'value' => ''],
             ['name' => '微信昵称', 'value' => $userInfo['nickname']],
             ['name' => '头像', 'value' => $userInfo['avatar']],
@@ -1208,13 +1213,13 @@ class UserServices extends BaseService
         $userInfo['group_name'] = app()->make(UserGroupServices::class)->value(['id' => $userInfo['group_id']], 'group_name');
         $userInfo['spread_uid_nickname'] = $this->dao->value(['uid' => $userInfo['spread_uid']], 'nickname') . '/' . $userInfo['spread_uid'];
         $userInfo['label_list'] = implode(',', array_column(app()->make(UserLabelRelationServices::class)->getUserLabelList([$uid]), 'label_name'));
-        return [
+        return app()->make(UserPhoneMaskServices::class)->maskData([
             'uid' => $uid,
             'userinfo' => $this->getUserDetailed($uid, $userInfo),
             'headerList' => $this->getHeaderList($uid, $userInfo),
             'count' => $this->getUserBillCountData($uid),
             'ps_info' => $userInfo
-        ];
+        ]);
     }
 
     /**

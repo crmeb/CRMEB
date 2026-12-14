@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace modules\product\normal\service;
 
 use app\services\order\OrderCenterServices;
+use app\services\system\UserPhoneMaskServices;
 use crmeb\basic\BaseService;
 use modules\product\normal\dao\NormalOrderDao;
 use modules\product\normal\handler\NormalOrderAdapter;
@@ -262,6 +263,20 @@ class OrderServices extends BaseService
      */
     public function updateAddress(string $orderNo, string $realName, string $phone, string $address): void
     {
+        // 同步中台表 extra_info.contact
+        $centerOrder = $this->centerServices->getOne(['order_no' => $orderNo], 'extra_info');
+        $extraInfo = $centerOrder['extra_info'] ?? [];
+        if (is_string($extraInfo)) {
+            $extraInfo = json_decode($extraInfo, true) ?: [];
+        }
+        // 子管理员看到的手机号为脱敏值，原样回传时保留原收货电话，避免把 **** 写入订单
+        if (app()->make(UserPhoneMaskServices::class)->isMasked($phone)) {
+            $phone = (string)($extraInfo['contact']['phone'] ?? '');
+            if ($phone === '') {
+                $phone = (string)$this->dao->value(['order_no' => $orderNo], 'user_phone');
+            }
+        }
+
         // 更新扩展表
         $this->dao->update(['order_no' => $orderNo], [
             'real_name'    => $realName,
@@ -269,12 +284,6 @@ class OrderServices extends BaseService
             'user_address' => $address,
         ]);
 
-        // 同步中台表 extra_info.contact
-        $centerOrder = $this->centerServices->getOne(['order_no' => $orderNo], 'extra_info');
-        $extraInfo = $centerOrder['extra_info'] ?? [];
-        if (is_string($extraInfo)) {
-            $extraInfo = json_decode($extraInfo, true) ?: [];
-        }
         $parts = explode(' ', $address, 2);
         $extraInfo['contact'] = [
             'name'        => $realName,

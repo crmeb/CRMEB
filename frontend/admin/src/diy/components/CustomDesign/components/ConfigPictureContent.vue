@@ -1,6 +1,12 @@
 <template>
   <div>
-    <el-form-item label="图片">
+    <el-form-item label="图片来源">
+      <el-radio-group :model-value="source" @change="handleSourceChange">
+        <el-radio label="custom" value="custom">选择图片</el-radio>
+        <el-radio label="data" value="data" v-if="hasImageField">{{ dataSourceLabel }}</el-radio>
+      </el-radio-group>
+    </el-form-item>
+    <el-form-item label="图片" v-if="source === 'custom'">
       <div class="upload-box" @click="modalPicTap">
         <img :src="curComponent.propValue.url" v-if="curComponent.propValue.url" class="img" />
         <div v-else class="upload-icon"><i class="el-icon-plus"></i></div>
@@ -9,14 +15,7 @@
         </div>
       </div>
     </el-form-item>
-    <ConfigLink
-      :curComponent="curComponent"
-      :type="type"
-      :currentFieldList="currentFieldList"
-      :showLinkType="true"
-      @change="onChange"
-      @get-link="getLink"
-    />
+    <ConfigLink :curComponent="curComponent" :type="type" :showLinkType="true" @change="onChange" @get-link="getLink" />
     <el-dialog v-model="modalPic" width="950px" title="上传图片" append-to-body>
       <uploadPictures
         :isChoice="isChoice"
@@ -30,7 +29,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import uploadPictures from '@/components/uploadPictures';
 import ConfigLink from './ConfigLink';
 
@@ -52,6 +51,20 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['change', 'get-link']);
+
+// 图片字段在当前数据类型下的取值固定为 image（用户头像/文章封面/商品图片）
+const hasImageField = computed(() => props.currentFieldList.some((item) => item.value === 'image'));
+
+const dataSourceLabel = computed(() => {
+  if (props.type === 'article') return '获取文章封面';
+  if (props.type === 'user') return '获取用户头像';
+  return '获取商品图片';
+});
+
+// 图片来源：fieldType 为 image 时取数据图，否则使用自定义图片
+const source = computed(() =>
+  hasImageField.value && props.curComponent.propValue.fieldType === 'image' ? 'data' : 'custom',
+);
 
 const modalPic = ref(false);
 const isChoice = ref('单选');
@@ -75,6 +88,11 @@ function modalPicTap() {
 }
 function bindDelete() {
   props.curComponent.propValue.url = '';
+  onChange();
+}
+// 切到数据图时写入 image 字段；切回自定义图片时清空，避免移动端优先取数据图而忽略已选图片
+function handleSourceChange(val) {
+  props.curComponent.propValue.fieldType = val === 'data' ? 'image' : '';
   onChange();
 }
 function getPic(pc) {

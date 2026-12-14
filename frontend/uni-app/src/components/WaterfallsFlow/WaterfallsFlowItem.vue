@@ -4,6 +4,8 @@
 			<easy-loadimage
 			mode="widthFix"
 			:image-src="item.image"
+			:border-src="item.extensions?.product_card?.image_border"
+			border-mode="scaleToFill"
 			width="100%"
 			height="345rpx"
 			borderRadius="16rpx 16rpx 0 0"></easy-loadimage>

@@ -95,9 +95,11 @@ const titleWrapStyle = computed(() => {
     "border-radius": borderRadius,
     // 后端部分主题（如个人中心 titles 项）不下发 moduleColor，缺失时不输出渐变背景
     background: (() => {
+      const bc = props.dataConfig.bgColor;
+      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
       const mc = props.dataConfig.moduleColor;
-      if (!mc || !mc.color || !mc.color.length) return "";
-      const colors = mc.color.map((c) => c.item).filter((c) => c);
+      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
+      const colors = bcColors.length ? bcColors : mcColors;
       return colors.length >= 2
         ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
         : colors.length === 1 ? colors[0] : "";

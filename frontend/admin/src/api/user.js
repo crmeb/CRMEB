@@ -499,28 +499,6 @@ export function memberAgreement() {
   });
 }
 /**
- * 代理商申请协议
- */
-export function agentAgreement() {
-  return request({
-    url: `distribution/division/agent_agreement/info`,
-    method: 'get',
-  });
-}
-
-/**
- * 代理商保存协议
- * @param {*} id
- */
-export function agentAgreementSave(data) {
-  return request({
-    url: `distribution/division/agent_agreement/save`,
-    method: 'post',
-    data,
-  });
-}
-
-/**
  * 获取用户标签
  */
 export function getUserLabel(uid) {

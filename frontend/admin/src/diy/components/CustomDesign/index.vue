@@ -209,6 +209,8 @@ const customDesignRef = ref(null);
 const editor = ref(null);
 
 const componentData = ref([]);
+// 设计画布是固定尺寸的编辑工作区，不随列数变化；默认方形，已保存过高度仍以模板数据为准
+const canvasWidth = ref(375);
 const canvasHeight = ref(375);
 const curComponent = ref(null);
 const curComponentIndex = ref(-1);
@@ -221,11 +223,6 @@ const menuVisible = ref(false);
 const menuTop = ref(0);
 const menuLeft = ref(0);
 
-const canvasWidth = computed(() => {
-  // Default 375, divided by columns if> 1
-  const base = 375;
-  return props.columnNum> 1 ? base / props.columnNum : base;
-});
 const actionBarStyle = computed(() => {
   return {
     left: `calc(50% + ${canvasWidth.value / 2}px + 10px)`,
@@ -252,7 +249,7 @@ const reversedComponentData = computed({
 // created
 if (props.initialData) {
   if (props.initialData.list) {
-    componentData.value = deepCopy(props.initialData.list);
+    componentData.value = deepCopy(props.initialData.list).map(normalizeComponent);
   }
   if (props.initialData.canvasHeight) {
     canvasHeight.value = props.initialData.canvasHeight;
@@ -260,6 +257,37 @@ if (props.initialData) {
 }
 recordSnapshot();
 getFieldList();
+
+/**
+ * 兼容历史设计方案：早期数据可能缺少 style / propValue，
+ * 缺少 style 时 Editor 读取 style.top 会直接抛错，导致整套设计画布与右侧配置面板都渲染不出来。
+ */
+function normalizeComponent(component) {
+  if (!component || typeof component !== 'object') return component;
+  const propValue = { ...(component.propValue || {}) };
+  const style = component.style || {};
+  const isLine = component.component === 'Line';
+  if (isLine) {
+    propValue.width = Number(propValue.width) || 200;
+    propValue.height = Number(propValue.height) || 2;
+    propValue.direction = propValue.direction || 'horizontal';
+    propValue.style = propValue.style || 'solid';
+    propValue.color = propValue.color || '#000000';
+  }
+  const isVerticalLine = isLine && propValue.direction === 'vertical';
+  const fallbackWidth = Number(propValue.width) || 100;
+  const fallbackHeight = Number(propValue.height) || (isLine ? 2 : 100);
+  component.propValue = propValue;
+  component.style = {
+    top: Number(style.top) || 0,
+    left: Number(style.left) || 0,
+    width: Number(style.width) || (isVerticalLine ? propValue.height : fallbackWidth),
+    height: Number(style.height) || (isVerticalLine ? propValue.width : fallbackHeight),
+    zIndex: Number(style.zIndex) || 1,
+    rotate: Number(style.rotate) || 0,
+  };
+  return component;
+}
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown);

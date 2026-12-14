@@ -61,6 +61,18 @@ watch(
   },
   { deep: true },
 );
+// 画布内拖动悬浮按钮会直接改 store 里的配置，这里把「展示位置」「上下位置」同步回面板
+watch(
+  () => [
+    mobildConfigStore.defaultArray[props.num]?.locationConfig?.tabVal,
+    mobildConfigStore.defaultArray[props.num]?.topConfig?.val,
+  ],
+  ([tabVal, topVal]) => {
+    if (!configObj.value.locationConfig || !configObj.value.topConfig) return;
+    if (configObj.value.locationConfig.tabVal !== tabVal) configObj.value.locationConfig.tabVal = tabVal;
+    if (configObj.value.topConfig.val !== topVal) configObj.value.topConfig.val = topVal;
+  },
+);
 watch(
   () => configObj.value?.setUp?.tabVal,
   (nVal, oVal) => {
@@ -92,8 +104,8 @@ watch(
           configNme: 'locationConfig',
         },
         {
-          components: toolCom.c_common_style,
-          configNme: 'c_common_style',
+          components: toolCom.c_slider,
+          configNme: 'topConfig',
         },
       ];
       rCom.value = arr.concat(tempArr);
@@ -108,9 +120,8 @@ onMounted(() => {
   });
 });
 function patchConfig(config) {
-  if (config.componentBgConfig !== undefined) {
-    delete config['componentBgConfig'];
-  }
+  // 悬浮按钮已取消通用样式面板：componentBgConfig / 边框阴影等历史字段原样保留，不改动已保存模板的数据结构
+  // 外边距仍需补齐：历史模板用 marginConfig.val 充当纵向位置，下面据此换算「上下位置」的初始值
   if (!config.paddingConfig) {
     config.paddingConfig = {
       title: '内边距',
@@ -131,12 +142,14 @@ function patchConfig(config) {
       valList: [{ val: config.topConfig ? config.topConfig.val : 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
     };
   }
-  if (!config.c_common_style) {
-    config.c_common_style = {
-      color: 'rgba(255,255,255,1)',
-      color2: 'rgba(255,255,255,1)',
-      lr: 0,
-      type: 0,
+  // 历史模板没有「上下位置」：移动端此前把外边距当纵向百分比位置用，按同样规则换算；未设置过外边距的取默认 80%
+  if (!config.topConfig) {
+    const legacyVal = Number(config.marginConfig.val) || 0;
+    config.topConfig = {
+      title: '上下位置',
+      val: legacyVal ? Math.min(legacyVal, 80) : 80,
+      min: 0,
+      max: 90,
     };
   }
   return config;

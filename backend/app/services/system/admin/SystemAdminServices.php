@@ -16,11 +16,9 @@ use crmeb\basic\BaseService;
 use app\dao\order\OrderCenterDao;
 use app\services\product\product\StoreProductReplyServices;
 use app\services\product\CenterProductServices;
-use app\services\system\log\SystemFileMd5Services;
 use crmeb\exceptions\AdminException;
 use app\dao\system\admin\SystemAdminDao;
 use app\services\system\SystemMenusServices;
-use app\services\other\CacheServices;
 use crmeb\services\CacheService;
 use crmeb\utils\FormBuilder;
 use crmeb\services\workerman\ChannelService;
@@ -176,16 +174,6 @@ class SystemAdminServices extends BaseService
             'key' => $key,
             'login_captcha' => 0
         ];
-
-        // try {
-        //     $cacheServices = app()->make(CacheServices::class);
-        //     if (!$cacheServices->checkDbCache('write_md5', get_crmeb_version_vode())) {
-        //         // 执行写入数据
-        //         app()->make(SystemFileMd5Services::class)->writeMd5();
-        //         $cacheServices->setDbCache('write_md5', get_crmeb_version_vode());
-        //     }
-        // } catch (\ReflectionException $e) {
-        // }
 
         if (CacheService::get('login_captcha', 1) > 1) {
             $data['login_captcha'] = 1;

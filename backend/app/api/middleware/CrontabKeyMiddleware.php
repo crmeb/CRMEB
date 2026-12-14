@@ -14,14 +14,14 @@ namespace app\api\middleware;
 use crmeb\exceptions\ApiException;
 use crmeb\interfaces\MiddlewareInterface;
 use crmeb\utils\JwtAuth;
-use think\facade\Env;
+use think\facade\Config;
 use think\Request;
 
 /**
  * 定时任务外部触发密钥校验中间件
  * /api/crontab/* 供服务器 crontab 免登录触发。
- * 优先使用独立 CRONTAB_KEY（与 JWT 的 APP_KEY 分离，降低一钥失陷面）；
- * 未配置时回退 APP_KEY（兼容旧部署）。可选 CRONTAB_ALLOW_IPS 限制来源 IP。
+ * 优先使用 config/crontab.php 的独立密钥（与 JWT 的 APP_KEY 分离，降低一钥失陷面）；
+ * 未配置时回退 APP_KEY（兼容旧部署）。可选 allow_ips 限制来源 IP。
  * Class CrontabKeyMiddleware
  * @package app\api\middleware
  */
@@ -36,8 +36,8 @@ class CrontabKeyMiddleware implements MiddlewareInterface
     public function handle(Request $request, \Closure $next)
     {
         $key = (string)($request->header('key', '') ?: $request->param('key', ''));
-        // 独立定时任务密钥优先；未配置时回退 APP_KEY（请在生产配置 crontab.key）
-        $expected = (string)Env::get('crontab.key', '');
+        // 独立定时任务密钥优先；未配置时回退 APP_KEY（请在生产配置 config/crontab.php 或 .env 的 [CRONTAB] KEY）
+        $expected = (string)Config::get('crontab.key', '');
         if ($expected === '') {
             $expected = JwtAuth::secretKey();
         }
@@ -46,7 +46,7 @@ class CrontabKeyMiddleware implements MiddlewareInterface
         }
 
         // 可选来源 IP 白名单（逗号分隔）；配置后非白名单 IP 一律拒绝
-        $allowIps = (string)Env::get('crontab.allow_ips', '');
+        $allowIps = (string)Config::get('crontab.allow_ips', '');
         if ($allowIps !== '') {
             $ip = (string)$request->ip();
             $list = array_values(array_filter(array_map('trim', explode(',', $allowIps)), static fn($v) => $v !== ''));

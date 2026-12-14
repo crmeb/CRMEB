@@ -10,6 +10,8 @@
         @getConfig="getConfig"
         :index="activeIndex"
         :num="item.num"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
       ></component>
     </div>
     <rightBtn :activeIndex="activeIndex" :configObj="configObj"></rightBtn>
@@ -42,10 +44,6 @@ const configObj = ref({});
 // 配置对象
 const rCom = ref([
   {
-    components: toolCom.c_card_select,
-    configNme: 'styleConfig',
-  },
-  {
     components: toolCom.c_set_up,
     configNme: 'setUp',
   },
@@ -70,10 +68,6 @@ watch(
   (nVal, oVal) => {
     var arr = [
       {
-        components: toolCom.c_card_select,
-        configNme: 'styleConfig',
-      },
-      {
         components: toolCom.c_set_up,
         configNme: 'setUp',
       },
@@ -96,6 +90,13 @@ watch(
       rCom.value = arr.concat(tempArr);
     } else {
       let tempArr = [
+        // 样式风格选择归入样式设置（参考商品列表）
+        {
+          components: toolCom.c_card_select,
+          configNme: 'styleConfig',
+          cardTitle: '样式风格',
+          cardDesc: '',
+        },
         {
           components: toolCom.c_title,
           configNme: 'titleRight',

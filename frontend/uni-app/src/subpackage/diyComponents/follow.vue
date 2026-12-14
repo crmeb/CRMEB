@@ -1,7 +1,7 @@
 <template>
   <!-- 关注公众号 -->
   <view>
-    <common-wrapper :config="configData">
+    <common-wrapper :config="configData" v-if="showFollow">
       <view :style="[followStyle]" class="follow acea-row row-between-wrapper">
         <view class="picTxt acea-row row-middle">
           <view class="pictrue">
@@ -24,7 +24,10 @@
         >
           {{ $t(`关注`) }}
         </view>
-        <view class="iconfont icon-iconfontguanbi"></view>
+        <view
+          class="iconfont icon-iconfontguanbi"
+          @click="closeFollow"
+        ></view>
       </view>
     </common-wrapper>
     <view class="followCode" v-if="followCode">
@@ -58,10 +61,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
+import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
 import { follow } from "@/api/api.js";
 import { getSubscribe } from "@/api/public";
+import { useAppStore } from "@/store/modules/app";
+import Cache from "@/utils/cache";
 import util from "@/utils/util.js";
 // #ifdef H5
 import Auth from "@/libs/wechat";
@@ -88,9 +94,24 @@ const mbConfig = ref(0);
 const themeColor = ref("");
 const titleConfig = ref(0);
 const subscribe = ref(false);
+const closed = ref(false); // 用户是否点击叉号关闭
 // #ifdef H5
 const isWeixin = ref(Auth.isWeixin());
 //#endif
+
+const appStore = useAppStore();
+const { isLogin } = storeToRefs(appStore);
+
+// 关闭状态按装修组件实例缓存，装修中删除后重新添加（timestamp 变化）会重新展示
+const closeKey = computed(
+  () => `follow_close_${props.dataConfig.timestamp || "default"}`,
+);
+// 已点击关闭，或已登录且已关注公众号时不再展示
+const showFollow = computed(
+  () => !closed.value && !(isLogin.value && subscribe.value),
+);
+// setup 阶段同步读取缓存，避免已关闭的组件闪现
+closed.value = Cache.has(closeKey.value);
 
 const buttonStyle = computed(() => {
   return {
@@ -159,12 +180,30 @@ const configData = computed(() => {
 });
 
 onMounted(() => {
+  getSubscribeStatus();
+});
+
+// 未登录不查询：接口对游客返回已关注，会导致组件被误隐藏
+function getSubscribeStatus() {
+  if (!isLogin.value) {
+    subscribe.value = false;
+    return;
+  }
   getSubscribe()
     .then((res) => {
       subscribe.value = res.data.subscribe || false;
     })
     .catch(() => {});
+}
+
+watch(isLogin, () => {
+  getSubscribeStatus();
 });
+
+function closeFollow() {
+  closed.value = true;
+  Cache.set(closeKey.value, 1, 0);
+}
 
 function savePic() {
   // #ifdef H5
@@ -259,7 +298,7 @@ function closeFollowCode() {
 <style lang="scss">
 .follow {
   padding: 14rpx 32rpx 14rpx 30rpx;
-  background: #ffffff;
+  // 背景由通用样式（底部背景/组件容器背景）控制，未设置时保持透明
 
   .picTxt {
     flex: 1;

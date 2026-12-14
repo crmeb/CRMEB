@@ -108,7 +108,7 @@
 						</view>
 					</view>
 					<!-- #endif -->
-					<view class="item acea-row row-between-wrapper" v-if="array.length">
+					<view class="item acea-row row-between-wrapper" v-if="array.length > 1">
 						<view>{{$t(`语言切换`)}}</view>
 						<view class="uni-list-cell-db">
 							<picker @change="bindPickerChange" range-key="name" :value="setIndex" :range="array">

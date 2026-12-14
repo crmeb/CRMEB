@@ -45,6 +45,7 @@ class SafeEvent extends Event
         // 展示扩展类：失败降级为"区块缺失"，不影响接口主数据
         'OrderCenterListExtend',
         'OrderCenterDetailExtend',
+        'ProductListExtend',
         'ProductDetailExtend',
         'AfterSaleListSpecExtend',
         'UserListExtend',

@@ -22,7 +22,13 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never">
-      <el-button v-auth="['cms-category-create']" type="primary" class="action-row" @click="add">添加保障</el-button>
+      <div class="action-row acea-row row-middle">
+        <el-button v-auth="['cms-category-create']" type="primary" class="mr14" @click="add">添加保障</el-button>
+        <span class="header-description">
+          <el-icon class="header-description-icon"><InfoFilled /></el-icon>
+          保障服务是展示给买家的商品承诺：在商品编辑中勾选后显示于商品详情页，如正品保障、极速发货、七天无理由退货。
+        </span>
+      </div>
 
       <el-table :data="categoryList"
         ref="table"

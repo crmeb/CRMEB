@@ -29,7 +29,7 @@
         <view v-if="styleConfig == 0">
           <view
             class="w-full flex justify-between item bg--w111-fff p-20"
-            :style="[bgColor, bgRadius]"
+            :style="[bgColor, goodsRadius]"
             v-for="(item, index) in tempArr"
             :key="index"
             @tap="goDetail(item)"
@@ -194,7 +194,7 @@
                 :key="index"
                 class="wf-item"
                 @tap="goDetail(item)"
-                :style="[bgColor, bgRadius]"
+                :style="[bgColor, goodsRadius]"
               >
                 <view class="pictrue">
                   <easy-loadimage
@@ -348,7 +348,7 @@
                 :key="index"
                 class="wf-item"
                 @tap="goDetail(item)"
-                :style="[bgColor, bgRadius]"
+                :style="[bgColor, goodsRadius]"
               >
                 <view class="pictrue">
                   <easy-loadimage
@@ -498,7 +498,7 @@
         <!-- 两列展示(横向) -->
         <view
           class="pt-32 pr-24 pb-32 pl-24 bg--w111-fff"
-          :style="[bgRadius, bgColor]"
+          :style="[goodsRadius, bgColor]"
           v-if="goodStyleConfig == 3 && dataConfig.name !== 'goodRecommend'"
         >
           <view class="grid-column-2 grid-gap-20rpx">
@@ -507,7 +507,7 @@
               v-for="(item, index) in tempArr"
               :key="index"
               @tap="goDetail(item)"
-              :style="[bgRadius]"
+              :style="[goodsRadius]"
             >
               <easy-loadimage
                 mode="widthFix"
@@ -543,7 +543,7 @@
         <!-- 三列 -->
         <view
           class="pt-32 pr-24 pb-32 pl-24 bg--w111-fff"
-          :style="[bgColor, bgRadius]"
+          :style="[bgColor, goodsRadius]"
           v-if="goodStyleConfig == 2"
         >
           <view class="grid-column-3 grid-gap-20rpx">
@@ -551,7 +551,7 @@
               v-for="(item, index) in tempArr"
               :key="index"
               @tap="goDetail(item)"
-              :style="[bgRadius]"
+              :style="[goodsRadius]"
             >
               <easy-loadimage
                 mode="widthFix"
@@ -608,7 +608,7 @@
         <view v-if="goodStyleConfig == 4">
           <view
             class="w-full bg--w111-fff item"
-            :style="[bgColor, bgRadius]"
+            :style="[bgColor, goodsRadius]"
             v-for="(item, index) in tempArr"
             :key="index"
             @tap="goDetail(item)"
@@ -763,7 +763,7 @@
         <!-- 横向滑动 -->
         <view
           class="pt-32 pb-32 pl-24 bg--w111-fff"
-          :style="[bgRadius, bgColor]"
+          :style="[goodsRadius, bgColor]"
           v-if="
             goodStyleConfig == 5 ||
             (goodStyleConfig == 3 && dataConfig.name === 'goodRecommend')
@@ -780,7 +780,7 @@
                 v-for="(item, index) in tempArr"
                 :key="index"
                 @tap="goDetail(item)"
-                :style="[bgRadius]"
+                :style="[goodsRadius]"
               >
                 <easy-loadimage
                   mode="widthFix"
@@ -984,9 +984,27 @@ watch(mark, () => {
     waterFall();
   }
 });
+// 组件容器背景历史默认纯白视为未设置，让底部背景透出
+function normalizeContainerBg() {
+  const bg = props.dataConfig && props.dataConfig.componentBgConfig;
+  if (
+    bg &&
+    bg.tabVal === 0 &&
+    bg.colorConfig &&
+    Array.isArray(bg.colorConfig.color) &&
+    bg.colorConfig.color.length &&
+    bg.colorConfig.color.every((c) => String(c.item || "").toUpperCase() === "#FFFFFF")
+  ) {
+    bg.colorConfig.color.forEach((c) => {
+      c.item = "";
+    });
+  }
+}
+normalizeContainerBg();
 watch(
   () => props.dataConfig,
   () => {
+    normalizeContainerBg();
     productslist();
   }
 );
@@ -1096,11 +1114,31 @@ const bgRadius2 = computed(() => {
     borderRadius: borderRadius,
   };
 });
+// 商品模块圆角：新增配置，旧模板数据缺省为 0
+const goodsRadius = computed(() => {
+  const fillet = props.dataConfig.goodsFillet;
+  if (!fillet) return { borderRadius: "0" };
+  let borderRadius = `${fillet.val * 2}rpx`;
+  if (fillet.type) {
+    borderRadius = `${fillet.valList[0].val * 2}rpx ${fillet.valList[1].val * 2}rpx ${
+      fillet.valList[3].val * 2
+    }rpx ${fillet.valList[2].val * 2}rpx`;
+  }
+  return {
+    borderRadius: borderRadius,
+  };
+});
 const bgColor = computed(() => {
-  const moduleColor = props.dataConfig.moduleColor;
-  const colors = moduleColor && moduleColor.color ? moduleColor.color : [];
-  const left = colors[0] && colors[0].item ? colors[0].item : "#fff";
-  const right = colors[1] && colors[1].item ? colors[1].item : left;
+  // 商品模块背景色：未设置时透明，透出组件背景（兼容历史模板）
+  const goodsBgColor = props.dataConfig.goodsBgColor;
+  const goodsColors = goodsBgColor && goodsBgColor.color ? goodsBgColor.color : [];
+  const left = goodsColors[0] && goodsColors[0].item ? goodsColors[0].item : "";
+  if (!left) {
+    return {
+      background: "transparent",
+    };
+  }
+  const right = goodsColors[1] && goodsColors[1].item ? goodsColors[1].item : left;
   return {
     background: `linear-gradient(90deg, ${left} 0%, ${right} 100%)`,
   };
@@ -1149,7 +1187,8 @@ const productStyle = computed(() => {
 });
 /* 展示信息 */
 const checkboxInfo = computed(() => {
-  return props.dataConfig.checkboxInfo.type;
+  // 勾选项可能是字符串（历史数据/控件写入），统一转为数字后再做 includes 判断
+  return (props.dataConfig.checkboxInfo.type || []).map((val) => Number(val));
 });
 /* 价格颜色 */
 const priceColor = computed(() => {
@@ -1722,11 +1761,15 @@ $grid-gap: 10px;
 .wf-item {
   width: 100%;
   margin-bottom: 20rpx;
+  overflow: hidden;
 }
 .wf-page1 .wf-item {
   margin-top: 20rpx;
   border-radius: 20rpx;
   padding-bottom: 0;
+}
+.item {
+  overflow: hidden;
 }
 .item ~ .item {
   margin-top: 20rpx;

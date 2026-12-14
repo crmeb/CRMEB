@@ -132,11 +132,13 @@ mark 在调度时经 `Str::camel()` 归一，**任务标识一律使用驼峰命
 
 - 启停：`php think timer start -d`（stop/restart/status），与队列、Workerman 网关并列的后台常驻服务，部署细节见 [install-deploy.md 第六节](../06-安装部署/install-deploy.md)。
 - 心跳文件 `runtime/.timer`：
-  - timer 进程启动时写入，每秒 tick 内超过 60 秒过期才重写；
+  - 每秒 tick 内按 30 秒节流写入（进程内记上次写入时间，不读盘）；
   - `crontabApiRun()` 与 `GET /api/crontab/check`（设计为约 6 秒一次的外部探测）也会写入；
   - 管理员登录时 `AdminLoginListener` 校验其 70 秒内新鲜度；`app/adminapi/controller/PublicController.php` 的环境检测据此展示「定时任务：开启」。
-- **API 兜底链路**（无法常驻 timer 进程的环境）：外部每分钟请求 `GET /api/crontab/run` → `crontabApiRun()` 遍历 `next_execution_time < now` 的开启任务，同步执行并回写 last/next 时间。行为约束与常驻进程一致（幂等、异常记录）。
-- 运行时产物：`runtime/timer.pid`（进程 pid）、`runtime/.timer`（心跳）、`runtime/timer_lock/`（防重入锁，排查"任务不执行"时先看残留锁）。
+- 方式标记 `runtime/.timer_command`：只有 `crontabCommandRun()` 每秒写入，接口方式不写；后台据此把「当前方式」区分为命令或接口，不依赖 `ps` 与 pid（容器内均不可靠）。
+- 队列消费探针：`crontabCommandRun()` 每 60 秒经 `CrontabProcessServices` 子进程投递 `QueueHeartbeatJob`，由队列消费者执行后写缓存键 `queue_heartbeat_at`（10 分钟过期，后台按 180 秒新鲜度判定）。集群与空闲场景都可用，且能发现“进程活着但消费不动”；同步降级（队列未启用）时不写，避免误判。
+- **API 兜底链路**（无法常驻 timer 进程的环境）：外部每分钟请求 `GET /api/crontab/run` → `crontabApiRun()` 遍历 `next_execution_time < now` 的开启任务，同步执行并回写 last/next 时间。该组接口由 `CrontabKeyMiddleware` 校验密钥（请求头 `key` 或参数 `?key=`），密钥为 `.env` 的 `[CRONTAB] KEY`（安装时自动生成）；未配置时回退 `[APP] APP_KEY`。行为约束与常驻进程一致（幂等、异常记录）。
+- 运行时产物：`runtime/timer.pid`（进程 pid，仅供 stop/restart/status，不能判断存活）、`runtime/.timer`（心跳）、`runtime/.timer_command`（命令方式标记）、`runtime/timer_lock/`（防重入锁，排查"任务不执行"时先看残留锁）。
 
 ## 八、单任务 URL 端点（api 层）
 

@@ -173,6 +173,18 @@ const textStyle = computed(() => {
   return styleObject;
 });
 const tabNavBgColor = computed(() => {
+  // 与后台导航栏（nav_bar）保持一致：逐个色值取 bgColor（内容区背景），为空时用 moduleColor（组件背景）兜底
+  const bc = props.dataConfig.bgColor;
+  const bcColors = bc && bc.color ? bc.color.map((c) => c.item) : [];
+  const mc = props.dataConfig.moduleColor;
+  const mcColors = mc && mc.color ? mc.color.map((c) => c.item) : [];
+  const colors = [bcColors[0] || mcColors[0], bcColors[1] || mcColors[1]].filter((c) => c);
+  const background =
+    colors.length >= 2
+      ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
+      : colors.length === 1
+        ? colors[0]
+        : "";
   let borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
   if (props.dataConfig.fillet.type) {
     borderRadius = `${props.dataConfig.fillet.valList[0].val * 2}rpx ${
@@ -183,7 +195,7 @@ const tabNavBgColor = computed(() => {
   }
   return {
     "border-radius": borderRadius,
-    background: `linear-gradient(90deg, ${props.dataConfig.moduleColor.color[0].item} 0%, ${props.dataConfig.moduleColor.color[1].item} 100%)`,
+    background,
   };
 });
 // tabNavStyle() {

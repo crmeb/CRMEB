@@ -206,10 +206,40 @@ const emit = defineEmits(['change', 'update-group']);
 const activeName = ref('attr');
 const linkaddres = ref(null);
 
+// 必须先于下方 immediate watch 声明：watch 回调会同步读取该计算属性
+const currentFieldList = computed(() => {
+  const map = {
+    user: 'user',
+    article: 'article',
+    coupon: 'coupon',
+    goods: 'product',
+  };
+  const key = map[props.type] || 'user';
+  const list = props.fieldList[key] || [];
+  if (Array.isArray(list)) {
+    return list.map((item) => {
+      if (typeof item === 'object') {
+        return {
+          label: item.label || item.title || item.name,
+          value: item.value || item.field || item.key || item.name,
+        };
+      }
+      return { label: item, value: item };
+    });
+  }
+  if (typeof list === 'object') {
+    return Object.keys(list).map((k) => ({
+      label: list[k],
+      value: k,
+    }));
+  }
+  return [];
+});
+
 watch(
   () => props.curComponent?.id,
   (val) => {
-    if (val && props.curComponent && props.curComponent.style) {
+    if (val && props.curComponent && props.curComponent.style && props.curComponent.propValue) {
       // Ensure padding properties are reactive (for ConfigPadding)
       if (props.curComponent.propValue.paddingTop === undefined) props.curComponent.propValue['paddingTop'] = 0;
       if (props.curComponent.propValue.paddingRight === undefined) props.curComponent.propValue['paddingRight'] = 0;
@@ -281,34 +311,6 @@ const groupY = computed({
     });
     emit('update-group');
   },
-});
-const currentFieldList = computed(() => {
-  const map = {
-    user: 'user',
-    article: 'article',
-    coupon: 'coupon',
-    goods: 'product',
-  };
-  const key = map[props.type] || 'user';
-  const list = props.fieldList[key] || [];
-  if (Array.isArray(list)) {
-    return list.map((item) => {
-      if (typeof item === 'object') {
-        return {
-          label: item.label || item.title || item.name,
-          value: item.value || item.field || item.key || item.name,
-        };
-      }
-      return { label: item, value: item };
-    });
-  }
-  if (typeof list === 'object') {
-    return Object.keys(list).map((k) => ({
-      label: list[k],
-      value: k,
-    }));
-  }
-  return [];
 });
 
 function alignComponents(type) {

@@ -48,7 +48,7 @@ abstract class BaseModuleInstaller implements ModuleInstallerInterface
         // DIY 页面链接
         'page_categroy', 'page_link',
         // 模块基础设施
-        'module_install_log', 'system_file_md5',
+        'module_install_log',
         // 插件间共享表准入登记表（协议基础设施，插件禁碰）
         'shared_table_registry',
     ];

@@ -1,12 +1,11 @@
 /* CRMEB 官方图标库（iconfont 项目 id 5121724），字体与元数据由官方下载包覆盖更新， */
 /* 更新说明见本目录 README.md；font-family 与基础类名固定为 crmeb-icon，请勿改回 iconfont */
 /*（与 DIY 编辑器依赖的 iconfont 项目 1945396 的 .iconfont 基础类冲突） */
-
 @font-face {
   font-family: "crmeb-icon"; /* Project id 5121724 */
-  src: url('./crmeb_iconfont.woff2?t=1790068779425') format('woff2'),
-       url('./crmeb_iconfont.woff?t=1790068779425') format('woff'),
-       url('./crmeb_iconfont.ttf?t=1790068779425') format('truetype');
+  src: url('./crmeb_iconfont.woff2?t=1796787919495') format('woff2'),
+       url('./crmeb_iconfont.woff?t=1796787919495') format('woff'),
+       url('./crmeb_iconfont.ttf?t=1796787919495') format('truetype');
 }
 
 .crmeb-icon {
@@ -15,6 +14,170 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.a-690-qiyetongxunlu-xianxing:before {
+  content: "\ec85";
+}
+
+.a-762-huibaoguanli-xianxing:before {
+  content: "\eb99";
+}
+
+.a-908-shangsheng-mianxing:before {
+  content: "\eb16";
+}
+
+.a-909-xiajiang-mianxing:before {
+  content: "\eb17";
+}
+
+.CRMEB-932-zhipuAI-mianxing:before {
+  content: "\ecb9";
+}
+
+.CRMEB-930-tengxunyuanbao-mianxing:before {
+  content: "\ecba";
+}
+
+.CRMEB-936-duiyou-mianxing:before {
+  content: "\ecbb";
+}
+
+.CRMEB-924-openclaw-mianxing:before {
+  content: "\ecbd";
+}
+
+.a-533-gongtushitu-mianxing1:before {
+  content: "\ece7";
+}
+
+.a-809-faqihuiyi-mianxing:before {
+  content: "\ece6";
+}
+
+.CRMEB-947-manus-xianxing:before {
+  content: "\ecce";
+}
+
+.CRMEB-949-vidu-xianxing:before {
+  content: "\ece4";
+}
+
+.a-763-huibaoguanli-mianxing:before {
+  content: "\eba5";
+}
+
+.a-775-caigou-mianxing:before {
+  content: "\eba6";
+}
+
+.a-242-fahuo-xianxing:before {
+  content: "\ebb6";
+}
+
+.CRMEB-920-zhipuqingyan-xianxing:before {
+  content: "\ebba";
+}
+
+.a-657-qingli-mianxing:before {
+  content: "\ebeb";
+}
+
+.a-808-faqihuiyi-xianxing:before {
+  content: "\ec0f";
+}
+
+.CRMEB-945-midjourney-xianxing:before {
+  content: "\ec10";
+}
+
+.a-656-qingli-xianxing:before {
+  content: "\ec11";
+}
+
+.a-654-cheliangguanli-xianxing:before {
+  content: "\ec15";
+}
+
+.a-346-guanzhu-xianxing:before {
+  content: "\ecb5";
+}
+
+.a-744-suoding-xianxing:before {
+  content: "\ecb6";
+}
+
+.a-655-cheliangguanli-mianxing:before {
+  content: "\ecc5";
+}
+
+.a-347-guanzhu-mianxing:before {
+  content: "\ecca";
+}
+
+.CRMEB-946-keling-xianxing:before {
+  content: "\eccc";
+}
+
+.a-474-yonghu3-xianxing:before {
+  content: "\eb41";
+}
+
+.a-774-caigou-xianxing:before {
+  content: "\eb72";
+}
+
+.a-745-suoding-mianxing:before {
+  content: "\eb79";
+}
+
+.a-CRMEB-921-chatgpt-xianxing:before {
+  content: "\eb8f";
+}
+
+.a-866-lianjie-xianxing:before {
+  content: "\ea33";
+}
+
+.CRMEB-964-aixin-xianxing:before {
+  content: "\ece2";
+}
+
+.CRMEB-964-aixin-mianxing:before {
+  content: "\ece3";
+}
+
+.CRMEB-960-AIduihua-mianxing:before {
+  content: "\ece0";
+}
+
+.CRMEB-960-AIduihua-xianxing:before {
+  content: "\ece1";
+}
+
+.CRMEB-958-jianpan-xianxing:before {
+  content: "\ecdc";
+}
+
+.CRMEB-961-fangxiangjiantou-xianxing:before {
+  content: "\ecdd";
+}
+
+.CRMEB-957-yuyin-xianxing:before {
+  content: "\ecde";
+}
+
+.CRMEB-961-fangxiangjiantou-mianxing:before {
+  content: "\ecdf";
+}
+
+.CRMEB-959-fasong-mianxing:before {
+  content: "\ecda";
+}
+
+.CRMEB-959-fasong-xianxing:before {
+  content: "\ecdb";
 }
 
 .CRMEB-951-AIhuihua-xianxing:before {
@@ -61,14 +224,6 @@
   content: "\ecb4";
 }
 
-.CRMEB-920-zhipuqingyan-mianxing:before {
-  content: "\ecb5";
-}
-
-.CRMEB-921-chatgpt-mianxing:before {
-  content: "\ecb6";
-}
-
 .CRMEB-922-Cloudcode-mianxing:before {
   content: "\ecb7";
 }
@@ -77,24 +232,8 @@
   content: "\ecb8";
 }
 
-.CRMEB-932-zhipuAI-mianxing:before {
-  content: "\ecb9";
-}
-
-.CRMEB-930-tengxunyuanbao-mianxing:before {
-  content: "\ecba";
-}
-
-.CRMEB-924-openclaw-mianxing:before {
-  content: "\ecbb";
-}
-
 .CRMEB-929-tengxunhunyuan-mianxing:before {
   content: "\ecbc";
-}
-
-.CRMEB-936-duiyou-mianxing:before {
-  content: "\ecbd";
 }
 
 .CRMEB-935-xunfeixinghuo-mianxing:before {
@@ -125,10 +264,6 @@
   content: "\ecc4";
 }
 
-.CRMEB-946-keling-mianxing:before {
-  content: "\ecc5";
-}
-
 .CRMEB-940-baichuanzhineng-mianxing:before {
   content: "\ecc6";
 }
@@ -145,24 +280,12 @@
   content: "\ecc9";
 }
 
-.CRMEB-945-midjourney-mianxing:before {
-  content: "\ecca";
-}
-
 .CRMEB-928-tongyiqianwen-mianxing:before {
   content: "\eccb";
 }
 
-.CRMEB-949-vidu-mianxing:before {
-  content: "\eccc";
-}
-
 .CRMEB-948-jimeng-mianxing:before {
   content: "\eccd";
-}
-
-.CRMEB-947-manus-mianxing:before {
-  content: "\ecce";
 }
 
 .CRMEB-925-doubao-mianxing:before {
@@ -363,10 +486,6 @@
 
 .CRMEB-538-jifendikoujine-xianxing:before {
   content: "\ec84";
-}
-
-.CRMEB-533-gongtushitu-xianxing:before {
-  content: "\ec85";
 }
 
 .CRMEB-540-zhifuzhuanhuashuai-xianxing:before {
@@ -813,18 +932,6 @@
   content: "\ec0e";
 }
 
-.CRMEB-656-qingli-xianxing:before {
-  content: "\ec0f";
-}
-
-.CRMEB-657-qingli-mianxing:before {
-  content: "\ec10";
-}
-
-.CRMEB-654-cheliangguanli-xianxing:before {
-  content: "\ec11";
-}
-
 .CRMEB-667-caiwuguanli-mianxing:before {
   content: "\ec12";
 }
@@ -835,10 +942,6 @@
 
 .CRMEB-659-bangong-mianxing:before {
   content: "\ec14";
-}
-
-.CRMEB-655-cheliangguanli-mianxing:before {
-  content: "\ec15";
 }
 
 .CRMEB-665-xiangmu-mianxing:before {
@@ -983,10 +1086,6 @@
 
 .CRMEB-698-hetongdingdan-xianxing:before {
   content: "\ebea";
-}
-
-.CRMEB-690-qiyetongxunlu-xianxing:before {
-  content: "\ebeb";
 }
 
 .CRMEB-712-kehushezhi-xianxing:before {
@@ -1141,10 +1240,6 @@
   content: "\ebb9";
 }
 
-.CRMEB-744-suoding-xianxing:before {
-  content: "\ebba";
-}
-
 .CRMEB-740-qiyexinxi-xianxing:before {
   content: "\ebbb";
 }
@@ -1217,10 +1312,6 @@
   content: "\ebb5";
 }
 
-.CRMEB-745-suoding-mianxing:before {
-  content: "\ebb6";
-}
-
 .CRMEB-742-yingyongdajian-xianxing:before {
   content: "\ebb7";
 }
@@ -1243,14 +1334,6 @@
 
 .CRMEB-764-shenqingfapiao-xianxing:before {
   content: "\eba4";
-}
-
-.CRMEB-763-huibaoguanli-mianxing:before {
-  content: "\eba5";
-}
-
-.CRMEB-762-huibaoguanli-xianxing:before {
-  content: "\eba6";
 }
 
 .CRMEB-758-bangongshenpi-xianxing:before {
@@ -1279,10 +1362,6 @@
 
 .CRMEB-776-yongzhang-xianxing:before {
   content: "\eb98";
-}
-
-.CRMEB-774-caigou-xianxing:before {
-  content: "\eb99";
 }
 
 .CRMEB-777-yongzhang-mianxing:before {
@@ -1323,10 +1402,6 @@
 
 .CRMEB-787-tiaogangshenqing-mianxing:before {
   content: "\eb8e";
-}
-
-.CRMEB-775-caigou-mianxing:before {
-  content: "\eb8f";
 }
 
 .CRMEB-785-lizhishenqing-mianxing:before {
@@ -1397,10 +1472,6 @@
   content: "\eb78";
 }
 
-.CRMEB-809-faqihuiyi-mianxing:before {
-  content: "\eb79";
-}
-
 .CRMEB-803-zhou-mianxing:before {
   content: "\eb7a";
 }
@@ -1455,10 +1526,6 @@
 
 .CRMEB-812-jiekuanshenqing-xianxing:before {
   content: "\eb71";
-}
-
-.CRMEB-808-faqihuiyi-xianxing:before {
-  content: "\eb72";
 }
 
 .CRMEB-815-chufadan-mianxing:before {
@@ -1649,10 +1716,6 @@
   content: "\eb40";
 }
 
-.CRMEB-866-lianjie-xianxing:before {
-  content: "\eb41";
-}
-
 .CRMEB-859-youwaibianju-xianxing:before {
   content: "\eb42";
 }
@@ -1779,14 +1842,6 @@
 
 .CRMEB-907-jian-xianxing:before {
   content: "\eb15";
-}
-
-.CRMEB-909-xiajiang-xianxing:before {
-  content: "\eb16";
-}
-
-.CRMEB-908-shangsheng-xianxing:before {
-  content: "\eb17";
 }
 
 .CRMEB-911-zhankai-xianxing:before {
@@ -2393,10 +2448,6 @@
   content: "\ea88";
 }
 
-.CRMEB-242-fahuo-xianxing:before {
-  content: "\e98b";
-}
-
 .CRMEB-248-xiazaizhongxin-xianxing:before {
   content: "\ea89";
 }
@@ -2825,16 +2876,8 @@
   content: "\ea31";
 }
 
-.CRMEB-346-guanzhu-xianxing:before {
-  content: "\e99b";
-}
-
 .CRMEB-344-fenxiaoyuan-xianxing:before {
   content: "\ea32";
-}
-
-.CRMEB-347-guanzhu-mianxing:before {
-  content: "\ea33";
 }
 
 .CRMEB-343-lipinshenqing-mianxing:before {
@@ -3383,10 +3426,6 @@
 
 .CRMEB-476-xinzengyonghushu-xianxing:before {
   content: "\e9ca";
-}
-
-.CRMEB-474-yonghu3-mianxing:before {
-  content: "\e9cb";
 }
 
 .CRMEB-473-dianhuabu-mianxing:before {

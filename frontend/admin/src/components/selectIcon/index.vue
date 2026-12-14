@@ -1,33 +1,32 @@
-<!-- @FileDescription: 选择图标组件（例：菜单管理选择图标），支持 Element Plus 图标与官方图标库（iconfont） -->
+<!-- @FileDescription: 选择图标组件（例：菜单管理、装修主题选择图标），支持 Element Plus 图标、官方图标库（iconfont）与主题商城图标库（mobile） -->
 <template>
-  <el-dialog v-model="visible" width="1020px" title="图标选择" append-to-body>
+  <el-dialog v-model="visible" width="1020px" :title="title" append-to-body>
     <div class="select-icon">
       <div class="toolbar">
         <span class="toolbar__count">共 {{ displayList.length }} 项</span>
-        <el-input v-model="keyword"
+        <el-input
+          v-model="keyword"
           class="toolbar__search"
           placeholder="请输入图标名称"
           :prefix-icon="Search"
-          clearable />
+          clearable
+        />
         <el-select v-model="source" class="toolbar__source">
           <el-option v-for="opt in sourceOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
         </el-select>
         <el-button class="toolbar__reset" :disabled="!hasFilter" @click="resetFilter">
           <el-icon><RefreshLeft /></el-icon>
         </el-button>
-        <el-radio-group v-if="source === 'crmeb'" v-model="iconType" class="toolbar__segmented">
+        <el-radio-group v-if="mode === 'crmeb' && source === 'crmeb'" v-model="iconType" class="toolbar__segmented">
           <el-radio-button value="outlined">线性</el-radio-button>
           <el-radio-button value="filled">面性</el-radio-button>
         </el-radio-group>
       </div>
       <div class="icons-container">
         <div class="grid">
-          <div v-for="item in displayList"
-            :key="item.value"
-            class="icon-item"
-            @click="selectIcon(item.value)">
+          <div v-for="item in displayList" :key="item.value" class="icon-item" @click="selectIcon(item.value)">
             <el-icon v-if="item.source === 'element'" :size="26"><component :is="item.value" /></el-icon>
-            <i v-else class="crmeb-icon" :class="item.value" />
+            <i v-else :class="[item.fontClass, item.value]" />
             <span class="line1" :title="item.name">{{ item.name }}</span>
           </div>
         </div>
@@ -50,6 +49,20 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // crmeb：菜单图标（官方图标库 + Element Plus）；mobile：装修主题商城图标库
+  mode: {
+    type: String,
+    default: 'crmeb',
+  },
+  // mobile 模式下的图标清单：[{ value, name, fontClass }]
+  icons: {
+    type: Array,
+    default: () => [],
+  },
+  title: {
+    type: String,
+    default: '图标选择',
+  },
 });
 
 const emit = defineEmits(['update:modelValue', 'select']);
@@ -59,25 +72,37 @@ const visible = computed({
   set: (val) => emit('update:modelValue', val),
 });
 
-const sourceOptions = [
-  { label: '官方图标库', value: 'crmeb' },
-  { label: 'ELEMENT', value: 'element' },
-];
+const sourceOptions = computed(() => {
+  if (props.mode === 'mobile') {
+    return [{ label: '商城图标', value: 'mobile' }];
+  }
+  return [
+    { label: '官方图标库', value: 'crmeb' },
+    { label: 'ELEMENT', value: 'element' },
+  ];
+});
 const keyword = ref('');
-const source = ref('crmeb'); // crmeb：官方图标库 | element：Element Plus 图标
+const source = ref(props.mode === 'mobile' ? 'mobile' : 'crmeb'); // crmeb：官方图标库 | element：Element Plus 图标 | mobile：主题商城图标库
 const iconType = ref('outlined'); // outlined：线性 | filled：面性，仅官方图标库生效
 
 // 官方图标：icons 模块已按类名序号排序，value 为字体类名，name 为中文名（不含线性/面性字样）
-const crmebItems = crmebIcons.map((item) => ({ value: item.value, name: item.name, source: 'crmeb' }));
+const crmebItems = crmebIcons.map((item) => ({
+  value: item.value,
+  name: item.name,
+  source: 'crmeb',
+  fontClass: 'crmeb-icon',
+}));
 // Element Plus 图标：组件名，全局注册见 main.js
 const elementItems = icon.map((name) => ({ value: name, name, source: 'element' }));
 
 const displayList = computed(() => {
   let pool;
-  if (source.value === 'crmeb') {
-    // 线性/面性按字体类名后缀区分，展示名不含该字样
-    const suffix = iconType.value === 'filled' ? '-mianxing' : '-xianxing';
-    pool = crmebItems.filter((item) => item.value.endsWith(suffix));
+  if (props.mode === 'mobile') {
+    pool = props.icons;
+  } else if (source.value === 'crmeb') {
+    // 线性/面性按字体类名后缀区分（官方个别类名带序号后缀，如 mianxing1），展示名不含该字样
+    const suffix = iconType.value === 'filled' ? /-mianxing\d*$/ : /-xianxing\d*$/;
+    pool = crmebItems.filter((item) => suffix.test(item.value));
   } else {
     pool = elementItems;
   }
@@ -86,10 +111,19 @@ const displayList = computed(() => {
   return pool;
 });
 
-const hasFilter = computed(() => !!keyword.value || source.value !== 'crmeb' || iconType.value !== 'outlined');
+const hasFilter = computed(() => {
+  if (props.mode === 'mobile') {
+    return !!keyword.value;
+  }
+  return !!keyword.value || source.value !== 'crmeb' || iconType.value !== 'outlined';
+});
 
 function resetFilter() {
   keyword.value = '';
+  if (props.mode === 'mobile') {
+    source.value = 'mobile';
+    return;
+  }
   source.value = 'crmeb';
   iconType.value = 'outlined';
 }
@@ -164,7 +198,8 @@ function selectIcon(value) {
       background-color: var(--el-fill-color-light);
     }
 
-    .crmeb-icon {
+    .crmeb-icon,
+    .mb-iconfont {
       font-size: 26px;
       line-height: 1;
       color: var(--el-text-color-regular);

@@ -1,7 +1,14 @@
 <template>
   <div class="mobile-config">
     <div v-for="(item, key) in rCom" :key="key">
-      <component :is="item.components" ref="childData" :configObj="configObj" :configNme="item.configNme"></component>
+      <component
+        :is="item.components"
+        ref="childData"
+        :configObj="configObj"
+        :configNme="item.configNme"
+        :card-title="item.cardTitle"
+        :card-desc="item.cardDesc"
+      ></component>
     </div>
   </div>
 </template>
@@ -23,6 +30,16 @@ const rCom = ref([
     configNme: 'setUp',
   },
 ]); // 当前页面组件
+// 导航类型归入样式设置（从内容设置移入），固定/悬浮会决定下方可配置的样式项，故始终置顶
+// 交互对齐其它组件的「样式风格」卡片切换（带标题）
+const navTypeStyle = [
+  {
+    components: toolCom.c_card_select,
+    configNme: 'navConfig',
+    cardTitle: '导航类型',
+    cardDesc: '',
+  },
+];
 const oneStyle = [
   {
     components: toolCom.c_title,
@@ -122,10 +139,6 @@ watch(
         // },
         {
           components: toolCom.c_radio,
-          configNme: 'navConfig',
-        },
-        {
-          components: toolCom.c_radio,
           configNme: 'navStyleConfig',
         },
         {
@@ -191,22 +204,30 @@ function patchConfig(config) {
 function getRComStyle(arr, typeVal, type2Val, type3Val) {
   if (typeVal == 0) {
     if (type2Val == 2) {
-      rCom.value = [...arr, ...currencyTitle, ...currencyStyle];
+      rCom.value = [...arr, ...navTypeStyle, ...currencyTitle, ...currencyStyle];
     } else {
       if (type3Val == 0) {
-        rCom.value = [...arr, ...oneStyle, ...currencyTitle, ...currencyStyle];
+        rCom.value = [...arr, ...navTypeStyle, ...oneStyle, ...currencyTitle, ...currencyStyle];
       } else {
-        rCom.value = [...arr, ...oneStyle, ...twoStyle, ...currencyTitle, ...currencyStyle];
+        rCom.value = [...arr, ...navTypeStyle, ...oneStyle, ...twoStyle, ...currencyTitle, ...currencyStyle];
       }
     }
   } else {
     if (type2Val == 2) {
-      rCom.value = [...arr, ...currencyTitle2, ...currencyStyle, ...currencyStyle2];
+      rCom.value = [...arr, ...navTypeStyle, ...currencyTitle2, ...currencyStyle, ...currencyStyle2];
     } else {
       if (type3Val == 0) {
-        rCom.value = [...arr, ...oneStyle, ...currencyTitle2, ...currencyStyle, ...currencyStyle2];
+        rCom.value = [...arr, ...navTypeStyle, ...oneStyle, ...currencyTitle2, ...currencyStyle, ...currencyStyle2];
       } else {
-        rCom.value = [...arr, ...oneStyle, ...twoStyle, ...currencyTitle2, ...currencyStyle, ...currencyStyle2];
+        rCom.value = [
+          ...arr,
+          ...navTypeStyle,
+          ...oneStyle,
+          ...twoStyle,
+          ...currencyTitle2,
+          ...currencyStyle,
+          ...currencyStyle2,
+        ];
       }
     }
   }

@@ -188,22 +188,11 @@
   overflow-x: hidden;
 }
 
-.scroll-box .position {
-  display: block !important;
-  height: 40px;
-  text-align: center;
-  line-height: 40px;
-  border: 1px dashed var(--prev-color-primary);
-  color: var(--prev-color-primary);
-  background-color: #edf4fb;
-}
-
-.scroll-box .conter {
-  display: none !important;
-}
-.conter {
+/* 左侧组件面板名称间距：限定在面板内，避免污染画布内组件同名类（如积分商城列表容器） */
+.diy-wrapper > .left .conter {
   margin-top: 3px;
 }
+
 .dragClass {
   background-color: #fff;
 }
@@ -355,7 +344,9 @@
     }
   }
 
-  .content {
+  /* 必须精确到画布外壳：后代选择器会命中画布内组件同名 .content（如商品服务内容行），
+     把组件的横向布局覆盖成纵向 */
+  > .wrapper-con > .content {
     position: relative;
     height: 100%;
     width: 100%;
@@ -477,6 +468,11 @@
       .mConfig-item {
         position: relative;
         cursor: move;
+        // 左侧名称标签位于组件框外，用透明左边框把拖拽命中矩形扩展到左侧留白区：
+        // 否则 Sortable 会因指针横坐标在列表左侧而误判为「插入到首位」，拖拽即跳到顶部
+        margin-left: -120px;
+        border-left: 120px solid transparent;
+        background-clip: padding-box;
         // 不可用组件占位提示
         .disabled-comp-tip {
           min-height: 40px;
@@ -511,8 +507,10 @@
             background: var(--prev-color-primary);
           }
         }
+        // 组件名称常驻左侧，作为选中与拖拽入口：标签位于组件框外，
+        // 若依赖 :hover 显示会在鼠标移入标签时丢失可点击状态
         .delete-name {
-          display: none;
+          display: block;
           position: absolute;
           top: 6px;
           background: var(--prev-bg-white);
@@ -597,10 +595,6 @@
             display: block;
           }
 
-          .delete-name {
-            display: block;
-          }
-
           .handleType {
             display: none;
           }
@@ -618,7 +612,6 @@
               0 0 16px color-mix(in srgb, var(--prev-color-primary) 65%, transparent);
           }
 
-          .delete-name,
           .handleType {
             display: block;
           }
@@ -640,6 +633,16 @@
     overflow: scroll;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+
+    /* 内容设置/样式设置选项卡吸顶：由配置项包裹层承担吸顶，
+       其父级是整块配置内容，吸顶区间才覆盖完整设置区（c_set_up 根节点仅作选择器标记） */
+    .mobile-config > div:has(> .set-up-wrap),
+    .mobile-config > form > div:has(> .set-up-wrap) {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: var(--prev-bg-white);
+    }
 
     .ivu-tabs-bar {
       margin-bottom: 16px;
@@ -753,7 +756,8 @@
 .diy-wrapper {
   min-height: 0;
 
-  .content {
+  /* 同上：仅命中画布外壳，避免组件内 .content 被迫纵向排列 */
+  > .wrapper-con > .content {
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -840,7 +844,7 @@
   box-sizing: border-box;
   width: 399px;
   max-width: 100%;
-  padding: 12px 12px 8px;
+  padding: 12px;
   border-radius: 32px;
   background: rgb(29, 31, 36);
   box-shadow:
@@ -849,6 +853,7 @@
 }
 
 .device-screen {
+  position: relative;
   flex: 1;
   align-self: stretch;
   min-height: 0;
@@ -898,9 +903,26 @@
     }
   }
 
+  /* 固定导航保留下方 20px 间距（沿用基础 .page-foot 的 margin-bottom: 20px）；
+     悬浮导航在外层单独清零，避免与配置的底部偏移叠加 */
   .device-foot .page-foot {
-    margin-bottom: 0;
     overflow: visible;
+  }
+
+  /* 底部导航「悬浮」样式：脱离文档流贴底浮在内容之上；
+     仍在文档流中会占住一块高度，上移后露出画布白底，形成底部多余空白块 */
+  .device-foot.is-floating {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    pointer-events: none;
+
+    .page-foot {
+      margin-bottom: 0;
+      pointer-events: auto;
+    }
   }
 
   .device-foot .page-foot > :not(.delete-box):not(.handle) {
@@ -938,12 +960,140 @@
 }
 
 .device-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 11px;
+  transform: translateX(-50%);
   width: 96px;
   height: 4px;
-  margin: 8px auto 0;
   border-radius: 4px;
-  background: rgb(255 255 255 / 42%);
-  flex-shrink: 0;
+  background: rgb(0 0 0 / 20%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 客服/悬浮按钮：单独渲染为正方形方块，按配置悬浮在手机画布内，不参与组件纵向排列 */
+.service-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.service-float-item {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: move;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+  &.dragging {
+    z-index: 5;
+    cursor: grabbing;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  .delete-box {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    pointer-events: none;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--prev-color-primary) 70%, transparent),
+      0 0 12px color-mix(in srgb, var(--prev-color-primary) 40%, transparent);
+  }
+
+  &:hover .delete-box {
+    display: block;
+  }
+
+  .handleType {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    padding: 2px 0;
+    border-radius: 4px;
+    background: var(--prev-color-primary);
+    text-align: center;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 2;
+
+    .iconfont {
+      display: block;
+      padding: 3px 0;
+      font-size: 12px;
+      color: var(--prev-bg-white);
+    }
+  }
+
+  /* 悬浮在右侧时工具条放左侧，悬浮在左侧时放右侧，避免溢出手机画布 */
+  &:not(.is-left) .handleType {
+    right: calc(100% + 6px);
+  }
+
+  &.is-left .handleType {
+    left: calc(100% + 6px);
+  }
+
+  .delete-name {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    height: 20px;
+    line-height: 20px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: var(--prev-bg-white);
+    color: var(--prev-color-text-primary);
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+
+    &.on {
+      background: var(--prev-color-primary);
+      color: var(--prev-bg-white);
+    }
+  }
+
+  &:not(.is-left) .delete-name {
+    right: 0;
+  }
+
+  &.is-left .delete-name {
+    left: 0;
+  }
+
+  &.on {
+    z-index: 4;
+
+    .delete-box {
+      display: block;
+      box-shadow:
+        0 0 0 2px var(--prev-color-primary),
+        0 0 16px color-mix(in srgb, var(--prev-color-primary) 65%, transparent);
+    }
+
+    .handleType,
+    .delete-name {
+      display: block;
+    }
+  }
+
+  &.hide .service-box {
+    opacity: 0.4;
+  }
+
+  &.hide .delete-name {
+    display: block;
+  }
 }
 
 .canvas-empty {

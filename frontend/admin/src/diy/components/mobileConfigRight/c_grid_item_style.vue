@@ -2,16 +2,16 @@
   <div class="grid-item-style-config">
     <div class="config-title">{{ configData.title }}</div>
 
-    <!-- 内容间距 -->
+    <!-- 左右间距 -->
     <div class="config-item">
-      <span class="item-label">内容间距</span>
+      <span class="item-label">左右间距</span>
       <div class="slider-container">
         <c_slider_deferred v-model="configData.itemPadding" show-input :min="0" />
       </div>
     </div>
     <!-- 上下间距 -->
     <div class="config-item">
-      <span class="item-label">上下内边距</span>
+      <span class="item-label">上下间/边距</span>
       <div class="slider-container">
         <c_slider_deferred v-model="configData.itemPaddingTop" show-input :min="0" />
       </div>
@@ -40,7 +40,7 @@
     </div>
     <!-- 圆角 -->
     <div class="config-item">
-      <span class="item-label">圆角</span>
+      <span class="item-label">菜单圆角</span>
       <div class="slider-container">
         <c_slider_deferred v-model="configData.itemRadius" show-input :min="0" />
       </div>
@@ -99,8 +99,10 @@ function handleChange() {
 
 <style lang="scss" scoped>
 .grid-item-style-config {
-  padding: 12px 16px;
-  border-bottom: 1px solid #f0f0f0;
+  // 与 c_title 生成的分组标题保持一致：上方 6px 分隔带 + 20px 标题留白，左右 15px 与其它表单项对齐
+  padding: 20px 15px 12px;
+  border-top: 6px solid #f0f2f5;
+  margin-top: -5px;
 
   .config-title {
     font-size: 14px;

@@ -136,8 +136,8 @@ export const getDefaultConfig = (num) => ({
   moduleColor: {
     title: '背景颜色',
     name: 'moduleColor',
-    default: [{ item: '#fff' }],
-    color: [{ item: '#fff' }],
+    default: [{ item: '#fff' }, { item: '#fff' }],
+    color: [{ item: '#fff' }, { item: '#fff' }],
   },
   bottomBgColor: {
     title: '底部背景',
@@ -164,10 +164,16 @@ export const getDefaultConfig = (num) => ({
   componentBgConfig: {
     title: '组件背景',
     tabVal: 0,
+    tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '颜色设置',
-      default: [{ item: 'transparent' }],
-      color: [{ item: 'transparent' }],
+      default: [{ item: 'transparent' }, { item: 'transparent' }],
+      color: [{ item: 'transparent' }, { item: 'transparent' }],
+    },
+    colorDirection: {
+      title: '渐变方向',
+      tabVal: 0,
+      tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
     },
     imageConfig: {
       title: '图片设置',

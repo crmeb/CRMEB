@@ -122,7 +122,7 @@ class CenterProductController
                 unset($where['store_name']);
             }
         }
-        $list = $services->getUserList($where, $page, $limit, (int)$request->uid());
+        $list = $services->getStorefrontProductList($where, $page, $limit, (int)$request->uid());
 
         // 为每个商品附加 type_info（通过 Handler 动态获取）
         $registry = app()->make(\crmeb\trade\product\ProductTypeRegistry::class);

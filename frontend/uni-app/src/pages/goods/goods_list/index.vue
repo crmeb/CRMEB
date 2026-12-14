@@ -36,6 +36,13 @@
 						v-for="(item,index) in productList" :key="index" @click="godDetail(item)">
 						<view class='pictrue' :class='is_switch==true?"":"on"'>
 							<image :src='item.image' :class='is_switch==true?"":"on"'></image>
+							<image
+								v-if="item.extensions?.product_card?.image_border"
+								:src="item.extensions.product_card.image_border"
+								:class="{ on: !is_switch }"
+								class="product-image-border"
+								mode="scaleToFill"
+							></image>
 							<span class="pictrue_log_class"
 								:class="is_switch === true ? 'pictrue_log_big' : 'pictrue_log'"
 								v-if="item.activity && item.activity.type === '1' && $permission('seckill')">{{$t(`秒杀`)}}</span>
@@ -437,6 +444,13 @@
 
 	.productList .list .item .pictrue image.on {
 		border-radius: 6rpx;
+	}
+
+	.productList .list .item .pictrue .product-image-border {
+		position: absolute;
+		top: 0;
+		left: 0;
+		pointer-events: none;
 	}
 
 	.productList .list .item .text {

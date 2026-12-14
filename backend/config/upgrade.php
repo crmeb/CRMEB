@@ -34,6 +34,12 @@ return [
             'file' => 'v6.0.1.php',
             'description' => '性能优化与问题修复版本'
         ],
+        [
+            'version' => 'CRMEB-BZ v8.0.1',
+            'code' => 801,
+            'file' => 'v8.0.1.php',
+            'description' => '2026-11-11 起二开改动归档：客服、订单、用户、安装与升级链路修复'
+        ],
     ],
 
     // 升级脚本目录
@@ -41,6 +47,10 @@ return [
 
     // 平台信息
     'platform' => 'CRMEB',
+
+    // 升级时需要额外保留的目录（相对项目根目录）
+    // 默认/必装插件与驱动随主程序升级；可选插件/驱动由升级包内容自动判断并跳过
+    'preserve_paths' => [],
 
     // APP认证信息 (可从.version文件读取覆盖)
     'app_id' => 'ze7x9rxsv09l6pvsyo',

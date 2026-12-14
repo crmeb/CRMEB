@@ -67,6 +67,10 @@ const currencyStyle = [
     configNme: 'titleCurrency',
   },
   {
+    components: toolCom.c_content_style,
+    configNme: 'contentStyle',
+  },
+  {
     components: toolCom.c_common_style,
     configNme: 'c_common_style',
   },
@@ -150,6 +154,13 @@ onMounted(() => {
 });
 function patchConfig(data) {
   if (!data) return data;
+  if (!data.bgColor) {
+    data.bgColor = {
+      title: '内容区背景',
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
+    };
+  }
   if (!data.paddingConfig) {
     data['paddingConfig'] = {
       title: '内边距',
