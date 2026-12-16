@@ -43,6 +43,8 @@ export default {
   // 门店
   /** 门店列表页（选择门店） */
   storeList: '/pages/goods/goods_details_store/index',
+  /** H5 地图位置页 */
+  mapLocation: '/pages/annex/map_location/index',
   // 商品与内容
   /** 商品详情页 */
   goodsDetail: '/pages/goods_details/index',

@@ -157,12 +157,12 @@ return [
 - `MarketingServiceProxy`  
 - `Lottery`（通知链）
 
-新增营销能力时，**优先复用已有事件名**；若需新事件，须在 `app` 层合法触发点 `event('YourEvent', $payload)` —— 这通常属于核心改动，插件二开应尽量避免；改用已有钩子或 Proxy 模式。
+从已触发的业务事件或现有代理契约选择入口，缺少合适入口时按 [总览第 2 节](00-总览-类型路由与边界.md) 收窄范围。
 
 ### 7.3 监听器编写纪律
 
 - 幂等：同一订单/同一用户同一活动只发一次（唯一键/状态机）。  
-- 失败：除强制校验外，捕获异常打日志，**不要**让无关 API 整体失败。  
+- 对共享事件按 [事件异常验证步骤](../registration-and-contracts.md) 验证旁路失败不影响其他监听器。
 - 扩展共享数组：用命名空间 key（如 `extensions.marketing_lottery`），勿覆盖核心字段。  
 - 代理监听：参考 `MarketingServiceProxyListener`，白名单方法 + 稳定请求/响应结构。
 
@@ -211,7 +211,7 @@ distribution、channel 有同构的 `DistributionServiceProxy`、`ChannelService
 
 1. 明确**触发点**（注册/支付/评价）与**奖励物**（积分、券、次数）。  
 2. 确认不属于 trade 计价 → 读 domain-selection 再动手。  
-3. 复制 **newuser** 或 **lottery** 骨架。  
+3. 参考 **newuser** 或 **lottery** 的契约创建自有模块。
 4. 设计自有表 + 幂等键（`uid+order_id+activity_id` 等）。  
 5. 写 `event.php` + `listener`（先实现主路径）。  
 6. `Installer` 菜单 + migrate。  
@@ -257,7 +257,7 @@ cd backend && php think plugin:manifest-check && php think event:check
 ## 15. 禁止事项
 
 - 禁止用 marketing 伪装 trade（在 listener 里改 order_item 价格）。  
-- 禁止监听器抛未捕获异常导致支付回调失败（除非产品明确要求强一致且用户同意改 core）。  
+- 支付成功后模拟营销服务失败，确认后续监听器继续运行，支付结果不受影响。
 - 禁止直接写 `system_config` 存活动规则（用自有表 + Installer seed）。  
 - 禁止跨模块 use；需要能力走事件/Proxy。  
 

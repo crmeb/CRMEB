@@ -34,12 +34,6 @@ return [
             'file' => 'v6.0.1.php',
             'description' => '性能优化与问题修复版本'
         ],
-        [
-            'version' => 'CRMEB-BZ v8.0.1',
-            'code' => 801,
-            'file' => 'v8.0.1.php',
-            'description' => '2026-11-11 起二开改动归档：客服、订单、用户、安装与升级链路修复'
-        ],
     ],
 
     // 升级脚本目录

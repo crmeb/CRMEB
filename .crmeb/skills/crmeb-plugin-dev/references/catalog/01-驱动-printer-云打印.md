@@ -22,7 +22,7 @@
 | `SystemTicketServices::ticketForm()` | 平台单选只有「易联云 / 飞鹅云」，字段名 `yly_*` / `fey_*` |
 | 同文件 `ylyContent()` / `feyContent()` | 易联云 `<FS2>` 标签 vs 飞鹅 `<CB><BR>` 标签 |
 
-新云打印厂商要上线，需用户同意扩展：`startPrint` 白名单、表单 `appendControl`、内容渲染分支（或抽象为配置化模板）。仅交付 `driver/printer/` 目录无法在小票流程中被选中。
+新厂商须先核对设备选择、表单字段和内容渲染是否支持该驱动。若业务链路固定使用已有厂商，标明小票接入受阻。
 
 另：`printer` 驱动的 `driver_key` 现役与目录名相同（`YiLianYun`、`FeiEYun`），`Printer` 门面用 `Str::studly($name)` 解析类。
 
@@ -47,7 +47,7 @@ backend/driver/printer/{Dir}/
 | `YiLianYun/` | `YiLianYun` | `driver.driver` = `YiLianYun` |
 | `FeiEYun/` | `FeiEYun` | 同上 |
 
-**推荐照抄**：`FeiEYun/` 或 `YiLianYun/`（均含 `startPrinter()`、`setPrinterContent()`）。
+**接口参考**：`FeiEYun/` 和 `YiLianYun/` 的 `startPrinter()`、`setPrinterContent()`。
 
 ## 4. plugin.json
 
@@ -153,7 +153,7 @@ class Driver extends BasePrinter
 | `YiLianYun` | `partner`, `clientId`, `apiKey`, `terminal`（来自 `yly_user_id` 等 + 设备 `printer_id`） |
 | `FeiEYun` | `feyUser`, `feyUkey`, `feySn` |
 
-新驱动若接入核心，需在此映射增加分支。
+核对现有映射能否为本驱动提供完整参数。
 
 ## 6. 配置与数据表
 
@@ -186,9 +186,9 @@ class Driver extends BasePrinter
 2. 实现 `Driver.php`：对照厂商 API 文档完成 `startPrinter()`。
 3. 编写 `plugin.json`，`key`/`driver_key`/`driver` 与目录一致。
 4. 静态检查；安装并启用驱动插件。
-5. **未改核心**：用脚本直接 `new Printer('{Dir}', $config)` 测通 API。
-6. **已改核心**：扩展 `startPrint`、`ticketForm`、`xxxContent`；后台添加设备并选新驱动。
-7. 下单/支付测自动打印；看 `eb_printer_task` 状态与打印机实收。
+5. 用 `new Printer('{Dir}', $config)` 验证驱动 API。
+6. 核对第 17 节，确定后台能否选择该驱动。
+7. 已有调用入口时，验证下单、支付后的 `eb_printer_task` 状态与打印机实收。
 
 ## 9. 参考实现
 
@@ -211,7 +211,7 @@ zip -r ../.plugin-packages/driver-printer-YourCloudPrint-1.0.0.zip driver/printe
 - [ ] `setPrinterContent` + `startPrinter` 可用；失败走 `setError`
 - [ ] 无 `use app\`
 - [ ] `DriverRegistry::scan('printer')` 可见
-- [ ] **改核心后**：后台可选新平台；支付后小票任务 `submitted`
+- [ ] 声明支持自动打印时，确认后台可选该平台，支付后小票任务为 `submitted`。
 - [ ] 重复回调/重试不重复打单（task_key 去重）
 
 ## 12. 常见失败现象
@@ -244,7 +244,7 @@ zip -r ../.plugin-packages/driver-printer-YourCloudPrint-1.0.0.zip driver/printe
 | `code` / `code_url` | 二维码 |
 | `show_notice` / `notice_content` | 底部公告 |
 
-`ylyContent`/`feyContent` 在 `SystemTicketServices` 内硬编码渲染逻辑；新驱动若接入核心，需复制一份标签规则或抽象共享。
+`SystemTicketServices` 的 `ylyContent`/`feyContent` 负责已有厂商的标签渲染。核对新驱动能否使用现有输入格式。
 
 ## 15. 队列与触发时机
 
@@ -266,14 +266,10 @@ echo get_class($p), PHP_EOL;'
 
 替换为 `FeiEYun` 与对应 config 键名测类加载。完整 `startPrinter` 需有效云端账号。
 
-## 17. 核心改造最小集合（用户同意后）
+## 17. 宿主兼容性检查
 
-- [ ] `startPrint()` 白名单增加 `{Dir}`
-- [ ] `ticketForm()` 增加 radio 分支与表单字段
-- [ ] 新增 `{dir}Content()` 或参数化标签引擎
-- [ ] `createPrinter()` 传入的 `$configData` 键与 `AccessToken`/驱动一致
-- [ ] 文档告知运维在「打印设置」选新 `driver` 列值
+核对 `startPrint()` 的驱动选择、`ticketForm()` 的可选项、标签渲染和 `createPrinter()` 的配置键。任一环节不支持时按总览第 2 节界定交付范围。
 
 ## 18. AccessToken 与配置映射
 
-`Printer` 门面构造 `AccessToken($name, $configFile, $config)`；易联云/飞鹅在 `AccessToken` 内按 `$name` 分支读取 `partner`/`feyUser` 等。新驱动通常要在 `crmeb/services/printer/AccessToken.php` 增加分支——这又属于核心改动，需单独授权；或驱动在 `initialize()` 内忽略 AccessToken 自行签名（与现役模式差异较大，优先与用户确认架构）。
+`Printer` 门面构造 `AccessToken($name, $configFile, $config)`。核对驱动实际收到的 `partner`、`feyUser` 等配置。若现有参数足够，在自有驱动内实现签名。

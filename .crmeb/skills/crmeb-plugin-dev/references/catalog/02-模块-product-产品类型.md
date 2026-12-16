@@ -60,15 +60,15 @@
 
 ---
 
-## 3. 推荐参考模块（复制谁）
+## 3. 参考模块与契约
 
-| 你要做的形态 | 优先复制 | 理由 |
+| 你要做的形态 | 优先参考 | 理由 |
 | --- | --- | --- |
 | 数字内容、支付后自动交付、无物流 | `product/cardkey` 或 `product/virtual` | 履约在 `fulfillOrder`，库存可虚拟 |
 | 实物 + 快递 + 运费模板 | `product/normal` | 运费、`requiresShipping`、列表扩展 |
 | 从 0 学三维注册 | `product/cardkey/App.php` + `Handler.php` 前 120 行 | 注册最清晰、注释完整 |
 
-复制后必改三处身份：`namespace`、`plugin.json` 的 `key`/`path`、`Handler` 的 typeKey/sourceType。不要复制 `ensureCenterTables()` 除非你的类型确实需要在中台表缺失时自愈（卡密安装器内含大段 DDL，新类型可改为依赖全局迁移，只建 `pt_*` 自有表）。
+创建自有 `namespace`、`plugin.json` 的 `key`/`path` 和 `Handler` 的 typeKey/sourceType。先核对所需中台表是否由目标版本提供。
 
 ---
 
@@ -303,7 +303,7 @@ Adapter 只翻译**已有源表**记录，不要在 Adapter 里创建订单；�
 - `cleanData()`：按 mark/分类名删 seed，禁删系统表。
 - `onEnable()` / `onDisable()`：必须 `parent::onEnable()`。
 
-卡密安装器还调用 `ensureCenterTables()`：在新环境补 `product_center` 等中台表。新插件是否复制这段取决于部署是否保证全局迁移已跑；**不要对系统表做 ALTER 破坏其他类型**。
+存量卡密安装器的 `ensureCenterTables()` 不适用于新插件。缺少 `product_center` 等系统表时，报告宿主版本或安装前置条件不满足，按 [插件开发规范第三节](../../../../rules/插件开发规范.md) 检查迁移范围。
 
 ### 10.3 菜单与权限
 
@@ -337,7 +337,7 @@ Adapter 只翻译**已有源表**记录，不要在 Adapter 里创建订单；�
 ## 13. 逐步落地（建议顺序）
 
 1. **定 typeKey、sourceType、plugin key**（如 `course` / `course_order` / `product_course`）。
-2. **复制参考模块目录**，改 namespace 与三处身份。
+2. 以参考模块的契约为依据建立自有目录，核对第 3 节的三处身份。
 3. **写 plugin.json + Installer::getKey/getType**，空菜单先能装。
 4. **设计自有表**（扩展表 + 可选订单业务表），`runMigrate()` 幂等。
 5. **实现 Handler 最小集**：身份、`getSkuInfo`、`decStock`/`incStock`、`fulfillOrder`、虚拟/物流布尔。

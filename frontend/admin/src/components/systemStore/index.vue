@@ -103,10 +103,10 @@
               <el-col v-bind="grid">
                 <el-form-item label="经纬度：" label-for="status2" prop="latlng">
                   <el-tooltip>
-                    <el-input v-model="formItem.latlng" style="width: 100%" placeholder="请查找位置">
-                      <template #append><el-button type="primary" @click="onSearch">查找位置</el-button></template>
+                    <el-input v-model="formItem.latlng" style="width: 100%" placeholder="纬度,经度">
+                      <template #append><el-button type="primary" @click="mapPicker.open()">查找位置</el-button></template>
                     </el-input>
-                    <template #content><div>请点击查找位置选择位置</div></template>
+                    <template #content><div>可在地图选点或手动输入经纬度</div></template>
                   </el-tooltip>
                 </el-form-item>
               </el-col>
@@ -134,21 +134,15 @@
           <el-button type="primary" v-db-click @click="handleSubmit('formItem')">确定</el-button>
         </span></template>
     </el-dialog>
-    <el-dialog v-model="modalMap"
-      title="请选择地址"
-      append-to-body
-      :close-on-click-modal="false"
-      width="720px"
-      class="mapBox">
-      <iframe id="mapPage" width="100%" height="600px" frameborder="0" v-bind:src="keyUrl"></iframe>
-    </el-dialog>
+    <MapLocationPicker ref="mapPicker" @select="formItem.latlng = $event" />
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, onBeforeUnmount } from 'vue';
+import { reactive, ref } from 'vue';
+import MapLocationPicker from '@/components/MapLocationPicker';
 import { ElMessage } from 'element-plus';
-import { storeApi, keyApi, storeAddApi, storeGetInfoApi } from '@/api/setting';
+import { storeAddApi, storeGetInfoApi } from '@/api/setting';
 import uploadPictures from '@/components/uploadPictures';
 import { cityList } from '@/api/app';
 
@@ -158,7 +152,7 @@ const emit = defineEmits(['success']);
 
 const isTemplate = ref(false);
 const spinShow = ref(false);
-const modalMap = ref(false);
+const mapPicker = ref(null);
 const addresData = ref([]);
 const modalTitle = ref('');
 const formItem = reactive({
@@ -218,7 +212,6 @@ const ruleValidate = {
   oblong_image: [{ required: true, validator: oblongImageUpload, trigger: 'change' }],
   latlng: [{ required: true, message: '请选择经纬度', trigger: 'blur' }],
 };
-const keyUrl = ref('');
 const grid = {
   xl: 20,
   lg: 24,
@@ -269,24 +262,6 @@ function oblongImageUpload(rule, value, callback) {
 // created
 getCityList();
 
-// 接收位置信息，用户选择确认位置点后选点组件会触发该事件，回传用户的位置信息
-function onLocationMessage(event) {
-  var loc = event.data;
-  if (loc && loc.module === 'locationPicker') {
-    // 防止其他应用也会向该页面post信息，需判断module是否为'locationPicker'
-    window.parent.selectAdderss(loc);
-  }
-}
-onMounted(function () {
-  window.addEventListener('message', onLocationMessage, false);
-  window.selectAdderss = selectAdderss;
-});
-// 具名解绑，避免反复打开后监听叠加；全局回调仍指向本实例时一并清理
-onBeforeUnmount(function () {
-  window.removeEventListener('message', onLocationMessage, false);
-  if (window.selectAdderss === selectAdderss) delete window.selectAdderss;
-});
-
 function getCityList() {
   cityList().then((res) => {
     res.data.map((item) => {
@@ -315,13 +290,6 @@ function clearFrom() {
   formItem.oblong_image = '';
   formItem.id = 0;
 }
-// 选择经纬度
-function selectAdderss(data) {
-  formItem.latlng = data.latlng.lat + ',' + data.latlng.lng;
-  modalMap.value = false;
-}
-// key值
-function getKey() {}
 // 详情
 function getInfo(id) {
   formItem.id = id;
@@ -364,21 +332,6 @@ function onchangeDate(e) {
 // 营业时间
 function onchangeTime(e) {
   formItem.day_time = e;
-}
-function onSearch() {
-  if (!keyUrl.value) {
-    keyApi()
-      .then(async (res) => {
-        let keys = res.data.key;
-        keyUrl.value = `https://apis.map.qq.com/tools/locpicker?type=1&key=${keys}&referer=myapp`;
-        modalMap.value = true;
-      })
-      .catch((res) => {
-        ElMessage.error(res.msg);
-      });
-  } else {
-    modalMap.value = true;
-  }
 }
 // 提交
 function handleSubmit(name) {
@@ -431,9 +384,6 @@ defineExpose({ getInfo, isTemplate });
   .iconfont {
     color: #898989;
   }
-}
-.mapBox :deep(.ivu-modal-body) {
-  height: 640px !important;
 }
 .btn {
   margin: 0 auto;

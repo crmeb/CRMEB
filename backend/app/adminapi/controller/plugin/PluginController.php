@@ -219,7 +219,7 @@ class PluginController extends AuthController
                     return app('json')->fail('驱动插件 path 格式错误，应为 driver/{category}/{name}（如 driver/sms/yunxin）');
                 }
                 // 驱动类别须有对应的发现服务，否则装完也不会被扫描到
-                $allowedCategories = ['pay', 'sms', 'upload', 'express', 'logistics', 'invoice', 'email', 'bot', 'copyproduct', 'printer'];
+                $allowedCategories = ['pay', 'sms', 'upload', 'express', 'logistics', 'invoice', 'email', 'bot', 'copyproduct', 'printer', 'map'];
                 if (!in_array($segments[1], $allowedCategories, true)) {
                     $this->cleanTempDir($tmpDir);
                     return app('json')->fail('不支持的驱动类别「' . $segments[1] . '」，支持：' . implode('/', $allowedCategories));

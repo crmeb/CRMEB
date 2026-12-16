@@ -44,6 +44,7 @@ use app\services\user\UserServices;
 use app\Request;
 use crmeb\exceptions\ApiException;
 use crmeb\services\CacheService;
+use crmeb\services\map\Map;
 use app\services\driver\upload\UploadService;
 use crmeb\services\pay\Pay;
 use crmeb\services\pay\PayChannelConfig;
@@ -92,7 +93,7 @@ class PublicController
         } else {
             $subscribe = true;
         }
-        $tengxun_map_key = sys_config('tengxun_map_key');
+        $tengxun_map_key = Map::legacyClientKey();
         return app('json')->success(compact('banner', 'menus', 'roll', 'info', 'activity', 'likeInfo', 'logoUrl', 'site_name', 'subscribe', 'tengxun_map_key', 'explosive_money'));
     }
 
@@ -409,7 +410,7 @@ class PublicController
             return app('json')->fail('经纬度参数错误');
         }
         $data['list'] = $services->getStoreList(['type' => 0], ['id', 'name', 'phone', 'address', 'detailed_address', 'image', 'latitude', 'longitude'], $latitude, $longitude);
-        $data['tengxun_map_key'] = sys_config('tengxun_map_key');
+        $data['tengxun_map_key'] = Map::legacyClientKey();
         return app('json')->success($data);
     }
 
@@ -770,6 +771,28 @@ class PublicController
     public function getLangVersion()
     {
         return app('json')->success(app()->make(LangCodeServices::class)->getLangVersion());
+    }
+
+    /**
+     * 获取 H5 地图位置页地址。
+     * @param Request $request 请求
+     * @return mixed
+     */
+    public function mapLocation(Request $request)
+    {
+        [$latitude, $longitude, $name, $address] = $request->getMore([
+            [['latitude', 's'], ''],
+            [['longitude', 's'], ''],
+            [['name', 's'], ''],
+            [['address', 's'], ''],
+        ], true);
+        $latitude = filter_var($latitude, FILTER_VALIDATE_FLOAT);
+        $longitude = filter_var($longitude, FILTER_VALIDATE_FLOAT);
+        if ($latitude === false || $longitude === false || abs($latitude) > 90 || abs($longitude) > 180) {
+            return app('json')->fail('经纬度参数错误');
+        }
+        $url = Map::location($latitude, $longitude, mb_substr($name, 0, 100), mb_substr($address, 0, 255));
+        return app('json')->success(['url' => $url]);
     }
 
     /**
@@ -1214,7 +1237,7 @@ class PublicController
         } else {
             $subscribe = true;
         }
-        $tengxun_map_key = sys_config('tengxun_map_key');
+        $tengxun_map_key = Map::legacyClientKey();
         $site_name = sys_config('site_name');
         return app('json')->success(compact('info', 'likeInfo', 'subscribe', 'tengxun_map_key', 'site_name'));
     }

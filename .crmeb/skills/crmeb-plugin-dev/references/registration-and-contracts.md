@@ -55,7 +55,14 @@ return [
 
 事件使用业务字符串 key 和明确载荷。监听器为代理查询返回数据时，参考 agent/channel 代理监听器定义白名单和稳定请求/响应结构。扩展共享数据时，只按引用传递有意开放的字段，并写入带命名空间的扩展 key。
 
-监听器必须能处理模块的可选状态。除非事件属于必需校验步骤，否则不能因扩展异常让无关核心请求直接失败。
+### 事件异常验证步骤
+
+先对照 [事件规范 §2.4](../../../rules/事件规范.md)、[日志与异常规范第四节](../../../rules/日志与异常规范.md) 和 [SafeEvent](../../../../backend/crmeb/utils/SafeEvent.php)，从事件名和监听器类名两处确认实际隔离范围，再在隔离环境验证。
+
+1. **旁路失败**。上例 `OrderPaySuccess` 和 `OrderPaidListener` 都未命中自动隔离。若职责是营销赠奖，在监听器边界捕获赠奖失败，记录插件 key、事件、业务标识和脱敏错误，跳过本次赠奖。普通广播用 `void` 或返回 `null`，返回 `false` 会停止后续监听器。令赠奖服务抛异常，检查支付结果不变、同一事件的下一监听器仍执行且日志可追踪。不要依赖支付广播外层捕获来保证同一事件继续分发。
+2. **框架隔离**。对已列入安全清单的事件或承担通知、展示职责的 `*NoticeListener`、`*ExtendListener`，模拟故障并核对框架隔离日志、主响应和后续监听器。修改共享载荷前先在局部构造完整结果，避免失败后留下半份数据。
+3. **关键失败**。对购买资格、扣库存、资金流水等关键步骤，模拟校验不通过或事务内写入失败，检查调用方收到错误、非法操作被阻止、应回滚的数据未提交。将附带的通知与关键写入分别验证。
+4. **启动与任务**。检查 `App::register()`、`boot()` 和定时任务的可选依赖。模拟不可用，确认插件记录错误并跳过受影响能力，站点、其他插件和其他任务仍可运行。
 
 ## 路由与控制器
 
@@ -91,8 +98,8 @@ Admin 路由组通常包含跨域、admin token、角色和日志中间件。用
    $app->make(CrontabTaskRegistry::class)->register('signRemind', SignRemindTask::class);
    ```
 
-3. 需要被调度的任务必须在 `system_crontab` 表有一条记录（`mark` 与注册标识一致、周期 `type`、`is_open=1`），由 Installer `seed()` 幂等写入，卸载时清理；缺失记录时任务不会被 timer 进程加载。
-4. `CrontabRunServices::run()` 按 mark 优先分发注册中心任务，同名 mark 可接管系统本地方法（如 `product/normal` 的 `NormalOrderCancelTask` 接管 `orderCancel`）；接管前确认原种子记录的 mark 保持不变。
+3. 核对 `system_crontab` 调度记录的 mark、周期和启用状态。在 Installer 中通过宿主公开服务管理本插件记录，核对 `SystemCrontabServices::saveTimer()` 的参数与 mark 支持，卸载时按归属确认 ID 后调用 `delTimer()`。
+4. `CrontabRunServices::run()` 优先分发注册中心任务。为插件选唯一 mark，检查是否与系统或其他插件冲突，避免接管同名任务。
 
 执行环境约束（真源 `backend/crmeb/crontab/` 与 `backend/app/services/system/crontab/`）：任务经 `pcntl_fork` 派发到独立子进程执行；同一 mark 上一次未结束时跳过本次触发；单任务最长 600 秒超时强制终止；并发子进程上限 5。`handle()` 必须幂等、可安全重入，内部捕获业务异常并按 `log.timer_log` 开关写日志。无法常驻 timer 进程的部署环境存在 `crontabApiRun()` API 兜底链路，行为要求相同。
 
@@ -102,7 +109,7 @@ Admin 路由组通常包含跨域、admin token、角色和日志中间件。用
 - Uni-app 订单页面消费 Adapter 生成的语义状态、按钮、`page_config.sections` 和 extensions。
 - 商品详情消费后端 `display_sections` 以及通用商品/SKU 字段。
 
-新增产品类型或交易模式时，优先向现有前端契约添加数据，不修改核心前端。只有现有组件体系无法表达全新交互时才添加前端基础组件。
+现有数据契约无法表达的交互，使用插件自有页面与局部组件，按 [自有 H5 接入](webview-plugin.md) 验证入口。
 
 ## 领域验证
 

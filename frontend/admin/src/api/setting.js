@@ -362,9 +362,9 @@ export function storeApi() {
 }
 
 /**
- * @description 门店设置 获取地图key
+ * @description 获取门店地图选点配置，message_origins 为驱动声明的额外可信回传来源
  */
-export function keyApi() {
+export function mapPickerApi() {
   return request({
     url: 'merchant/store/address',
     method: 'GET',

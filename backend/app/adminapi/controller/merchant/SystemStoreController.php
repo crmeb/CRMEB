@@ -11,6 +11,7 @@
 namespace app\adminapi\controller\merchant;
 
 use think\facade\App;
+use crmeb\services\map\Map;
 use app\adminapi\controller\AuthController;
 use app\services\system\store\SystemStoreServices;
 
@@ -88,9 +89,12 @@ class SystemStoreController extends AuthController
      */
     public function selectAddress()
     {
-        $key = sys_config('tengxun_map_key');
-        if (!$key) return app('json')->fail('请配置腾讯地图KEY');
-        return app('json')->success(compact('key'));
+        $picker = Map::picker();
+        if (!$picker) {
+            return app('json')->fail('暂无可用的地图选点服务，可手动输入经纬度');
+        }
+        $picker['key'] = Map::legacyClientKey();
+        return app('json')->success($picker);
     }
 
     /**
@@ -131,12 +135,14 @@ class SystemStoreController extends AuthController
         $this->validate($data, \app\adminapi\validate\merchant\SystemStoreValidate::class, 'save');
 
         $data['address'] = implode(',', $data['address']);
-        $data['latlng'] = explode(',', $data['latlng']);
-        if (!isset($data['latlng'][0]) || !isset($data['latlng'][1])) {
-            return app('json')->fail('请选择门店位置');
+        $coordinates = array_map('trim', explode(',', $data['latlng']));
+        $latitude = filter_var($coordinates[0] ?? '', FILTER_VALIDATE_FLOAT);
+        $longitude = filter_var($coordinates[1] ?? '', FILTER_VALIDATE_FLOAT);
+        if (count($coordinates) !== 2 || $latitude === false || $longitude === false
+            || abs($latitude) > 90 || abs($longitude) > 180) {
+            return app('json')->fail('请输入有效的门店经纬度');
         }
-        $data['latitude'] = $data['latlng'][0];
-        $data['longitude'] = $data['latlng'][1];
+        [$data['latitude'], $data['longitude']] = $coordinates;
         $data['day_time'] = implode(' - ', $data['day_time']);
         unset($data['latlng']);
         if ($data['image'] && strstr($data['image'], 'http') === false) {

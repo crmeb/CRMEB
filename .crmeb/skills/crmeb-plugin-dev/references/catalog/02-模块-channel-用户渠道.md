@@ -196,7 +196,7 @@ return [
 ## 12. 逐步落地（新端渠道）
 
 1. 确定 **Form-type**（或等价检测规则）与 **plugin key**（建议 `channel/{client}`）。  
-2. 复制 **wechat_mini** 或 **h5** 骨架。  
+2. 参考 **wechat_mini** 或 **h5** 的契约建立自有模块。
 3. 实现 `App::detect`、`getFormType`、支付所需 `getOpenid`（若适用）。  
 4. 实现 `sdk/` 最小登录链路。  
 5. `event.php`：至少 `ChannelServiceProxy` 白名单。  

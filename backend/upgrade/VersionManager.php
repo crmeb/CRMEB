@@ -128,7 +128,12 @@ class VersionManager
     public function getLatestVersion(): array
     {
         $versions = $this->getAllVersions();
-        return end($versions) ?: [];
+        $latest = end($versions) ?: [];
+        $currentCode = $this->getCurrentVersionCode();
+        if (($latest['code'] ?? 0) < $currentCode) {
+            return ['version' => $this->getCurrentVersionName(), 'code' => $currentCode];
+        }
+        return $latest;
     }
 
     /**

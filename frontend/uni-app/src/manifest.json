@@ -228,13 +228,6 @@
             "base" : ""
         },
         "domain" : "",
-        "sdkConfigs" : {
-            "maps" : {
-                "qqmap" : {
-                    "key" : "NO7BZ-APDKP-UCBD7-VT7CX-R5UZK-JBF2W"
-                }
-            }
-        },
         "optimization" : {
             "treeShaking" : {
                 "enable" : true

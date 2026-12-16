@@ -96,6 +96,7 @@
 </template>
 
 <script setup>
+import { openMapLocation } from '@/utils/mapLocation.js';
 /**
  * 门店/场馆卡组件
  * 接收 PageDesign 透传的同类型 sections 数组，默认展示第一个门店
@@ -255,7 +256,7 @@ function onSelect(idx) {
 }
 /**
  * 打开地图导航
- * 经纬度存在时调用 uni.openLocation，否则提示
+ * 经纬度存在时打开地图，否则提示
  */
 function onNavigate(section) {
   const data = (section && section.data) || {};
@@ -265,7 +266,7 @@ function onNavigate(section) {
       icon: "none",
     });
   }
-  uni.openLocation({
+  openMapLocation({
     latitude: parseFloat(data.lat),
     longitude: parseFloat(data.lng),
     name: data.name || "",

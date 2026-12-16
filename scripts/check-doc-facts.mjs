@@ -231,7 +231,7 @@ const DOC_FACTS = [
   },
   {
     file: 'README.md',
-    regex: /(\d+) 条开发规则、(\d+) 个开发技能与 (\d+) 个专项子智能体/,
+    regex: /(\d+) development rules, (\d+) development skills, and (\d+) specialized sub-agents/,
     checks: ['assets.rules', 'assets.skills', 'assets.agents'],
   },
   {

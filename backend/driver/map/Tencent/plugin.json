@@ -1,0 +1,31 @@
+{
+    "key": "tencent",
+    "name": "腾讯地图",
+    "description": "门店地图选点和 H5 位置查看",
+    "version": "1.0.0",
+    "author": "CRMEB",
+    "type": "driver",
+    "path": "driver/map/Tencent",
+    "default_install": true,
+    "require": { "crmeb": "^8.0", "php": "^8.2" },
+    "driver": {
+        "driver_key": "tencent",
+        "name": "腾讯地图",
+        "is_builtin": true,
+        "sort": 100,
+        "capabilities": ["picker", "location"],
+        "config_fields": [
+            {
+                "field": "key",
+                "label": "腾讯地图 Key",
+                "type": "text",
+                "required": true,
+                "default": ""
+            }
+        ],
+        "help_doc": {
+            "title": "腾讯位置服务",
+            "link": "https://lbs.qq.com/"
+        }
+    }
+}

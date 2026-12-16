@@ -17,7 +17,6 @@ INSERT INTO `eb_system_config` (`id`, `menu_name`, `type`, `input_type`, `config
 (123, 'yihaotong_appid', 'text', 'input', 18, '', 1, '', 0, 0, '\"\"', 'AppId', '一号通账号内创建应用的AppId', 10, 1, 0, 0, 0),
 (137, 'yihaotong_appsecret', 'text', 'input', 18, '', 1, '', 0, 0, '\"\"', 'AppSecret', '一号通账号内创建应用的AppSecret', 9, 1, 0, 0, 0),
 (138, 'h5_avatar', 'upload', 'input', 105, '', 1, '', 0, 0, '\"\\/statics\\/system_images\\/default_avatar.jpeg\"', '用户默认头像', '用户默认头像，后台添加用户以及用户登录的默认头像显示，尺寸(80*80)', 100, 1, 0, 0, 0),
-(142, 'tengxun_map_key', 'text', 'input', 124, '', 1, '', 0, 0, '\"SMJBZ-WCHK4-ZPZUA-DSIXI-XDDVQ-XWFX7\"', '腾讯地图KEY', '腾讯地图KEY，申请地址：https://lbs.qq.com', 77, 1, 0, 0, 0),
 (143, 'store_self_mention', 'radio', 'input', 119, '1=>开启\n0=>关闭', 1, '', 0, 0, '\"0\"', '开启到店自提', '开启后下单页面支持到店自提，需要在设置->发货设置->提货点设置中添加提货点，关闭则隐藏此功能', 95, 1, 0, 0, 0),
 (168, 'site_logo_square', 'upload', 'input', 122, '', 1, '', 0, 0, '\"\\/statics\\/system_images\\/admin_logo_small.png\"', '后台小LOGO', '后台菜单缩进小LOGO，尺寸180*180', 90, 1, 0, 0, 0),
 (171, 'login_logo', 'upload', 'input', 122, '', 1, '', 0, 0, '\"\\/statics\\/system_images\\/admin_login_logo.png\"', '后台登录页LOGO', '后台登录页LOGO，建议尺寸270x75', 93, 1, 0, 0, 0),

@@ -152,9 +152,9 @@
 </template>
 
 <script setup>
+import { openMapLocation } from '@/utils/mapLocation.js';
 import { ref, reactive, computed, watch } from 'vue';
 import i18n from '@/utils/lang.js';
-import wechat from '@/libs/wechat';
 
 defineOptions({ name: 'DeliverySection' });
 
@@ -275,23 +275,11 @@ function call(phone) {
 /** 打开地图导航 */
 function openLocation(store) {
   if (!store.latitude || !store.longitude) return;
-  // #ifdef H5
-  if (wechat && wechat.isWeixin()) {
-    wechat.seeLocation({
-      latitude: Number(store.latitude),
-      longitude: Number(store.longitude),
-      name: store.name,
-      scale: 13,
-      address: store.address + (store.detailed_address ? '-' + store.detailed_address : ''),
-    });
-    return;
-  }
-  // #endif
-  uni.openLocation({
+  openMapLocation({
     latitude: Number(store.latitude),
     longitude: Number(store.longitude),
     name: store.name,
-    address: store.address + (store.detailed_address ? '-' + store.detailed_address : ''),
+    address: [store.address, store.detailed_address].filter(Boolean).join(' '),
   });
 }
 /** 打开预约时间底部弹窗 */

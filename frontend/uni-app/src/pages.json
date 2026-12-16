@@ -1304,6 +1304,13 @@
 						}
 					}
 				}, {
+					// #ifdef H5
+					"path": "map_location/index",
+					"style": {
+						"navigationBarTitleText": "查看位置"
+					}
+				}, {
+					// #endif
 					"path": "web_view/index",
 					"style": {
 						"navigationBarTitleText": "",

@@ -48,6 +48,8 @@ Canonical ID 用于避免相同 key 冲突：
 
 ## DIY 组件声明
 
+先确认目标宿主能加载相应组件。清单只控制可用性，缺少加载入口时改用已有组件配装修链接跳转到 [插件自有 H5](webview-plugin.md)。
+
 插件通过清单的 `diy.components` 声明自己提供的 DIY 装修组件，该清单是组件可用性判定的**唯一真源**：后端结合模块安装/启用状态计算可用性（[DiyComponentServices.php](../../../../backend/app/services/diy/DiyComponentServices.php)），按消费方向输出两种口径：
 
 - **管理端编辑器**：`diy/component_status` 下发**可用组件白名单**（仅含已安装且已启用模块声明的组件）。管理端组件源码须在 `defineOptions` 带 `pluginComponent: true` 标记声明插件归属，编辑器对标记组件按白名单放行——插件代码被裁剪、未安装或未启用时组件一律隐藏、画布已存在节点渲染占位（节点保留，保存不丢失，插件重新启用后自动恢复）；不带标记的组件视为核心组件恒显示
@@ -112,10 +114,10 @@ protected function cleanData(): int
 
 - 页面路径必须是端上真实可打开的路径。已经写在 `frontend/uni-app/src/pages.json` 里的存量页面（如积分商城 `pages/points_mall`、秒杀 `/pages/activity/goods_seckill/index`）保持原路径。新建插件页的路径来自 `pages-modules` 扫描结果，形如 `/pages-modules/<标识>/index`，磁盘上的 `pages.json` 不含这些路径；放入后的跳转与装修用法见 [uniapp-pages.md](uniapp-pages.md)。详情页 `param` 以页面 `onLoad` 实际读取的参数为准。
 - 新建插件独立页挂在一级分类「插件页面」下，用 `ensurePluginPageCategory('本插件名')` 建子分类，卸载用 `cleanPluginPageLinks()`。子分类名即清理边界，不要和其他插件重名。已经挂在「商城页面 / 营销链接」下的存量活动链接（秒杀、砍价、拼团、积分、抽奖、分销等）保持原位。上面的秒杀示例只说明这组存量分类，新页面不要再写进「营销链接」。webview 模式的 `url` 写壳页面地址，不直接写 `pages-modules` 路径，见 [webview-plugin.md](webview-plugin.md)。
-- `seedPageLinks()` 按 url 全局查重：旧站点预置在共享分类（如"个人中心链接"）下的插件链接不会重复插入，因此这类链接直接写在插件自己的链接配置里即可（如砍价记录、我的推广），卸载时同样按 url 清理。
+- `seedPageLinks()` 按 URL 全局查重。遇到同名链接时先核实归属，不能因跳过插入就把已有链接纳入卸载清单。
 - `cleanPageLinks()` 按 url 白名单删除链接；独有分类仅在分类下已无链接时删除，避免误删商家在插件分类下自建的链接。
 - 基类 `onEnable()` 默认幂等补跑 `seed()`：存量站点升级新增链接数据时，对已安装插件执行一次禁用/启用即可落库，无需重装。
-- 禁止绕过辅助方法直接写 `INSERT INTO eb_page_link` 而无对应清理；禁止把插件专属分类/链接预置进核心安装 SQL。
+- 对照 [插件开发规范第三节](../../../rules/插件开发规范.md) 核对链接种子和清理范围，检查是否存在绕过辅助方法的 SQL。
 
 ## 路径与类型映射
 
@@ -194,18 +196,18 @@ canonical ID 自动生成，也可以在声明中通过 `key` 指定插件内局
 
 ## 系统配置项种子（system_config）
 
-模块需要全局开关/参数（后台「系统配置 → 某页签」）时，由 Installer 自建 `system_config_tab` 分类并写入 `system_config` 行（正确范例：`modules/service/mcp/Installer.php` 的 `mcp_enabled`；反面案例：`modules/aiagent/Installer.php` 的 `seedTaskConfig()` 曾写错已修复）。字段语义：
+新增插件开关优先放在自有配置表，驱动参数走清单。涉及系统配置时先核对 [插件开发规范第三节](../../../rules/插件开发规范.md) 和宿主公开写入契约。`seed()` 是调用入口，不能据此推断可以直接写 `system_config_tab` 或 `system_config`。核对已有配置项时关注以下字段。
 
 - `type` 是**控件类型**，`SystemConfigServices::createForm()` 按它 `switch` 分发渲染，合法值：`text` / `radio` / `textarea` / `checkbox` / `select` / `switch` / `upload`；`text` 控件再按 `input_type`（`input` / `number`）区分输入框形态。
 - `info` 是表单标签，`desc` 是说明文案；`parameter` 是选项映射，每行 `值=>标签`（如 `"0=>关闭\n1=>开启"`），radio/checkbox/select 必填。
 - `value` 存 JSON 可解析串：radio 存 `0`/`1`、文本存 JSON 字符串；`json_decode` 后供表单回显与 `sys_config()` 运行时判定。
-- 运行时读取走 `sys_config()`，带缓存键 `system_config_<menu_name>`；直接改数据库后必须清缓存（后台保存任意配置会触发 `CacheService::clear()`）。
+- 运行时通过 `sys_config()` 读取，缓存键为 `system_config_<menu_name>`。
 
 > 高频踩坑：把 `type` 写成中文说明（如「允许内网 AI 服务地址」）而非控件类型时，`createForm` 的 `switch` 无匹配分支，该页签渲染**空白表单且无任何报错**——配置项在界面上不可见、保存自然无效，极易误判为「写入有问题」。新增配置种子后，必须实际打开对应配置页签确认字段渲染与回显，再联调业务判定逻辑（如 `sys_config('xxx') === 1`）。
 
 ## 与默认安装 SQL 去重
 
-Installer 中凡涉及写库操作（建表、种子、菜单、配置项），必须确保系统默认安装 SQL 中没有重复数据：系统功能模块转为插件后，其默认数据应从 `backend/public/install/` 的 `crmeb_table.sql`（表结构）与 `crmeb_data.sql`（初始数据、菜单、配置）中删除，以 Installer 为唯一来源，保证安装幂等、卸载干净。
+只读检索默认安装 SQL，区分系统已有资源和本插件负责创建的资源。检查建表、种子、菜单和配置项是否重名，避免重装或卸载误伤现有数据。
 
 检查方法：
 
@@ -219,7 +221,7 @@ grep -n "<menu_name>" crmeb_data.sql
 grep -n "<配置 key>" crmeb_data.sql
 ```
 
-命中默认安装文件的，删除对应记录（建表语句与 INSERT 数据），由 `runMigrate()` / `seed()` / `getMenuConfig()` 统一提供。
+命中后确认归属。可复用的系统能力通过公开契约调用，插件自有资源改用独立名称。无法消除冲突时记录阻塞项，保留核心安装文件原样。
 
 ## 升级包（发布后维护阶段）
 
@@ -235,7 +237,7 @@ upgrades/<from>_to_<to>.php
 
 每个文件返回一个 callable。只要存在迁移脚本，就必须形成从已安装版本到目标版本的完整递增链。纯代码升级可以不提供该目录。
 
-打包内容可以直接以插件根目录为根，也可以有一个仅包含唯一插件根目录的外层目录。包含源码、清单、Installer、迁移文件和必需构建资源；排除 `.env`、运行时/缓存/日志数据、宿主已提供的依赖及无关仓库文件。
+按 [插件开发规范第七节](../../../rules/插件开发规范.md) 核对包根目录、唯一清单、Installer、迁移文件和必需构建资源。检查包内是否夹带核心源码、整站前端产物、其他插件、密钥、运行时文件或无关仓库文件。
 
 ## 生命周期验证
 

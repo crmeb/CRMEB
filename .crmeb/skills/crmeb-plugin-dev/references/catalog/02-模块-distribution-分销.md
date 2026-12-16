@@ -100,7 +100,7 @@ frontend/admin/src/pages/plugin/distribution/
 $app->make(CrontabTaskRegistry::class)->register('distributionUnbind', XxxTask::class);
 ```
 
-并在 Installer `seed()` 写 `system_crontab`，`cleanData()` 按 mark 删除。
+按 [注册与契约](../registration-and-contracts.md) 选择独立 mark，通过公开服务管理本插件的任务记录。
 
 ---
 

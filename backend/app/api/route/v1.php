@@ -50,6 +50,8 @@ Route::group(function () {
 //    Route::get('ali_pay', 'v1.order.StoreOrderController/aliPay')->name('aliPay');
     //查询版权
     Route::get('copyright', [\app\api\controller\v1\PublicController::class, 'copyright'])->option(['real_name' => '申请版权'])->option(['real_name' => '查询版权']);
+    // H5 地图位置
+    Route::get('map/location', [\app\api\controller\v1\PublicController::class, 'mapLocation'])->option(['real_name' => '查看地图位置']);
     //商城基础配置汇总接口
     Route::get('basic_config', [\app\api\controller\v1\PublicController::class, 'getMallBasicConfig'])->option(['real_name' => '商城基础配置汇总接口']);
     // 小程序外链跳转已迁移至 modules/channel/wechat_mini/route/user.php

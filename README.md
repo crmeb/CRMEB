@@ -85,7 +85,7 @@ CRMEB Marketplace: <a href="https://www.crmeb.com/plugin" target="_blank">Plugin
 
 ### 📦 **Modules & Drivers**
 
-Currently 22 modules and 30 drivers. Fresh install defaults to 7 modules (1 required + 6 default) and 15 drivers. Manage them under Admin → Extension Management (physical goods is a protected base module and cannot be uninstalled).
+Currently 7 modules and 16 drivers. Fresh install defaults to 7 modules (1 required + 6 default) and 16 drivers. Manage them under Admin → Extension Management (physical goods is a protected base module and cannot be uninstalled).
 
 **Built-in Modules**
 
@@ -126,7 +126,7 @@ Secondary development:
 8. Form engine: PHP form-builder on the backend, @form-create on the frontend;
 9. Code generation: quickly generate admin menus, pages, and CRUD;
 10. Docs: Chinese project docs under help/docs (overview, architecture, features, DB design, deploy, ops); admin can connect MCP knowledge services (doc/route/schema search);
-11. AI development kit: .crmeb ships AI coding rules, skills, and sub-agents compatible with mainstream AI coding tools.
+11. AI development kit: .crmeb includes 17 development rules, 8 development skills, and 3 specialized sub-agents for mainstream AI coding tools.
 ~~~
 ~~~
 Performance & extensibility:

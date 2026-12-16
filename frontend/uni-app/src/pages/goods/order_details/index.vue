@@ -567,6 +567,7 @@
 </template>
 
 <script setup>
+import { openMapLocation } from '@/utils/mapLocation.js';
 import { ref, computed, nextTick } from 'vue';
 import { onLoad, onShow, onHide, onReady } from '@dcloudio/uni-app';
 // #ifdef MP
@@ -977,7 +978,7 @@ function showMaoLocation() {
 		return util.Tips({
 			title: i18n.t(`缺少经纬度信息无法查看地图`)
 		});
-	uni.openLocation({
+	openMapLocation({
 		latitude: parseFloat(system_store.value.latitude),
 		longitude: parseFloat(system_store.value.longitude),
 		scale: 8,

@@ -13,6 +13,7 @@ namespace app\services\product;
 
 
 use app\dao\product\CenterProductDao;
+use crmeb\services\map\Map;
 use app\Request;
 use crmeb\trade\mode\TradeModeRegistry;
 use app\services\activity\coupon\StoreCouponUserServices;
@@ -879,7 +880,7 @@ class CenterProductServices extends BaseService
         } catch (\Throwable $e) {}
 
         // ========== 12. 配置 ==========
-        $mapKey = sys_config('tengxun_map_key');
+        $mapKey = Map::legacyClientKey();
         $storeSelfMention = (int)(sys_config('store_self_mention') ?? 0);
         $routineContactType = sys_config('routine_contact_type', 0);
 
@@ -2785,7 +2786,7 @@ class CenterProductServices extends BaseService
         } else {
             $data['good_list'] = [];
         }
-        $data['mapKey'] = sys_config('tengxun_map_key');
+        $data['mapKey'] = Map::legacyClientKey();
         $data['store_self_mention'] = (int)sys_config('store_self_mention') ?? 0; //门店自提是否开启
         $data['activity'] = $this->getActivityList($data['storeInfo'], false);
         /** @var StoreCouponIssueServices $couponService */

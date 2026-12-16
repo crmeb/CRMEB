@@ -300,6 +300,7 @@
 	</view>
 </template>
 <script setup>
+	import { openMapLocation } from '@/utils/mapLocation.js';
 	import { ref, reactive, nextTick } from 'vue';
 	import { onLoad, onShow, onUnload } from '@dcloudio/uni-app';
 	import { storeToRefs } from 'pinia';
@@ -1538,30 +1539,14 @@
 		inputTrip.value = true
 		// this.$refs.trip.foucs()
 	}
-	function showMaoLocation(e) {
-		// #ifdef H5
-		if (Auth.isWeixin()) {
-			Auth.seeLocation({
-				latitude: Number(e.latitude),
-				longitude: Number(e.longitude),
-				name: e.name,
-				scale: 13,
-				address: `${e.address}-${e.detailed_address}`,
-			}).then(res => {})
-		} else {
-			// #endif
-			uni.openLocation({
-				latitude: Number(e.latitude),
-				longitude: Number(e.longitude),
-				name: e.name,
-				address: `${e.address}-${e.detailed_address}`,
-				success: function() {
-					Number
-				}
-			});
-			// #ifdef H5
-		}
-		// #endif
+	function showMaoLocation(store) {
+		if (!store.latitude || !store.longitude) return;
+		openMapLocation({
+			latitude: Number(store.latitude),
+			longitude: Number(store.longitude),
+			name: store.name,
+			address: [store.address, store.detailed_address].filter(Boolean).join(' '),
+		});
 	}
 	function call(phone) {
 		uni.makePhoneCall({

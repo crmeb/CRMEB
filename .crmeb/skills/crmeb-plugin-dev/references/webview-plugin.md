@@ -7,7 +7,7 @@
 - 壳页面：`frontend/uni-app/src/pages/annex/plugin_web_view/index.vue`
 - 票据：`POST /api/webview/ticket`、`POST /api/webview/ticket/exchange`
 
-页面目录、`routes.js` 和分包扫描仍按 [uniapp-pages.md](uniapp-pages.md)。本文只写 webview 这条打开方式。清单、安装和卸载的通用约束见 [manifest-and-lifecycle.md](manifest-and-lifecycle.md)。
+独立 H5 用插件自己的页面、请求封装和构建产物，按第 2 节对接票据接口。下文 `pages-modules` 源码结构和 `@/` 导入示例仅适用于已有的 uni-app 开发环境。独立交付时只复用公开接口和 URL 约定，不复制宿主 store、API、主题工具或壳页面。清单与卸载见 [生命周期](manifest-and-lifecycle.md)。
 
 ## 1. 什么时候用
 
@@ -249,7 +249,7 @@ uni.navigateTo({ url: routes.detail });
 之后新增插件：
 
 1. 安装并启用后端插件
-2. 发布包含 `pages-modules/<目录>` 的 H5
+2. 只发布本插件自有 H5 资源，验证 `/pages-modules/<目录>/...` 在已配置的业务域名可访问，检查不会覆盖整站入口或其他插件资源。
 3. 不用重新提交小程序
 
 开发者工具里直接看壳页面时，启动页填：

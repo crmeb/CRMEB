@@ -130,21 +130,6 @@ class AuthWechat {
 		});
 	}
 
-	// 使用微信内置地图查看位置接口；
-	seeLocation(config) {
-		return new Promise((resolve, reject) => {
-			this.wechat().then(wx => {
-				this.toPromise(wx.openLocation, config).then(res => {
-					resolve(res);
-				}).catch(err => {
-					reject(err);
-				});
-			}).catch(err => {
-				reject(err);
-			})
-		});
-	}
-
 	/**
 	 * 微信支付
 	 * @param {Object} config

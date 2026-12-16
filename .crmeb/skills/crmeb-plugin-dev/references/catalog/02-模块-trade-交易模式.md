@@ -61,7 +61,7 @@
 
 ## 3. 推荐参考模块
 
-| 场景 | 复制 | 理由 |
+| 场景 | 参考模块 | 理由 |
 | --- | --- | --- |
 | 活动价 + 下单校验 + 活动 CRUD | `trade/seckill` | Handler 最标准，`SeckillActivityHandler` 清晰 |
 | 复杂生命周期 + 多事件 | `trade/combination` | 过期、成团、退款联动 |
@@ -210,7 +210,7 @@ trade 模块常用事件（以 combination/seckill 为准，新增模式按需�
 - 菜单挂 `core:admin-marketing` 或现役 seckill 同级父级。  
 - **定时任务**：过期关闭、自动取消未付款团单  
   - `App::register` → `CrontabTaskRegistry::register($mark, $class)`  
-  - `seed()` 写 `system_crontab`（`mark` 一致、`is_open=1`）  
+  - 按 [注册与契约](../registration-and-contracts.md) 通过公开服务管理本模块调度记录。
   - `cleanData()` 按 mark 删除  
   - 参考 `marketing/signin` 与 `product/normal` 的 `NormalOrderCancelTask` 接管说明（registration-and-contracts.md 定时任务节）
 
@@ -229,7 +229,7 @@ trade 模块常用事件（以 combination/seckill 为准，新增模式按需�
 ## 12. 逐步落地
 
 1. 定 **modeKey**（英文小写）、**plugin key**（`activity_*`）、是否与 normal 共用订单。  
-2. 复制 **seckill** 骨架，改 Handler 类名与表结构。  
+2. 参考 **seckill** 的契约，定义自有 Handler 与表结构。
 3. 设计活动表 + 参与/库存表，`Installer` 建表。  
 4. 实现 Handler：`getType/getLabel/isMarketingActivity` → `getProductExist` → **`getActivityPrice` + `validateOrder`**。  
 5. `App::register` 注册；`registry:check` 通过。  

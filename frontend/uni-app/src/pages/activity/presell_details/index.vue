@@ -234,6 +234,7 @@
 </template>
 
 <script setup>
+	import { openMapLocation } from '@/utils/mapLocation.js';
 	import {
 		getPresellProductDetail,
 		getProductCode,
@@ -716,7 +717,7 @@
 			return util.Tips({
 				title: i18n.t(`缺少经纬度信息无法查看地图`)
 			});
-		uni.openLocation({
+		openMapLocation({
 			latitude: parseFloat(systemStore.value.latitude),
 			longitude: parseFloat(systemStore.value.longitude),
 			scale: 8,

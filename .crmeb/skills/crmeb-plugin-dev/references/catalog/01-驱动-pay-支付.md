@@ -8,13 +8,13 @@
 
 ## 1. 开工前必须告诉用户
 
-支付是 10 类驱动里**不能纯插件闭环**的类型。以下三处在核心，仅交付 `driver/pay/` 目录做不完，开工前说明并确认处理方式：
+按 [总览第 2 节](00-总览-类型路由与边界.md) 先检查新渠道能否在目标版本独立接入，逐一确认以下三处。
 
-1. **渠道行**：后台「支付方式」读 `eb_pay_channel`。`ManifestDriverInstaller` 只写 `eb_driver`，**不会**自动插入渠道行；`PayChannelServices` 也无「新增渠道」接口。插件不能直接改系统表 DDL。可选：用户同意改安装 SQL `backend/public/install/data/pay_channel_data.sql`；或在驱动包内提供 `Installer.php` 在 `runMigrate()` 幂等 INSERT（需用户授权写系统表数据，仍不走 app 改代码）。
-2. **服务端分支**：`app/services/pay/PayServices.php` 的 `pay()` / `refund()` 对 `weixin`、`weixin_v3`、`alipay`、`allinpay` 有特殊参数。新 `channel_key` 若需 openid 规则、退款号规则，可能要改这里（零侵入边界例外，须用户同意）。
-3. **收银台**：`frontend/uni-app/src/components/payment/index.vue` 按 `channel_key` `switch`，无 `default`。新渠道须补分支，否则 `{ status, payInfo }` 返回了也调不起。
+1. **渠道行**。后台支付方式读取 `eb_pay_channel`。通用驱动安装器不会自动创建渠道，`PayChannelServices` 没有新增渠道接口。
+2. **服务端分支**。`PayServices::pay()` 和 `refund()` 为部分渠道处理特殊参数。检查新渠道的 openid、退款号等能否通过现有契约传递。
+3. **收银台**。核对 `frontend/uni-app/src/components/payment/index.vue` 已支持的支付类型。收到 `payInfo` 仍可能无法调起支付。
 
-只写驱动时：交付驱动目录 + 交付说明列出上述待办。
+任一环节缺失时，标明完整支付接入受阻。只完成驱动协议时，单独报告已验证的方法和未支持的端。
 
 ---
 
@@ -24,7 +24,7 @@
 backend/driver/pay/{Dir}/
 ├── plugin.json
 ├── Driver.php          # namespace driver\pay\{Dir}; class Driver extends BasePay implements PayInterface
-├── Installer.php       # 可选：插 eb_pay_channel 行、自有表
+├── Installer.php       # 可选，仅管理自有表等插件资源
 └── extend/             # 可选 SDK，命名空间 driver\pay\{Dir}\extend\...
 ```
 
@@ -154,18 +154,9 @@ public function handleNotify(string $type = '')
 
 ---
 
-## 7. eb_pay_channel 渠道行（Installer 思路）
+## 7. 渠道行与驱动的对应关系
 
-支付方式页列表来自 **已有** `eb_pay_channel` 行。仅装驱动不会出现新支付方式。
-
-驱动包可选 `Installer.php`：
-
-- `getKey()` → `driver:pay:{driver_key}`  
-- `getType()` → `driver`  
-- `runMigrate()`：若不存在则 INSERT 一行（`channel_key`、`channel_name`、`driver`=**目录名** `YourPay`、`config_fields` 空数组或默认 schema）  
-- `rollbackMigrate()`：按 `channel_key` 删除（仅卸载驱动时，生产慎用）
-
-`driver` 列存**目录名**，不是 FQCN。骨架参照 `backend/driver/sms/yunxin/Installer.php`。
+只读核对现有 `eb_pay_channel` 的 `channel_key`、`driver` 及平台配置。`driver` 列存目录名。缺少渠道时按第 1 节判定，安装和卸载均不得直接增删渠道行。
 
 ---
 
@@ -174,8 +165,8 @@ public function handleNotify(string $type = '')
 三层对齐缺一会「后台能配、端上调不起」：
 
 1. `supported_platforms` + `eb_pay_channel_platform` 各端开关与 `pay_type`  
-2. `pay_type_map` 默认 pay_type  
-3. `pay_status_type` → 接口 `status`；收银台仍要 **switch(channel_key)** 分支
+2. 核对 `pay_type_map` 的默认 `pay_type`。
+3. 核对 `pay_status_type` 对应的接口 `status` 与收银台已有的支付类型分支。
 
 `PayCredentialService::getCredentials($uid, $channelKey)` 读 `required_credentials`，反射调用对应 **channel** 模块 `App::getOpenid($uid)`（见 [02-模块-channel](02-模块-channel-用户渠道.md)）。
 
@@ -184,12 +175,12 @@ public function handleNotify(string $type = '')
 ## 9. 逐步落地（新 pay 驱动）
 
 1. 定 `driver_key`、`channel_key`、目录名 `Str::studly(driver_key)`。  
-2. 复制 `AliPay` 或 `AllinPay` 改 namespace。  
+2. 参考 `AliPay` 或 `AllinPay` 的接口签名，实现独立命名空间的驱动。
 3. 写 `plugin.json`（六方法能力 + config_fields）。  
 4. 实现 `Driver` 六方法 + `PayChannelConfig::get`。  
-5. （可选）`Installer` 插 `eb_pay_channel` 行。  
+5. 复核第 7 节渠道与驱动的对应关系。
 6. 后台安装驱动 → 启用 → 填配置 → `php think pay:clear-cache`。  
-7. 与用户确认 core 三处（§1）处理方案。  
+7. 对照第 1 节确认当前版本可联调的支付端。
 8. 沙箱：拉起支付 → 回调 → 退款 → `queryRefund`。  
 9. `php think plugin:manifest-check`；打包 `driver/pay/{Dir}/` → `.plugin-packages/`。
 
@@ -220,7 +211,7 @@ public function handleNotify(string $type = '')
 | scan 看不到驱动 | 未安装/未启用/owner_plugin_id 过滤 |
 | 支付方式页没有 | 缺 `eb_pay_channel` 行 |
 | `Driver not supported` | 目录名与 studly(driver_key) |
-| 有 payInfo 端上无反应 | 补 `payment/index.vue` switch |
+| 有 payInfo 端上无反应 | 核对收银台支持范围，缺失时标注该端暂不支持 |
 | 回调 200 但订单未付 | 未走 Notify；out_trade_no 不一致 |
 | 改配置不生效 | `php think pay:clear-cache` |
 | 退款渠道不一致 | 用支付记录里的 channel_key |
@@ -275,7 +266,7 @@ public function handleNotify(string $type = '')
 cd backend
 php -l driver/pay/YourPay/Driver.php
 php think plugin:manifest-check
-php think pay:clear-cache          # 改 eb_pay_channel 后
+php think pay:clear-cache          # 后台调整支付配置后
 php -r 'require "vendor/autoload.php"; (new think\App(getcwd()."/"))->initialize();
   foreach (crmeb\services\driver\DriverRegistry::scan("pay") as $k=>$d)
     echo $k, " status=", $d["status"], PHP_EOL;'
@@ -285,4 +276,4 @@ php -r 'require "vendor/autoload.php"; (new think\App(getcwd()."/"))->initialize
 
 ## 17. 小结
 
-支付二开稳态 = **安装写 eb_driver** + **PayChannelConfig 自取配置** + **补 eb_pay_channel 行与收银台分支** + **Notify 闭环**。驱动只负责第三方协议，业务结果由既有 `NotifyListener` 完成。
+支付驱动只负责第三方协议。分别核验驱动发现、已有渠道配置、各端收银台和 `NotifyListener` 回调，按实测范围交付。

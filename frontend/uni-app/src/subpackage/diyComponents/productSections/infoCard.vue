@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import { openMapLocation } from '@/utils/mapLocation.js';
 /**
  * 万能信息卡组件
  * 接收 PageDesign 透传的同类型 sections 数组，按 section.title 分组渲染
@@ -106,7 +107,7 @@ function onItemTap(item) {
   if (!item.action) return;
   const action = item.action;
   if (action.type === "map" && action.lat && action.lng) {
-    uni.openLocation({
+    openMapLocation({
       latitude: parseFloat(action.lat),
       longitude: parseFloat(action.lng),
       name: action.name || "",

@@ -1,1 +1,0 @@
-import{Id as e,Nu as t,ju as n}from"./common-CgqPiLZU.js";t();var r=n(`keepAliveNames`,()=>{let t=e([]);function n(e){t.value=e}async function r(e){n(e)}return{keepAliveNames:t,getCacheKeepAlive:n,setCacheKeepAlive:r}},{persist:!0});export{r as t};

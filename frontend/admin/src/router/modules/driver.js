@@ -92,6 +92,15 @@ export default {
       component: () => import('@/pages/driver/smsDriver/index'),
     },
     {
+      path: 'map',
+      name: `${pre}map`,
+      meta: {
+        auth: ['driver-map'],
+        title: '地图驱动',
+      },
+      component: () => import('@/pages/driver/map/index'),
+    },
+    {
       path: 'botDriver/index',
       name: `${pre}botDriver`,
       meta: {

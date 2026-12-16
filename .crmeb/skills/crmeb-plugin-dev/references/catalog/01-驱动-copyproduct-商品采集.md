@@ -21,7 +21,7 @@ copyproduct 是少数**可零侵入接入**的类型：`CopyProductServices::inv
 | 平台列表 | 后台展示可读 `plugin.json` 的 `platforms`；`Copy99api` 等也在 `getPlatforms()` 返回 |
 | 管理端入口 | `CopyProductController` 部分接口仍直接调 `Serve`（一号通账户信息），与采集驱动并行 |
 
-若新驱动要替换一号通成为默认，只需在后台启用并关闭其他 copyproduct 驱动；不必改 `invokeCopyDriver`（除非新 key 也要走全局账号）。
+通过后台启用独立采集驱动，核对互斥状态与自有账号配置。已有驱动的全局账号分支不适用于新 key。
 
 ## 3. 文件清单
 
@@ -43,7 +43,7 @@ backend/driver/copyproduct/{Dir}/
 | `Copy99api/` | `copy99api` | 多平台 API Key |
 | `Yihaotong/` | `yihaotong` | 官方一号通，需开通采集 |
 
-**推荐照抄**：`Copy99api/`（纯 `config_fields`、返回结构与业务对齐完整）。
+**接口参考**：`Copy99api/` 的 `config_fields` 与返回结构。
 
 ## 4. plugin.json
 
@@ -197,7 +197,7 @@ app()->make($class, [$config])->copy($url);
 ## 8. 逐步开发流程
 
 1. 定 `driver_key`（蛇形）与 `{Dir}`（Studly）。
-2. 复制 `Copy99api`，改 API 端点与 `parseLink()`。
+2. 在自有驱动实现 API 调用和 `parseLink()`。
 3. 编写 `plugin.json`：`platforms` + `capabilities` + `config_fields`。
 4. 保证 `getPlatforms()` / `getCapabilities()` 与 manifest 一致。
 5. 静态检查；安装；后台**启用**并关闭其他采集驱动（若需切换）。
@@ -253,7 +253,7 @@ zip -r ../.plugin-packages/driver-copyproduct-your_copy-1.0.0.zip driver/copypro
 | `CopyProductController` 账户/开通 | 常调 `Serve` + `yihaotong_config()`，与是否启用 99API 无关 |
 | 复制成功后保存商品 | `CenterProductServices` 等，非驱动职责 |
 
-二开采集驱动一般无需改 Controller；仅当新平台需额外 OAuth 参数时才考虑扩展接口（改 app）。
+新平台若需额外 OAuth 参数，先核对 `config_fields` 和现有调用契约。缺少传参入口时按总览第 2 节处理。
 
 ## 15. 缓存与限流建议
 

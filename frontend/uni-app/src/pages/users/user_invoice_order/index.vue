@@ -540,6 +540,7 @@
 </style>
 
 <script setup>
+import { openMapLocation } from '@/utils/mapLocation.js';
 import { ref } from 'vue';
 import { onLoad, onShow, onHide, onReady } from '@dcloudio/uni-app';
 import { storeToRefs } from 'pinia';
@@ -671,7 +672,7 @@ function showMaoLocation() {
 	if (!system_store.value.latitude || !system_store.value.longitude) return util.Tips({
 		title: i18n.t(`缺少经纬度信息无法查看地图！`)
 	});
-	uni.openLocation({
+	openMapLocation({
 		latitude: parseFloat(system_store.value.latitude),
 		longitude: parseFloat(system_store.value.longitude),
 		scale: 8,

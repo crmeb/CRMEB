@@ -22,9 +22,9 @@
 | `crmeb\services\invoice\Invoice::getDefaultDriver()` | 固定返回 `'yihaotong'` |
 | `Invoice::invokeClass()` | 始终 `new AccessTokenServeService($config['yihaotong_appid'], $config['yihaotong_appsecret'])` |
 
-新驱动要实际上线，需用户同意至少：调用方改为按 `eb_driver` 启用项实例化 `Invoice`、或传入正确 `driver_key` 与配置；门面层若新服务商不用一号通 Token，还要改 `invokeClass()` 构造方式。
+先查调用方选择的 `driver_key`、传入配置和 `Invoice::invokeClass()` 的 Token 构造方式。固定使用一号通的路径无法自动切换到其他厂商。
 
-只交付驱动目录时，须在交付说明中列出上述核心待办。
+交付时区分驱动接口验证结果与业务开票支持范围。
 
 ## 3. 文件清单
 
@@ -83,7 +83,7 @@ backend/driver/invoice/{Dir}/
         ],
         "help_doc": {
             "title": "配置说明",
-            "steps": ["开通电子发票资质", "填写密钥", "（若未改核心）仅作备用驱动"],
+            "steps": ["开通电子发票资质", "填写密钥", "核对当前版本支持的开票渠道"],
             "link": ""
         }
     }
@@ -165,12 +165,12 @@ class Driver extends BaseInvoice
 ## 8. 逐步开发流程
 
 1. 定 `driver_key` 与目录名 `{Dir}`。
-2. 复制 `Yihaotong/Driver.php`，替换 API 路径与签名。
-3. 若服务商不用一号通 Token：在 `initialize()` 内自建客户端；**同时**规划核心改造 `Invoice::invokeClass()`（需用户授权）。
+2. 按服务商协议实现自有 `Driver.php` 的请求与签名。
+3. 若服务商不用一号通 Token，核对门面能否构造该驱动，再在 `initialize()` 内初始化客户端。
 4. 编写 `plugin.json`，`config_fields` 与 `initialize()` 读取字段一致。
 5. 静态检查、后台安装驱动。
-6. **未改核心**：仅验证 `DriverRegistry::scan('invoice')` 与手动 `app()->make(Invoice::class, [$driverKey, ...])` 实验（可能因 Token 构造失败）。
-7. **已改核心**：切换启用驱动，走完整开票/红冲回归。
+6. 验证 `DriverRegistry::scan('invoice')` 和门面实例化，记录实际选中的驱动。
+7. 仅在已有选用入口时验证完整开票和红冲流程，否则标注业务接入受阻。
 
 ## 9. 参考实现
 
@@ -193,8 +193,7 @@ zip -r ../.plugin-packages/driver-invoice-your_invoice-1.0.0.zip driver/invoice/
 - [ ] `invoiceIssuance` / `redInvoiceIssuance` 返回含 `status` 字段，成功为 200
 - [ ] 红冲参数使用 `invoiceNum` 键名
 - [ ] 清单无真实密钥
-- [ ] **核心已改**：启用新驱动后自动开票写入 `invoice_num`
-- [ ] **核心未改**：行为仍为 yihaotong（符合预期说明）
+- [ ] 核对实际发起开票的服务商与 `invoice_num`。若仍走默认一号通，不能将新驱动标为已接入。
 
 ## 12. 常见失败现象
 
@@ -209,7 +208,7 @@ zip -r ../.plugin-packages/driver-invoice-your_invoice-1.0.0.zip driver/invoice/
 
 ## 13. 与其他一号通能力
 
-短信、面单、采集、物流查询均可共用 `yihaotong_appid`/`secret`；发票驱动 `initialize()` 与它们相同，从 `sys_config` 读取。独立发票服务商应使用 `eb_driver.config_fields`，并在核心改造后由 `buildDriverConfig` 类逻辑传入驱动。
+一号通读取平台账号。独立服务商使用自有驱动 `config_fields`，核对调用方能否按原有契约传入配置。
 
 ## 14. 系统配置项（业务侧，非驱动表）
 
@@ -238,15 +237,11 @@ $inv = app()->make(\crmeb\services\invoice\Invoice::class, [$cfg]);
 echo get_class($inv), PHP_EOL;'
 ```
 
-未改核心前，即使 `DriverRegistry::scan('invoice')` 有多行，生产开票仍走默认 yihaotong。
+`DriverRegistry::scan('invoice')` 返回多行时，生产开票仍可能使用默认 yihaotong。
 
-## 16. 核心改造检查清单（用户同意后）
+## 16. 宿主兼容性检查
 
-- [ ] `OrderInvoiceServices` / `StoreOrderInvoiceController` 读取启用 invoice 驱动
-- [ ] `Invoice::invokeClass()` 按驱动构造 Token/HTTP，而非写死一号通
-- [ ] `getDefaultDriver()` 与后台启用联动
-- [ ] 用户端下载/iframe 字段与新区块对齐
-- [ ] 红冲仍传 `invoiceNum` camelCase
+逐项核对 `OrderInvoiceServices` / `StoreOrderInvoiceController` 的实际选用逻辑、`Invoice::invokeClass()` 构造参数、`getDefaultDriver()` 与后台启用状态、用户端下载字段及红冲参数 `invoiceNum`。未支持的环节按总览第 2 节处理。
 
 ## 17. 失败排障补充
 
@@ -255,4 +250,4 @@ echo get_class($inv), PHP_EOL;'
 | `自动开具发票失败` + Log | 一号通 HTTP 401、goods 类目为空 |
 | `unique_num` 为空 | `invoiceIssuance` 未返回 200 或异常被 catch |
 | iframe 空白 | URL 字段与前端取值不一致 |
-| 插件启用但无效果 | 未改核心时的预期行为，交付说明须写明 |
+| 插件启用但无效果 | 检查调用方是否固定使用默认服务商，并标明未支持的能力 |

@@ -20,7 +20,7 @@ bot 驱动只做 HTTP POST 到 Webhook；消息模板、变量替换、渠道开
 | 企业微信 | **否**：`EntWechatChannel` 直接用 `Http::postRequest`，未经过 `driver/bot/EntWechat` |
 | 飞书 | **否**：仓库有 `driver/bot/Feishu/`，但无对应 `NoticeChannel` 实现 |
 
-因此：新装 `Feishu` 或自定义 bot 驱动，**不会**自动进入「消息通知」配置页，除非用户同意新增 `AbstractNoticeChannel` 子类并注册到通知系统。
+新装 `Feishu` 或自定义 bot 驱动不会自动进入消息通知配置页。自有通知渠道的登记方式见第 14 节。
 
 另外 **`driver_key` 与 Bot 调用名不一致**：
 
@@ -54,7 +54,7 @@ backend/driver/bot/{Dir}/
 | `EntWechat/` | `ent_wechat` | 实现存在，通知渠道未用 |
 | `Feishu/` | `feishu` | 飞书 post/交互格式 |
 
-**推荐照抄**：`backend/driver/bot/DingTalk/`（最小三方法）。
+**接口参考**：`backend/driver/bot/DingTalk/`（最小三方法）。
 
 ## 4. plugin.json
 
@@ -189,10 +189,10 @@ EntWechat 渠道在 app 层已写死 markdown 引用块格式，与 `EntWechat/D
 ## 8. 逐步开发流程
 
 1. 定 `driver_key` 与目录 `{Dir}`；确认将来调用方传的 studly 名（如 `ding_talk` vs `dingtalk`）。
-2. 复制 `DingTalk/Driver.php`，改 JSON 结构。
+2. 按机器人厂商协议在自有目录实现 `Driver.php` 和 JSON 编码。
 3. 编写 `plugin.json`；第三方机器人 `default_install: false`。
 4. `php think plugin:manifest-check`；安装插件。
-5. 若需接入通知中心：与用户确认新增 Channel 类、`channelKey()`、模板 extra 字段、注册表配置（改 `app/`）。
+5. 若需接入通知中心，核对第 14 节的模块渠道契约。
 6. 用真实 Webhook 测 `Bot::sendText` / `sendMarkdown`；钉钉注意关键词/签名校验。
 
 ## 9. 参考实现
@@ -235,17 +235,9 @@ zip -r ../.plugin-packages/driver-bot-your_bot-1.0.0.zip driver/bot/YourBot/
 - Webhook URL 含 access_token，禁止写入提交说明、禁止 `Log::info` 全量 URL。
 - 失败时 `DingTalkChannel` 抛 `NoticeSendException`，由通知任务记录；驱动层保持返回 bool，不吞异常外的业务逻辑。
 
-## 14. NoticeChannel 接入要点（需改 app 时）
+## 14. 通过模块登记通知渠道
 
-若用户要求新机器人走「消息通知」：
-
-1. 新增 `app/services/message/channel/XxxChannel.php` 继承 `AbstractNoticeChannel`。
-2. 实现 `channelKey()`（对应模板表开关字段，如 `is_dingtalk`）、`getExtraFields()`（webhook/url）。
-3. `send()` 内调用 `Bot::sendMarkdown('{studly_name}', $webhook, ...)`，**studly 名与目录一致**。
-4. 在通知渠道注册表（与现有 DingTalk/EntWechat 同级）登记该类。
-5. 管理端模板配置页需能编辑 extra 字段（通常已有通用机制）。
-
-企业微信若改为走驱动：可重构 `EntWechatChannel` 调 `Bot::sendMarkdown('ent_wechat', ...)`，与 `driver/bot/EntWechat` 对齐，属于核心改造。
+按 [消息通知手册](../../../crmeb-dev/references/10-消息通知/notice.md) 在自有业务模块中实现 `NoticeChannelInterface`。由模块 Installer 的 `getNoticeChannelDefinitions()` 提供独立 `channel_key` 和 `adapter_class`，用 `seedChannels()` 登记归属。适配器经现有 Bot 门面调用驱动，验证禁用、卸载和发送失败时其他渠道仍可用。只有驱动时，交付范围限于已有调用方可使用的发送能力。
 
 ## 15. 本地验证
 

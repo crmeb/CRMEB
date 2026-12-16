@@ -1,0 +1,1 @@
+import{Iu as e,Pu as t,zd as n}from"./common-CP3_9Qpf.js";e();var r=t(`layout`,()=>{let e=n(!1);function t(t){e.value=t}return{menuCollapse:e,changeCol:t}},{persist:!0});export{r as t};

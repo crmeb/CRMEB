@@ -19,7 +19,7 @@
 
 | 写死点 | 为何要问 | 代码依据 |
 | --- | --- | --- |
-| 协议型 SMTP 还是 HTTP API | SMTP 照抄 `Smtp`；REST 照抄 `AliyunDm` | `driver/email/Smtp`、`driver/email/AliyunDm` |
+| 协议型 SMTP 还是 HTTP API | 对照 SMTP 或 REST 接口签名 | `driver/email/Smtp`、`driver/email/AliyunDm` |
 | 发件地址从哪来 | SMTP 用 `smtp_username` 作 MAIL FROM；阿里云用 `account_name` | 各驱动 `plugin.json` + `Driver.php` |
 | 正文格式 | 通知层按 **HTML** 投递；纯文本需驱动内自行 strip 或 multipart | `EmailChannel::dispatchEmail()` |
 | `$options` 要不要用 | 通知把 `$message->variables` 整包透传；**无稳定键契约**，不要依赖 | `EmailChannel::send()` |
@@ -261,7 +261,7 @@ foreach (crmeb\services\driver\DriverRegistry::scan("email") as $k => $d)
 | `AliyunDm/` | `aliyun_dm` | 阿里云邮件推送 HTTP API |
 | `Qq/` | `qq` | QQ 邮箱 SMTP 变体（字段与 Smtp 类似） |
 
-**推荐：** API 型抄 `AliyunDm/Driver.php`；SMTP 抄 `Smtp/Driver.php` 的连接与 AUTH 流程。
+**接口参考**。API 型查看 `AliyunDm/Driver.php`，SMTP 查看 `Smtp/Driver.php` 的连接与 AUTH 流程。
 
 ## 11. 打包交付
 

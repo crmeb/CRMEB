@@ -132,7 +132,9 @@ class SystemRoleServices extends BaseService
             'theme/import',
             'plugin/refresh_notices',
         ], true);
-        if (!$requiresPrinterAuth && !$requiresAiAgentAuth && !$requiresZipWriteAuth
+        // 地图配置接口可读写服务商 Key，必须校验角色权限。
+        $requiresMapConfigAuth = str_starts_with($rule, 'driver/map/config/');
+        if (!$requiresPrinterAuth && !$requiresAiAgentAuth && !$requiresZipWriteAuth && !$requiresMapConfigAuth
             && !in_array($rule, $allAuth[$method] ?? [], true)) {
             return true;
         }

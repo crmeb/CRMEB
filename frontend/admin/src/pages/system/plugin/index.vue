@@ -191,6 +191,7 @@ const driverCategoryLabels = {
   bot: '机器人',
   copyproduct: '复制商品',
   printer: '小票打印',
+  map: '地图',
 };
 
 // 应用插件分组：只展示有数据的分类，未归类的进"其它"分组

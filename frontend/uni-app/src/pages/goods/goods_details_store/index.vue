@@ -33,6 +33,7 @@
 </template>
 
 <script setup>
+	import { openMapLocation } from '@/utils/mapLocation.js';
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onReachBottom } from '@dcloudio/uni-app';
 	import Loading from "@/components/Loading";
@@ -48,9 +49,6 @@
 	import { useColorTheme } from "@/composables/useColorTheme";
 	import util from '@/utils/util.js';
 
-	const LONGITUDE = "user_longitude";
-	const LATITUDE = "user_latitude";
-	const MAPKEY = "mapKey";
 
 	defineOptions({
 		name: "storeList"
@@ -118,28 +116,14 @@
 		}
 		// #endif
 	}
-	function showMaoLocation(e) {
-		// #ifdef H5
-		if (Auth.isWeixin()) {
-			Auth.seeLocation({
-				latitude: Number(e.latitude),
-				longitude: Number(e.longitude)
-			}).then(res => {
-			})
-		} else {
-			// #endif
-			uni.openLocation({
-				latitude: Number(e.latitude),
-				longitude: Number(e.longitude),
-				name: e.name,
-				address: `${e.address}-${e.detailed_address}`,
-				success: function() {
-					Number
-				}
-			});
-			// #ifdef H5
-		}
-		// #endif
+	function showMaoLocation(store) {
+		if (!store.latitude || !store.longitude) return;
+		openMapLocation({
+			latitude: Number(store.latitude),
+			longitude: Number(store.longitude),
+			name: store.name,
+			address: [store.address, store.detailed_address].filter(Boolean).join(' '),
+		});
 	}
 	// 选中门店
 	function checked(e) {

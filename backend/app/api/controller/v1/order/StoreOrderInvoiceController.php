@@ -13,6 +13,7 @@ namespace app\api\controller\v1\order;
 
 
 use app\services\order\OrderInvoiceServices;
+use crmeb\services\map\Map;
 use app\services\order\OrderCenterServices;
 use crmeb\services\invoice\Invoice;
 use app\services\driver\pay\PayChannelServices;
@@ -179,7 +180,7 @@ class StoreOrderInvoiceController
         $order['system_store'] = is_array($order['store'] ?? null)
             ? $order['store']
             : (is_array($order['system_store'] ?? null) ? $order['system_store'] : []);
-        $order['mapKey'] = sys_config('tengxun_map_key');
+        $order['mapKey'] = Map::legacyClientKey();
         /** @var PayChannelServices $payChannelServices */
         $payChannelServices = app()->make(PayChannelServices::class);
         $order['yue_pay_status'] = $payChannelServices->getChannelStatus('yue') ? (int)1 : (int)2;//余额支付渠道 1 开启 2 关闭

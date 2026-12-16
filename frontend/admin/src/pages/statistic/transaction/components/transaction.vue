@@ -102,7 +102,7 @@ function token(name, fallback) {
 
 function formatMoney(money, forceFixed) {
   if (!money && money !== 0) return '0.00';
-  if (forceFixed) return (Math.floor(Number(money) * 100) / 100).toFixed(2);
+  if (forceFixed) return Number(money).toFixed(2);
   return money;
 }
 

@@ -1,0 +1,1 @@
+import{Iu as e,Pu as t,zd as n}from"./common-CP3_9Qpf.js";e();var r=t(`keepAliveNames`,()=>{let e=n([]);function t(t){e.value=t}async function r(e){t(e)}return{keepAliveNames:e,getCacheKeepAlive:t,setCacheKeepAlive:r}},{persist:!0});export{r as t};

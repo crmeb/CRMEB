@@ -1,8 +1,8 @@
 # 插件用户端页面：放入 pages-modules 之后怎么用
 
-把目录放进 `frontend/uni-app/src/pages-modules/<标识>/` 并重新编译客户端之后，页面地址是 `/pages-modules/<标识>/...`。后期从代码、装修、消息里打开它，都用该模块 `routes.js` 里的那条路径。
+本篇适用于宿主已提供自动分包的开发环境。需要独立交付时先评估 [自有 H5 和现有 webview 壳](webview-plugin.md)，按 [H1 零侵入检查](../SKILL.md) 核对安装步骤。自动分包目录是开发源码区，不能把修改宿主入口或复制商城源码列为安装步骤。
 
-适用两类事：新插件要独立的 H5 / 小程序 / APP 页面；页面已经在 `pages-modules` 里，后续要跳转、让商家选用、或带参数打开。
+构建包含本模块的客户端后，页面地址是 `/pages-modules/<标识>/...`，模块内跳转、装修和消息使用本模块 `routes.js` 的路径。
 
 订单和商品详情优先走已有的 `page_config`、`display_sections`（见 [SKILL.md](../SKILL.md) 开发流程第 10 步）。独立活动页才新建这里的页面。
 
@@ -10,7 +10,7 @@
 
 ## 1. 放入后的目录
 
-复制 `frontend/uni-app/src/pages-modules/_template/`，粘成 `src/pages-modules/<标识>/`。目录名用后端模块目录的最后一段：`backend/modules/marketing/lottery` 对应 `lottery`，与命名规范 §2.1 的对照表一致。清单 key（如 `activity_lottery`）留在 `plugin.json` 和 Installer，不作为这个目录名。
+在 `src/pages-modules/<标识>/` 内创建自有页面，目录结构可参考平台提供的 `_template` 脚手架。目录名用后端模块目录的最后一段，如 `backend/modules/marketing/lottery` 对应 `lottery`。清单 key（如 `activity_lottery`）留在 `plugin.json` 和 Installer。
 
 下文用 `example` 演示路径形状。仓库里目前没有这个目录，正式名字仍按命名规范对照表取。
 
@@ -38,7 +38,7 @@ src/pages-modules/example/
 
 地址以 `/` 开头，包含 `pages-modules` 和模块名。查询参数接在后面：`/pages-modules/example/record/index?id=1`。
 
-`routes.js` 里的 `MODULE_NAME` 与目录名相同。模板默认是 `_template`，复制后必须改掉，否则常量会指向不会被编译的 `_template` 目录。每增加一个页面，加一条常量。模板见 `frontend/uni-app/src/pages-modules/_template/routes.js`。
+`routes.js` 里的 `MODULE_NAME` 与目录名相同。若使用官方模板，替换默认值 `_template`，否则常量会指向不会被编译的目录。每新增一个页面，加一条常量。模板见 `frontend/uni-app/src/pages-modules/_template/routes.js`。
 
 ```js
 const MODULE_NAME = 'example';

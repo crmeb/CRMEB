@@ -1,1 +1,0 @@
-import{Nu as e,Yu as t,bd as n}from"./common-CgqPiLZU.js";import r from"./uploadDriver-10STFxvp.js";e();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(e){return(e,i)=>(n(),t(r))}});export{i as default};

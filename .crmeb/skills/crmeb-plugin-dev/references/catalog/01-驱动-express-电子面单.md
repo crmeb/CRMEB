@@ -21,7 +21,7 @@
 | **快递公司绑定** | `eb_express_company.driver_key` 可把某公司绑到你的驱动；未绑定时回退 `yihaotong` |
 | **全局开关** | `ExpressConfigServices` / 系统「电子面单」总开关关闭时，`OrderDeliveryServices` 直接拒绝电子面单发货 |
 
-除双目录外，面单链路**没有**像 logistics 查询那样的 `driver_key` 白名单；新 `driver_key` 只要 logistics 侧类存在且 `eb_driver` 启用，即可被 `createExpressService()` 加载。但若 `dump()` 返回字段与现役不一致，仍可能要改 `OrderDeliveryServices` 读取 `$dump['kuaidinum']` 等逻辑——交付前与产品确认返回契约。
+面单链路按 `driver_key` 解析实现类。检查目标版本是否能通过已安装的独立依赖加载该类，并在自有驱动内将第三方响应转换为 `OrderDeliveryServices` 读取的字段。
 
 ## 3. 文件清单
 
@@ -42,7 +42,7 @@ backend/driver/logistics/{Dir}/        # 必须：Express 门面实际加载
 | `driver/express/Yihaotong/` | 后台电子面单驱动配置、默认安装 |
 | `driver/logistics/Yihaotong/` | `open/temp/express/query/dump` 等全部 API |
 
-**推荐照抄**：以 `logistics/Yihaotong/Driver.php` 为真源，express 侧 `Driver.php` 与之保持一致或仅保留 express 目录的 `plugin.json` + 指向说明（现役两份代码并行维护）。
+**接口参考**。查看 `logistics/Yihaotong/Driver.php` 的入参与返回值，独立实现本插件的协议适配。
 
 ## 4. plugin.json（express 类型）
 
@@ -134,7 +134,7 @@ $dump = $expressService->dump($expData);
 $orderInfo->delivery_id = $dump['kuaidinum'];
 ```
 
-新驱动必须保证成功时存在 `kuaidinum` 键；其他键按需扩展，但不要改已有键名除非同步改 `app/`。
+成功时返回 `kuaidinum`，在自有驱动内完成字段映射。
 
 ## 6. 配置存储
 
@@ -172,9 +172,9 @@ $orderInfo->delivery_id = $dump['kuaidinum'];
 ## 8. 逐步开发流程
 
 1. 确定 `driver_key`（如 `my_express`）与 `{Dir}=MyExpress`。
-2. 创建 **`driver/logistics/MyExpress/`**：实现 `Driver.php`（从 Yihaotong 复制改 API）。
-3. 创建 **`driver/express/MyExpress/`**：复制 `plugin.json`（`path` 指向 express 目录）；`Driver.php` 建议与 logistics 保持一致，避免日后误用旧类。
-4. 若需物流查询且 driver_key 不在查询白名单，另走 logistics 分册的核心扩展流程。
+2. 核对 `driver/logistics/MyExpress/` 对应的独立驱动是否可用，缺少时先按第 10 节评估。
+3. 在 `driver/express/MyExpress/` 声明自有清单，核对 `path` 与依赖关系。
+4. 需要物流查询时另查 logistics 分册，确认目标版本支持该 key。
 5. `php think plugin:manifest-check`；分别安装 `driver:express:my_express` 与（如有）`driver:logistics:my_express`。
 6. 后台启用 express 驱动；在快递公司管理绑定 `driver_key`；配置寄件人与模板。
 7. 测试订单电子面单发货，确认 `delivery_id` 写入运单号。
@@ -186,17 +186,7 @@ $orderInfo->delivery_id = $dump['kuaidinum'];
 
 ## 10. 打包（`.plugin-packages/`）
 
-面单交付通常含**两个目录**（或一个 zip 内两层路径）：
-
-```bash
-cd backend
-php think plugin:manifest-check
-
-zip -r ../.plugin-packages/driver-express-my_express-1.0.0.zip \
-  driver/express/MyExpress driver/logistics/MyExpress
-```
-
-若 logistics 插件单独安装，另打 `driver-logistics-my_express-1.0.0.zip`。版本首版均为 `1.0.0`。
+按 [插件开发规范第七节](../../../../rules/插件开发规范.md) 分别核对 express 与 logistics 的独立身份、清单、安装路径及依赖。只有两者都能通过标准机制独立安装、解析依赖时才分别打包。若必须从一个包跨目录释放 PHP 文件、覆盖内置驱动或要求商家手工补文件，按总览第 2 节标为接入受阻。
 
 ## 11. 验收清单
 
@@ -255,12 +245,12 @@ foreach (crmeb\services\driver\DriverRegistry::scan("express") as $k => $d) {
 - 云打印机 `siid`：`ExpressDriverServices::getCompanySiid()` 读 `eb_express_company.siid`，再回退 `ExpressConfigServices::getItem('siid')`。
 - 关闭电子面单：`ExpressConfigServices::getItem('open', 0) === 0` 时任何 `dump()` 不会被执行。
 
-## 16. 双目录维护策略（推荐）
+## 16. 双目录归属检查
 
 | 策略 | 做法 |
 | --- | --- |
-| 最小漂移 | 仅维护 `logistics/{Dir}/Driver.php`；express 目录只保留 `plugin.json`（现役两份代码相同，合并前保持同步） |
-| 交付说明 | zip 内必须同时包含两个 path，安装两次或同一包内两个 manifest（若拆两个插件则各有一个 `plugin.json`） |
+| 运行时类 | 由提供该类的 logistics 驱动独立维护，检查禁用与卸载时的依赖行为 |
+| 交付说明 | 分别列出每个独立包的清单身份和兼容版本，见第 10 节 |
 | 类命名空间 | logistics 内必须是 `namespace driver\logistics\{Dir}`；express 目录若留 `Driver.php`，命名空间为 `driver\express\{Dir}`，**不会被** `createExpressService` 加载 |
 
 ## 17. 扩展阅读
