@@ -1,1 +1,0 @@
-import{Cd as e,Hd as t,Iu as n,Qu as r}from"./common-CP3_9Qpf.js";import{t as i}from"./error-content-LJ0yFDoP.js";n();var a=`/admin/system_static/error-500-_U3ethY6.svg`,o=Object.assign({name:`error_500`},{__name:`index`,setup(n){let o=a;return(n,a)=>(e(),r(i,{code:`500`,desc:`抱歉，服务器出错了`,src:t(o)},null,8,[`src`]))}});export{o as default};

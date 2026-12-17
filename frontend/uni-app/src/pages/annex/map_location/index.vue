@@ -26,7 +26,13 @@ onLoad(async (options) => {
   };
   try {
     const { data } = await getMapLocation(place.value);
-    if (data.url?.startsWith('https://')) url.value = data.url;
+    if (data.url) {
+      const mapUrl = new URL(data.url);
+      const allowHttp = window.location.protocol === 'http:';
+      if (mapUrl.protocol === 'https:' || (allowHttp && mapUrl.protocol === 'http:')) {
+        url.value = mapUrl.href;
+      }
+    }
   } catch {
     // 地图请求失败时继续展示名称和地址。
   } finally {

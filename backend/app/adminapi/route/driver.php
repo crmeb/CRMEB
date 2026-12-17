@@ -242,6 +242,7 @@ Route::group('driver', function () {
     /** 地图驱动管理 */
     Route::group(function () {
         Route::get('map/list', [MapDriverController::class, 'index'])->option(['real_name' => '地图驱动列表']);
+        Route::put('map/status/:key', [MapDriverController::class, 'setStatus'])->option(['real_name' => '修改地图驱动状态']);
         Route::get('map/config/:key', [MapDriverController::class, 'configFields'])->option(['real_name' => '读取地图驱动配置']);
         Route::post('map/config/:key', [MapDriverController::class, 'saveConfig'])->option(['real_name' => '保存地图驱动配置']);
     })->option(['parent' => 'driver', 'cate_name' => '地图驱动']);

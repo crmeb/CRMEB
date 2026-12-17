@@ -274,8 +274,10 @@ class ModuleInstaller
             throw new \RuntimeException("插件不存在: {$moduleKey}");
         }
 
-        $this->getDependencyResolver()->assertCanInstall($moduleKey);
-        $result = $this->installers[$moduleKey]->install();
+        $result = $this->withMapDriverLock($moduleKey, function () use ($moduleKey) {
+            $this->getDependencyResolver()->assertCanInstall($moduleKey);
+            return $this->installers[$moduleKey]->install();
+        });
         // 安装状态变更后清理缓存，保证 ModuleRegistry 下次读取最新状态
         ModuleStateChecker::reload();
         DriverRegistry::resetCache();
@@ -544,11 +546,12 @@ class ModuleInstaller
         if (!isset($this->installers[$moduleKey])) {
             throw new \RuntimeException("插件不存在: {$moduleKey}");
         }
-        // 核心模块保护：plugin.json 中 required=true 的模块不允许卸载
-        $this->assertNotRequired($moduleKey);
-        $this->getDependencyResolver()->assertCanUninstall($moduleKey);
-
-        $result = $this->installers[$moduleKey]->uninstall();
+        $result = $this->withMapDriverLock($moduleKey, function () use ($moduleKey) {
+            // 核心模块保护：plugin.json 中 required=true 的模块不允许卸载
+            $this->assertNotRequired($moduleKey);
+            $this->getDependencyResolver()->assertCanUninstall($moduleKey);
+            return $this->installers[$moduleKey]->uninstall();
+        });
         // 卸载后清理缓存，保证 ModuleRegistry 下次读取最新状态
         ModuleStateChecker::reload();
         DriverRegistry::resetCache();
@@ -565,19 +568,41 @@ class ModuleInstaller
         if (!isset($this->installers[$moduleKey])) {
             throw new \RuntimeException("插件不存在: {$moduleKey}");
         }
-        /** @var \crmeb\module\BaseModuleInstaller $installer */
-        $installer = $this->installers[$moduleKey];
-        if (!$installer->isInstalled()) {
-            throw new \RuntimeException("插件未安装，请先安装");
-        }
+        $this->withMapDriverLock($moduleKey, function () use ($moduleKey) {
+            /** @var \crmeb\module\BaseModuleInstaller $installer */
+            $installer = $this->installers[$moduleKey];
+            if (!$installer->isInstalled()) {
+                throw new \RuntimeException("插件未安装，请先安装");
+            }
 
-        $this->getDependencyResolver()->assertCanEnable($moduleKey);
-        $installer->onEnable();
+            $enable = function () use ($moduleKey, $installer) {
+                $this->getDependencyResolver()->assertCanEnable($moduleKey);
+                $installer->onEnable();
+                $this->updateEnabled($installer->getKey(), 1);
+            };
 
-        Db::table($this->prefix . 'module_install_log')
-            ->where('module_key', $installer->getKey())
-            ->where('status', 1)
-            ->update(['enabled' => 1]);
+            if (!str_starts_with($moduleKey, 'driver:map:')) {
+                $enable();
+                return;
+            }
+
+            Db::transaction(function () use ($installer, $enable) {
+                $activeKeys = Db::table($this->prefix . 'module_install_log')
+                    ->whereLike('module_key', 'driver:map:%')
+                    ->where('module_key', '<>', $installer->getKey())
+                    ->where('status', 1)
+                    ->where('enabled', 1)
+                    ->column('module_key');
+
+                foreach ($activeKeys as $activeKey) {
+                    $this->assertNotRequired($activeKey);
+                    $this->getDependencyResolver()->assertCanDisable($activeKey);
+                    ($this->installers[$activeKey] ?? null)?->onDisable();
+                    $this->updateEnabled($activeKey, 0);
+                }
+                $enable();
+            });
+        });
 
         // 启用状态变更后清理缓存，保证 ModuleRegistry 下次读取最新状态
         ModuleStateChecker::reload();
@@ -633,26 +658,55 @@ class ModuleInstaller
         if (!isset($this->installers[$moduleKey])) {
             throw new \RuntimeException("插件不存在: {$moduleKey}");
         }
-        // 核心模块保护：plugin.json 中 required=true 的模块不允许禁用
-        $this->assertNotRequired($moduleKey);
-        $this->getDependencyResolver()->assertCanDisable($moduleKey);
-        /** @var \crmeb\module\BaseModuleInstaller $installer */
-        $installer = $this->installers[$moduleKey];
-        if (!$installer->isInstalled()) {
-            throw new \RuntimeException("插件未安装，请先安装");
-        }
+        $this->withMapDriverLock($moduleKey, function () use ($moduleKey) {
+            // 核心模块保护：plugin.json 中 required=true 的模块不允许禁用
+            $this->assertNotRequired($moduleKey);
+            $this->getDependencyResolver()->assertCanDisable($moduleKey);
+            /** @var \crmeb\module\BaseModuleInstaller $installer */
+            $installer = $this->installers[$moduleKey];
+            if (!$installer->isInstalled()) {
+                throw new \RuntimeException("插件未安装，请先安装");
+            }
 
-        $installer->onDisable();
-
-        Db::table($this->prefix . 'module_install_log')
-            ->where('module_key', $installer->getKey())
-            ->where('status', 1)
-            ->update(['enabled' => 0]);
+            $installer->onDisable();
+            $this->updateEnabled($installer->getKey(), 0);
+        });
 
         // 禁用状态变更后清理缓存，保证 ModuleRegistry 下次读取最新状态
         ModuleStateChecker::reload();
         DriverRegistry::resetCache();
         return ['status' => 'success', 'message' => '插件已禁用'];
+    }
+
+    private function updateEnabled(string $key, int $enabled): void
+    {
+        Db::table($this->prefix . 'module_install_log')
+            ->where('module_key', $key)
+            ->where('status', 1)
+            ->update(['enabled' => $enabled]);
+    }
+
+    /**
+     * 串行执行同一站点的地图驱动生命周期操作，安装和启停共用一把锁。
+     */
+    private function withMapDriverLock(string $moduleKey, callable $operation): mixed
+    {
+        if (!str_starts_with($moduleKey, 'driver:map:')) {
+            return $operation();
+        }
+
+        $connection = Db::connect();
+        $lock = 'crmeb:map:' . md5($connection->getConfig('database') . ':' . $this->prefix);
+        $rows = $connection->query('SELECT GET_LOCK(?, 10) AS acquired', [$lock], true);
+        if ((int) ($rows[0]['acquired'] ?? 0) !== 1) {
+            throw new \RuntimeException('地图驱动状态正在更新，请稍后重试');
+        }
+
+        try {
+            return $operation();
+        } finally {
+            $connection->query('SELECT RELEASE_LOCK(?)', [$lock], true);
+        }
     }
 
     /**

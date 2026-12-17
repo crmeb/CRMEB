@@ -71,6 +71,8 @@ $steps = array(
     '5' => '安装完成',
 );
 $step = $_GET['step'] ?? 1;
+$requiredExtensions = ['fileinfo', 'redis'];
+$missingExtensions = array_filter($requiredExtensions, static fn (string $extension): bool => !extension_loaded($extension));
 
 //地址
 $scriptName = !empty($_SERVER["REQUEST_URI"]) ? $scriptName = $_SERVER["REQUEST_URI"] : $scriptName = $_SERVER["PHP_SELF"];
@@ -139,6 +141,9 @@ switch ($step) {
         } else {
             $passOne = 'no';
             $openssl = '<img class="no" src="images/install/warring.png" alt="错">关闭';
+        }
+        if ($missingExtensions) {
+            $passOne = 'no';
         }
 
         $folder = array(
@@ -258,6 +263,12 @@ switch ($step) {
             $n = intval($_GET['n'] ?? 0);
             if ($n == 999999)
                 exit;
+            if ($missingExtensions) {
+                exit(json_encode([
+                    'n' => -2,
+                    'msg' => '请启用 PHP 扩展：' . implode('、', $missingExtensions),
+                ], JSON_UNESCAPED_UNICODE));
+            }
             $arr = array();
             // 插件轮询仅执行下一项 Installer，不重复基础数据库与配置初始化。
             if (($_GET['phase'] ?? 'tables') === 'plugins') {
@@ -413,8 +424,6 @@ switch ($step) {
             $strConfig = str_replace('#DB_CHARSET#', 'utf8', $strConfig);
 
             //缓存配置
-            $cachetype = $_POST['cache_type'] == 0 ? 'file' : 'redis';
-            $strConfig = str_replace('#CACHE_TYPE#', $cachetype, $strConfig);
             $strConfig = str_replace('#CACHE_PREFIX#', 'cache_' . $unique . ':', $strConfig);
             $strConfig = str_replace('#CACHE_TAG_PREFIX#', 'cache_tag_' . $unique . ':', $strConfig);
 
@@ -699,7 +708,6 @@ function finalizeBaseInstall($conn, array $config): void
         '#DB_PORT#' => $_POST['dbport'],
         '#DB_PREFIX#' => $dbPrefix,
         '#DB_CHARSET#' => 'utf8',
-        '#CACHE_TYPE#' => ($_POST['cache_type'] ?? 0) == 0 ? 'file' : 'redis',
         '#CACHE_PREFIX#' => 'cache_' . $unique . ':',
         '#CACHE_TAG_PREFIX#' => 'cache_tag_' . $unique . ':',
         '#RB_HOST#' => $_POST['rbhost'] ?? '127.0.0.1',

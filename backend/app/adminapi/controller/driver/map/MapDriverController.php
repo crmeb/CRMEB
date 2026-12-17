@@ -37,6 +37,18 @@ class MapDriverController extends AuthController
     }
 
     /**
+     * 启用或停用指定地图驱动。
+     */
+    public function setStatus(string $key)
+    {
+        $enabled = $this->request->put('enabled');
+        if (!in_array($enabled, [0, 1, '0', '1'], true)) {
+            return app('json')->fail('地图驱动状态无效');
+        }
+        return app('json')->success($this->services->setStatus($key, (bool) $enabled));
+    }
+
+    /**
      * 读取地图驱动配置字段。
      * @param string $key 驱动标识
      * @return mixed

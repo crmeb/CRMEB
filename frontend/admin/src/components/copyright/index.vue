@@ -32,7 +32,7 @@ const links = ref([
   {
     title: '文档',
     key: '文档',
-    href: 'http://doc.crmeb.com',
+    href: 'https://doc.crmeb.com/single_open',
   },
 ]);
 const copyright = ref('');

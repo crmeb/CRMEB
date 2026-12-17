@@ -6,8 +6,10 @@ namespace app\services\driver\map;
 
 use app\dao\driver\DriverDao;
 use app\model\driver\Driver;
+use app\services\system\module\ModuleInstaller;
 use crmeb\exceptions\AdminException;
 use crmeb\plugin\ModuleStateChecker;
+use crmeb\plugin\PluginManager;
 use crmeb\services\driver\DriverRegistry;
 
 /**
@@ -38,6 +40,23 @@ class MapDriverServices
             'name' => $driver['driver_name'],
             'enabled' => ModuleStateChecker::isDriverActive($driver['owner_plugin_id']),
         ], $this->dao->getList('map'));
+    }
+
+    /**
+     * 更新地图插件状态并返回最新列表。
+     */
+    public function setStatus(string $key, bool $enabled): array
+    {
+        $pluginId = $this->findDriver($key)->owner_plugin_id;
+        $installer = app()->make(ModuleInstaller::class);
+        if ($enabled) {
+            $installer->enable($pluginId);
+        } else {
+            $installer->disable($pluginId);
+        }
+
+        PluginManager::resetCache();
+        return $this->getList();
     }
 
     /**

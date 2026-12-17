@@ -109,6 +109,8 @@ CRMEB生态市场：<a href="https://www.crmeb.com/plugin" target="_blank">插�
 | 云打印 | 飞鹅云、易联云 |
 | 地图 | 腾讯地图 |
 
+天地图通过独立驱动插件包按需安装。使用浏览器端 Key（tk），将系统配置中的站点域名加入 Key 的域名白名单，再到「维护 → 扩展管理 → 地图驱动」填写 Key 并启用。HTTP 页面可以加载本站的 HTTP 地图页面，通过 HTTPS 访问后台或 H5 时，系统站点地址须配置为 HTTPS。门店支持搜索地点和在地图上手动选点。公众号商城网页跟随已启用的驱动，微信小程序仍通过微信内置地图查看位置。[天地图开放平台](https://lbs.tianditu.gov.cn/)
+
 ---
 
 
@@ -185,7 +187,7 @@ CRMEB生态市场：<a href="https://www.crmeb.com/plugin" target="_blank">插�
 | **缓存**         | Redis（生产环境必装，消息队列依赖）                                        |
 | **管理器**       | Supervisor（用于管理消息队列等常驻进程）                                   |
 | **Node.js**      | >= 18（仅前端工程构建需要）                                                |
-| **PHP 扩展**     | bcmath、curl、mbstring、json、zip、simplexml、fileinfo（可选）、redis（可选） |
+| **PHP 扩展**     | bcmath、curl、mbstring、json、zip、simplexml、fileinfo、redis |
 | **需解除禁用函数** | `proc_open`, `pcntl_signal`, `pcntl_signal_dispatch`, `pcntl_fork`, `pcntl_wait`, `pcntl_alarm`（Workerman 与队列需要） |
 | **消息队列**     | 运行命令：`php think queue:listen --queue`（使用 Supervisor 守护）          |
 | **定时任务**     | 运行命令：`php think timer start --d`（命令行执行）                         |

@@ -133,7 +133,7 @@ frontend/admin/src/pages/plugin/product_{type}/   # ext.json + 源码；构建 U
 
 **五处 key 必须相同**：`plugin.json.key`、`Installer::getKey()`、后台菜单权限标识、前端 `pages/plugin/<key>/`、打包 zip 文件名中的 key。
 
-首版阶段 `version` 保持 `1.0.0`，与 `Installer::getVersion()`（若覆写）一致；见架构规范「当前发布阶段」。
+示例中的 `1.0.0` 用于新插件。维护已发布插件时，按[插件开发规范第七节](../../../../rules/插件开发规范.md)核对版本和 Installer。
 
 ---
 

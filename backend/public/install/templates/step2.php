@@ -1,10 +1,10 @@
 <!doctype html>
-<html>
+<html class="install-step2">
 <head>
     <meta charset="UTF-8"/>
     <title><?php echo $Title; ?> - <?php echo $Powered; ?></title>
     <link rel="stylesheet" href="./css/install.css?v=9.0"/>
-    <link rel="stylesheet" href="./css/step2.css"/>
+    <link rel="stylesheet" href="./css/step2.css?v=9.1"/>
     <!-- 引入样式 -->
     <link rel="stylesheet" href="./css/theme-chalk.css">
     <!-- import Vue before Element -->
@@ -64,7 +64,7 @@
             <!--                <li><em>3</em>完成安装</li>-->
             <!--            </ul>-->
             <!--        </div>-->
-            <div class="server">
+            <div class="server" tabindex="0" role="region" :aria-label="index === 0 ? '环境及配置' : '权限检测'">
                 <table width="100%" v-if="index === 0">
                     <tr>
                         <td class="td1">环境检测</td>
@@ -146,6 +146,22 @@
                         <td>启用</td>
                         <td><div class="ls-td"><?php echo $openssl; ?></div></td>
                     </tr>
+                    <?php foreach ($requiredExtensions as $extension) { ?>
+                        <tr>
+                            <td><?php echo $extension; ?></td>
+                            <td>必须扩展</td>
+                            <td>启用</td>
+                            <td>
+                                <div class="ls-td">
+                                    <?php if (in_array($extension, $missingExtensions, true)) { ?>
+                                        <img class="no" src="images/install/warring.png" alt="错">未安装
+                                    <?php } else { ?>
+                                        <img class="yes" src="images/install/yes.png" alt="对">已安装
+                                    <?php } ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php } ?>
                 </table>
 
 

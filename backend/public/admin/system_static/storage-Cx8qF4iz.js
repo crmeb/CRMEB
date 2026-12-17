@@ -1,1 +1,0 @@
-import{Cd as e,Iu as t,Qu as n}from"./common-CP3_9Qpf.js";import r from"./uploadDriver-DJbMqmqu.js";t();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(t){return(t,i)=>(e(),n(r))}});export{i as default};

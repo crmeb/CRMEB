@@ -137,7 +137,8 @@ class LoginServices extends BaseService
      */
     public function updateUserInfo($user, $userInfo, $is_new = false)
     {
-        $legacyUserInfo = $userInfo->toArray();
+        // 兼容模型与数组两种来源：UserWechatAuthServices::getAuthUserInfo() 返回数组
+        $legacyUserInfo = is_object($userInfo) ? $userInfo->toArray() : (array)$userInfo;
         $profileResult = event('DistributionServiceProxy', [
             'service' => 'DistributionUserServices',
             'action' => 'profile',
@@ -164,7 +165,7 @@ class LoginServices extends BaseService
             is_array($relationResult[0] ?? null) ? $relationResult[0] : []
         );
         $data = [];
-        $data['phone'] = !isset($user['phone']) || !$user['phone'] ? $userInfo->phone : $user['phone'];
+        $data['phone'] = !isset($user['phone']) || !$user['phone'] ? ($legacyUserInfo['phone'] ?? '') : $user['phone'];
         $data['last_time'] = time();
         $data['last_ip'] = app()->request->ip();
         $spreadUid = $user['code'] ?? 0;
@@ -179,7 +180,7 @@ class LoginServices extends BaseService
             $spreadData = is_array($spreadProfile[0] ?? null) ? $spreadProfile[0] : ($spreadInfo ? $spreadInfo->toArray() : []);
             if ($userInfo['uid'] != $spreadUid) {
                 $data['spread_uid'] = $spreadUid;
-                $data['spread_time'] = $userInfo->last_time;
+                $data['spread_time'] = $legacyUserInfo['last_time'] ?? 0;
             }
             $data['agent_id'] = $spreadData['agent_id'] ?? 0;
             $data['division_id'] = $spreadData['division_id'] ?? 0;
@@ -226,7 +227,7 @@ class LoginServices extends BaseService
                     $data['staff_id'] = $spreadData['staff_id'] ?? 0;
                     event('UserRegister', [$spreadUid, $userInfo['user_type'], $userInfo['nickname'], $userInfo['uid'], $is_new ? 1 : 0]);
                 } elseif ((int)($agentUserInfo['spread_uid'] ?? 0) > 0 && !isset($user['is_staff'])) {
-                    $data['login_type'] = $user['login_type'] ?? $userInfo->login_type;
+                    $data['login_type'] = $user['login_type'] ?? ($legacyUserInfo['login_type'] ?? '');
                 }
             }
         }

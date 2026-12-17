@@ -28,7 +28,10 @@ async function open() {
   try {
     const { data } = await mapPickerApi();
     const url = new URL(data.url);
-    if (url.protocol !== 'https:') throw new Error('地图选点地址无效');
+    const allowHttp = window.location.protocol === 'http:';
+    if (url.protocol !== 'https:' && !(allowHttp && url.protocol === 'http:')) {
+      throw new Error('地图地址与当前页面的访问协议不兼容，请检查系统站点地址');
+    }
     picker.value = { ...data, messageOrigins: [url.origin, ...(data.message_origins ?? [])] };
     visible.value = true;
   } catch (error) {

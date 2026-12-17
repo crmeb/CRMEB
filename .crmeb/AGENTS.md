@@ -56,7 +56,7 @@ CRMEB v8 电商系统，三端一体：
 | [事件规范.md](rules/事件规范.md) | 事件机制与全量事件名清单 | 新增/修改事件时 |
 | [订单中台规范.md](rules/订单中台规范.md) | 订单中台架构规则与订单流程 | 订单相关开发 |
 | [前端规范.md](rules/前端规范.md) | 管理端/移动端强制红线、接口契约变更全链路同步清单 | 任何前端改动、接口契约变更时 |
-| [升级包规范.md](rules/升级包规范.md) | 首个正式版本发布前暂不创建升级脚本/升级包；首发后恢复二开改动归档升级程序包：版本增量脚本、包结构与 manifest、升级包/插件包边界、交付前自动打包流程与红线 | 完成涉及后端/前端文件或数据库的二开改动、发布封包时 |
+| [升级包规范.md](rules/升级包规范.md) | 版本增量脚本、核心与插件分流、打包和验证 | 变更涉及已安装站点兼容或准备版本交付时 |
 | [提交规范.md](rules/提交规范.md) | Git 提交信息格式、按主题分批提交、禁止入库清单、提交前检查（单一真源） | 每次提交前 |
 | [目录与文档规范.md](rules/目录与文档规范.md) | 三类知识目录职责边界（help/docs / .crmeb / tests）、"当前事实 vs 过程产物"判定、测试脚本归属与登记要求 | 写文档、新增测试、归档过程产物时 |
 | [安全红线.md](rules/安全红线.md) | 密钥不入库、权限与 IDOR 校验、支付验签幂等、上传/SQL/日志/供应链红线 | 涉及鉴权、支付、上传、SQL、日志时 |
@@ -77,12 +77,12 @@ CRMEB v8 电商系统，三端一体：
 | --- | --- |
 | `crmeb-project-dev` | 项目框架、`backend/app`、`backend/crmeb`、`backend/driver`、共享服务、API、数据库变更、跨端功能 |
 | `crmeb-plugin-dev` | 可安装插件、驱动与 `backend/modules/` 业务模块：先读 `references/catalog/00-总览-类型路由与边界.md` 再读对应 `01-驱动` / `02-模块` 分册；`plugin.json`、Installer 生命周期、菜单、种子、打包、admin UMD 资源、uni-app `pages-modules` 独立页放入后的跳转与装修（`references/uniapp-pages.md`）、领域归属、Handler 注册、事件路由、定时任务、消息通知、MCP 工具扩展 |
-| `crmeb-order-dev` | 订单开发手册：交易模式、产品类型与订单中台，订单全生命周期（创建/支付/履约/收货/评价/取消/售后退款）开发说明 | 订单、交易模式、支付、售后、订单状态相关开发 |
+| `crmeb-order-dev` | 订单开发手册：交易模式、产品类型与订单中台，订单全生命周期（创建/支付/履约/收货/评价/取消/售后退款）开发说明 |
 | `crmeb-admin-dev` | 管理后台页面/组件/接口/路由/插件页面开发 |
 | `crmeb-admin-ui` | 管理端 UI 规范：设计令牌、布局、页面骨架、组件与交互、深色模式、评审清单 |
 | `crmeb-uniapp-dev` | 移动端 `frontend/uni-app` 页面、API 封装、条件编译、分包、`pages-modules` 插件页、动态渲染 |
 | `crmeb-dev` | 二开总览与流程导航（含 `references/` 分类子文档，如创建插件/驱动/产品类型/用户端页面） |
-| `project-standard-bootstrap` | 项目统一工程规范引导：审计/初始化/修复 `.crmeb` 规则骨架、工具入口、目录契约与文档体系（模板类技能，仅按需用于规范化治理） | 「项目规范化」「工程规范审计」「新项目初始化」 |
+| `project-standard-bootstrap` | 项目统一工程规范引导：审计/初始化/修复 `.crmeb` 规则骨架、工具入口、目录契约与文档体系（模板类技能，仅按需用于规范化治理） |
 
 ## 子智能体索引（`.crmeb/agents/`）
 
@@ -123,6 +123,6 @@ CRMEB v8 电商系统，三端一体：
 ## 改动前先读
 
 - 后端：[.crmeb/rules/架构规范.md](rules/架构规范.md) + 对应技能。
-- 管理端：`.crmeb/skills/crmeb-admin-dev/SKILL.md` + `.crmeb/skills/crmeb-admin-ui/SKILL.md` + [.crmeb/scopes/admin.md](scopes/admin.md)。
+- 管理端：[开发技能](skills/crmeb-admin-dev/SKILL.md)与[管理端约定](scopes/admin.md)。涉及页面或样式时，补读 [UI 技能](skills/crmeb-admin-ui/SKILL.md)。
 - 移动端：`.crmeb/skills/crmeb-uniapp-dev/SKILL.md` + [.crmeb/scopes/uni-app.md](scopes/uni-app.md)。
-- 二开改动完成（涉及文件或数据库变更）：首个正式版本发布前暂不归档升级程序包；首发后按 [.crmeb/rules/升级包规范.md](rules/升级包规范.md) 自动归档。插件改动不入升级包，按 [.crmeb/rules/插件开发规范.md](rules/插件开发规范.md) 第七节自动归档插件包（含 upgrades 迁移脚本与版本双源递增）。
+- 影响已安装站点的变更或发布交付，按[升级包规范](rules/升级包规范.md)判断版本、迁移和打包要求。可选插件或驱动的发布流程见[插件开发规范第七节](rules/插件开发规范.md#七插件包与升级包交付强约束)。

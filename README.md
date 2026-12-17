@@ -322,6 +322,7 @@ php think workerman start --d       # WebSocket long-connection gateway
 ```
 
 > Default URLs: `http://localhost:8011`, admin at `http://localhost:8011/admin`.
+> User manual: [CRMEB Community Edition](https://doc.crmeb.com/single_open).
 > DB and other settings follow `backend/.env`. Full deploy guide: [部署指南](help/docs/部署指南.md).
 
 ---

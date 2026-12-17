@@ -624,6 +624,7 @@ INSERT INTO `eb_system_menus` (`id`, `pid`, `icon`, `menu_name`, `module`, `cont
 (6010, 6009, '', '地图驱动列表', 'admin', '', '', 'driver/map/list', 'GET', '[]', 1, 1, 1, 1, '', '25/3477/6009', 2, '', 0, 'driver-map-list', 'core:driver-map-list', 0, '查看已安装的地图驱动'),
 (6007, 6009, '', '读取地图驱动配置', 'admin', '', '', 'driver/map/config/<key>', 'GET', '[]', 1, 1, 1, 1, '', '25/3477/6009', 2, '', 0, 'driver-map-config-read', 'core:driver-map-config-read', 0, '读取地图驱动配置'),
 (6008, 6009, '', '保存地图驱动配置', 'admin', '', '', 'driver/map/config/<key>', 'POST', '[]', 1, 1, 1, 1, '', '25/3477/6009', 2, '', 0, 'driver-map-config-save', 'core:driver-map-config-save', 0, '保存地图驱动配置'),
+(6011, 6009, '', '修改地图驱动状态', 'admin', '', '', 'driver/map/status/<key>', 'PUT', '[]', 1, 1, 1, 1, '', '25/3477/6009', 2, '', 0, 'driver-map-status', 'core:driver-map-status', 0, '启用或停用地图驱动'),
 (3575, 3477, '', '机器人通知', 'admin', '', '', '', '', '[]', -10, 1, 1, 1, '/driver/botDriver/index', '25/3477', 1, '', 0, 'driver-bot', 'core:driver-bot', 0, ''),
 (3593, 0, 'CRMEB-717-yingyongliebiao-mianxing', '插件', 'admin', '', '', '', '', '[]', -10, 1, 1, 1, '/plugin/list', '', 1, '', 0, 'plugin-list', 'core:plugin-list', 0, '插件'),
 (6002, 3593, '', '安装插件', 'admin', '', '', 'plugin/install', 'POST', '[]', 1, 1, 1, 1, '', '', 2, '', 0, 'plugin-plugin-install', '', 0, '安装插件'),

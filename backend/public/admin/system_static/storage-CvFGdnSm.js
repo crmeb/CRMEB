@@ -1,0 +1,1 @@
+import{$u as e,Lu as t,wd as n}from"./common-CDcQgfK8.js";import r from"./uploadDriver-DfR6p14D.js";t();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(t){return(t,i)=>(n(),e(r))}});export{i as default};

@@ -117,26 +117,18 @@
                 </table>
                 <table>
                     <tr>
-                        <td class="td1" width="100">缓存设置</td>
+                        <td class="td1" width="100">Redis 缓存</td>
                         <td class="td1" width="200">&nbsp;</td>
                         <td class="td1">&nbsp;</td>
                     </tr>
                     <tr>
-                        <td class="tar">缓存方式：</td>
-                        <td>
-                            <el-radio v-model="radio" :label="0" name="cache_type" id="cache_type1">文件缓存</el-radio>
-                            <el-radio v-model="radio" :label="1" name="cache_type" id="cache_type2">redis缓存</el-radio>
-                        </td>
-                        <td></td>
-                    </tr>
-                    <tr v-show="radio == 1">
                         <td class="tar">服务器地址：</td>
                         <td><input type="text" name="rbhost" id="rbhost" value="<?php echo $REDIS_HOST_IP; ?>" class="input"></td>
                         <td>
                             <div id="J_install_redis_host"><span class="gray">redis服务器地址，一般为127.0.0.1</span></div>
                         </td>
                     </tr>
-                    <tr v-show="radio == 1">
+                    <tr>
                         <td class="tar">端口号：</td>
                         <td><input type="text" name="rbport" id="rbport" value="<?php echo $REDIS_PORT; ?>" class="input" autoComplete="off">
                         </td>
@@ -144,7 +136,7 @@
                             <div id="J_install_redis_port"><span class="gray">redis端口,默认为6379</span></div>
                         </td>
                     </tr>
-                    <tr v-show="radio == 1">
+                    <tr>
                         <td class="tar">数据库：</td>
                         <td><input type="text" name="rbselect" id="rbselect" value="<?php echo $REDIS_DATABASE; ?>" class="input" autoComplete="off">
                         </td>
@@ -152,7 +144,7 @@
                             <div id="J_install_redis_select"><span class="gray">redis数据库，默认为0,一般不做更改</span></div>
                         </td>
                     </tr>
-                    <tr v-show="radio == 1" id="scrollBtn">
+                    <tr>
                         <td class="tar">数据库密码：</td>
                         <td><input type="text" name="rbpw" id="rbpw" value="<?php echo $REDIS_PASSWORD; ?>" class="input" autoComplete="off"></td>
                         <td>
@@ -208,7 +200,7 @@
         new Vue({
             el: '#step3',
             data() {
-                return {value: false, radio: 0}
+                return {value: false}
             },
             created() {
 
@@ -328,42 +320,34 @@
                             $('#J_install_tip_dbname').html('<span for="dbname" generated="true" class="tips_error" >未知错误</span>');
                             return false;
                         }
-                        let redisStatus = $("input[name='cache_type']:checked").val();
-                        if (redisStatus == 1) {
-                            this.redisDbPwd().then(msg => {
-                                if (msg == -1) {
-                                    $('#J_install_redis_host').html('<span for="dbname" generated="true" class="tips_error" style="">Redis扩展没有安装</span>');
-                                    this.$nextTick(() => {this.jumpButton()});
-                                    return false;
-                                } else if (msg == -3) {
-                                    $('#J_install_redis_host').html('');
-                                    $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" style="">Redis数据库没有启动或者配置错误</span>');
-                                    this.$nextTick(() => {this.jumpButton()});
-
-                                    return false;
-                                } else if (msg == 1) {
-                                    $('#J_install_redis_host').html('');
-                                    $('#J_install_redis_dbpw').html('<span generated="true" class="tips_success" style="">Redis配置成功</span>');
-                                } else {
-                                    $('#J_install_redis_host').html('');
-                                    $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" style="">Redis配置失败</span>');
-                                    this.$nextTick(() => {this.jumpButton()});
-                                    return false;
-                                }
-                                if (checkForm()) {
-                                    $("#J_install_form").submit(); // ajax 验证通过后再提交表单
-                                }
-                            }).catch(err => {
-                                $('#J_install_redis_host').html('');
-                                $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" >未知错误</span>');
+                        return this.redisDbPwd().then(msg => {
+                            if (msg == -1) {
+                                $('#J_install_redis_host').html('<span for="dbname" generated="true" class="tips_error" style="">Redis扩展没有安装</span>');
                                 this.$nextTick(() => {this.jumpButton()});
                                 return false;
-                            })
-                        } else {
+                            } else if (msg == -3) {
+                                $('#J_install_redis_host').html('');
+                                $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" style="">Redis数据库没有启动或者配置错误</span>');
+                                this.$nextTick(() => {this.jumpButton()});
+                                return false;
+                            } else if (msg == 1) {
+                                $('#J_install_redis_host').html('');
+                                $('#J_install_redis_dbpw').html('<span generated="true" class="tips_success" style="">Redis配置成功</span>');
+                            } else {
+                                $('#J_install_redis_host').html('');
+                                $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" style="">Redis配置失败</span>');
+                                this.$nextTick(() => {this.jumpButton()});
+                                return false;
+                            }
                             if (checkForm()) {
                                 $("#J_install_form").submit(); // ajax 验证通过后再提交表单
                             }
-                        }
+                        }).catch(() => {
+                            $('#J_install_redis_host').html('');
+                            $('#J_install_redis_dbpw').html('<span for="dbname" generated="true" class="tips_error" >未知错误</span>');
+                            this.$nextTick(() => {this.jumpButton()});
+                            return false;
+                        })
                     }).catch(err => {
                         $('#J_install_tip_dbhost').html('');
                         $('#J_install_tip_dbport').html('');

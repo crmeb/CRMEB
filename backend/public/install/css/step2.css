@@ -73,6 +73,17 @@
 .server{
     height: 430px;
     padding:0px 20px 3px 35px;
+    overflow-y: auto;
+}
+.install-step2,
+.server{
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.install-step2::-webkit-scrollbar,
+.server::-webkit-scrollbar{
+    width: 0 !important;
+    height: 0 !important;
 }
 .server table{
     margin-bottom:20px;

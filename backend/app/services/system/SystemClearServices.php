@@ -19,7 +19,6 @@ use crmeb\basic\BaseService;
 use crmeb\exceptions\AdminException;
 use crmeb\services\CacheService;
 use crmeb\trade\product\ProductTypeRegistry;
-use think\facade\Config;
 use think\facade\Db;
 
 /**
@@ -584,101 +583,165 @@ class SystemClearServices extends BaseService
     }
 
     /**
-     * 替换域名
+     * 通过后台替换域名。
      * @param string $url 新域名
-     * @param string $siteUrl 要被替换的原域名；为空时取系统 site_url
-     * @return mixed
+     * @param string $siteUrl 要被替换的原域名，为空时取系统 site_url
+     * @return void
      */
-    public function replaceSiteUrl(string $url, string $siteUrl = '')
+    public function replaceSiteUrl(string $url, string $siteUrl = ''): void
     {
         $this->assertCalledFromClearDataController('replaceSiteUrl');
-        $siteUrl = $siteUrl !== '' ? $siteUrl : (string)sys_config('site_url');
+        $this->replaceSiteUrlInDatabase($url, $siteUrl !== '' ? $siteUrl : (string)sys_config('site_url'));
+    }
+
+    /**
+     * 通过本机命令行替换域名。
+     * @param string $url 新域名
+     * @param string $siteUrl 原域名
+     * @return void
+     */
+    public function replaceSiteUrlFromConsole(string $url, string $siteUrl): void
+    {
+        if (PHP_SAPI !== 'cli') {
+            throw new AdminException('禁止绕过入口直接调用清除数据能力');
+        }
+        $this->replaceSiteUrlInDatabase($url, $siteUrl);
+    }
+
+    /**
+     * 按固定表及字段清单替换当前库中已存在的数据。
+     */
+    private function replaceSiteUrlInDatabase(string $url, string $siteUrl): void
+    {
         if ($siteUrl === '' || $url === '') {
             throw new AdminException('原域名和新域名不能为空');
         }
         if ($siteUrl === $url) {
             throw new AdminException('原域名与新域名不能相同');
         }
-        // 解析站点 URL 的协议
-        $siteUrlScheme = parse_url($siteUrl)['scheme'] ?? '';
-        if ($siteUrlScheme === '') {
+        $siteUrlScheme = parse_url($siteUrl, PHP_URL_SCHEME);
+        if (!$siteUrlScheme) {
             throw new AdminException('原域名不合法');
         }
-        // 将站点 URL 中的协议替换为 JSON 格式
-        $siteUrlJson = str_replace($siteUrlScheme . '://', $siteUrlScheme . ':\\\/\\\/', $siteUrl);
-
-        // 获取当前 URL 的协议
-        $urlScheme = parse_url($url)['scheme'] ?? '';
-        if ($urlScheme === '') {
+        $urlScheme = parse_url($url, PHP_URL_SCHEME);
+        if (!$urlScheme) {
             throw new AdminException('新域名不合法');
         }
-        // 将当前 URL 中的协议替换为 JSON 格式
-        $urlJson = str_replace($urlScheme . '://', $urlScheme . ':\\\/\\\/', $url);
-        // 获取数据库表前缀
-        $prefix = Config::get('database.connections.' . Config::get('database.default') . '.prefix');
+        $siteUrlJson = str_replace($siteUrlScheme . '://', $siteUrlScheme . ':\/\/', $siteUrl);
+        $urlJson = str_replace($urlScheme . '://', $urlScheme . ':\/\/', $url);
 
-        // 构建 SQL 语句数组
-        $sql = [
-            "UPDATE `{$prefix}distribution_level` SET `image` = replace(`image` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}agreement` SET `content` = replace(content ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}article` SET `image_input` = replace(`image_input` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}article_category` SET `image` = replace(`image` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}article_content` SET `content` = replace(`content` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}cache` SET `result` = replace(result ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}delivery_service` SET `avatar` = replace(`avatar` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}division_agent_apply` SET `images` = replace(images ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}diy` SET `value` = replace(value ,'{$siteUrlJson}','{$urlJson}'),`default_value` = replace(default_value ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}diy` SET `value` = replace(value ,'{$siteUrl}','{$url}'),`default_value` = replace(default_value ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}live_anchor` SET `cover_img` = replace(`cover_img` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}live_goods` SET `cover_img` = replace(`cover_img` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}live_room` SET `cover_img` = replace(`cover_img` ,'{$siteUrl}','{$url}'),`share_img` = replace(`share_img` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}luck_lottery` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`content` = replace(content ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}luck_prize` SET `image` = replace(image ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}member_card_batch` SET `qrcode` = replace(qrcode ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}member_right` SET `image` = replace(image ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}out_interface` SET `return_params` = replace(return_params ,'{$siteUrl}','{$url}'),`request_example` = replace(request_example ,'{$siteUrl}','{$url}'),`return_example` = replace(return_example ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}qrcode` SET `url` = replace(url ,'{$siteUrl}','{$url}'),`qrcode_url` = replace(qrcode_url ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_bargain` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`images` = replace(images,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_category` SET `pic` = replace(`pic` ,'{$siteUrl}','{$url}'),`big_pic` = replace(`big_pic` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_combination` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`images` = replace(images,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_integral` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`images` = replace(images,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_integral_order` SET `image` = replace(`image` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_pink` SET `avatar` = replace(`avatar` ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}product_center` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`slider_image` = replace(slider_image ,'{$siteUrlJson}','{$urlJson}'),`recommend_image` = replace(recommend_image ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_product_description` SET `description`= replace(description,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_product_reply` SET `avatar` = replace(avatar ,'{$siteUrl}','{$url}'),`pics` = replace(pics,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_seckill` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`images` = replace(images,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_service` SET `avatar` = replace(avatar ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}store_service_log` SET `msn` = replace(msn ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}store_service_record` SET `avatar` = replace(avatar ,'{$siteUrl}','{$url}'),`message` = replace(message,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}system_admin` SET `head_pic` = replace(head_pic ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}system_attachment` SET `att_dir` = replace(att_dir ,'{$siteUrl}','{$url}'),`satt_dir` = replace(satt_dir ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}system_config` SET `value` = replace(value ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}system_config` SET `value` = replace(value ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}system_group_data` SET `value` = replace(value ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}system_store` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`oblong_image` = replace(oblong_image ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}system_store_staff` SET `avatar` = replace(avatar ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}system_user_level` SET `image` = replace(image ,'{$siteUrl}','{$url}'),`icon` = replace(icon ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}user` SET `avatar` = replace(avatar ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}wechat_qrcode` SET `image` = replace(image ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}wechat_user` SET `headimgurl` = replace(headimgurl ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}theme` SET `home_data` = replace(home_data ,'{$siteUrlJson}','{$urlJson}'),`detail_data` = replace(detail_data ,'{$siteUrlJson}','{$urlJson}'),`user_data` = replace(user_data ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}theme` SET `home_default_data` = replace(home_default_data ,'{$siteUrlJson}','{$urlJson}'),`detail_default_data` = replace(detail_default_data ,'{$siteUrlJson}','{$urlJson}'),`user_default_data` = replace(user_default_data ,'{$siteUrlJson}','{$urlJson}')",
-            "UPDATE `{$prefix}theme` SET `home_data` = replace(home_data ,'{$siteUrl}','{$url}'),`detail_data` = replace(detail_data ,'{$siteUrl}','{$url}'),`user_data` = replace(user_data ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}theme` SET `home_default_data` = replace(home_default_data ,'{$siteUrl}','{$url}'),`detail_default_data` = replace(detail_default_data ,'{$siteUrl}','{$url}'),`user_default_data` = replace(user_default_data ,'{$siteUrl}','{$url}')",
-            "UPDATE `{$prefix}theme` SET `home_image` = replace(home_image ,'{$siteUrl}','{$url}'),`category_image` = replace(category_image ,'{$siteUrl}','{$url}'),`detail_image` = replace(detail_image ,'{$siteUrl}','{$url}'),`user_image` = replace(user_image ,'{$siteUrl}','{$url}'),`home_default_image` = replace(home_default_image ,'{$siteUrl}','{$url}'),`category_default_image` = replace(category_default_image ,'{$siteUrl}','{$url}'),`detail_default_image` = replace(detail_default_image ,'{$siteUrl}','{$url}'),`user_default_image` = replace(user_default_image ,'{$siteUrl}','{$url}')",
+        $prefix = (string)config('database.connections.' . config('database.default') . '.prefix');
+        $replacements = [
+            [$siteUrlJson, $urlJson, [
+                'cache' => ['result'],
+                'division_agent_apply' => ['images'],
+                'diy' => ['value', 'default_value'],
+                'store_bargain' => ['images'],
+                'store_combination' => ['images'],
+                'store_integral' => ['images'],
+                'product_center' => ['slider_image'],
+                'store_product_reply' => ['pics'],
+                'store_seckill' => ['images'],
+                'store_service_log' => ['msn'],
+                'store_service_record' => ['message'],
+                'system_config' => ['value'],
+                'system_group_data' => ['value'],
+                'theme' => ['home_data', 'detail_data', 'user_data', 'home_default_data', 'detail_default_data', 'user_default_data'],
+            ]],
+            [$siteUrl, $url, [
+                'distribution_level' => ['image'],
+                'agreement' => ['content'],
+                'article' => ['image_input'],
+                'article_category' => ['image'],
+                'article_content' => ['content'],
+                'delivery_service' => ['avatar'],
+                'diy' => ['value', 'default_value'],
+                'live_anchor' => ['cover_img'],
+                'live_goods' => ['cover_img'],
+                'live_room' => ['cover_img', 'share_img'],
+                'luck_lottery' => ['image', 'content'],
+                'luck_prize' => ['image'],
+                'member_card_batch' => ['qrcode'],
+                'member_right' => ['image'],
+                'out_interface' => ['return_params', 'request_example', 'return_example'],
+                'qrcode' => ['url', 'qrcode_url'],
+                'store_bargain' => ['image'],
+                'store_category' => ['pic', 'big_pic'],
+                'store_combination' => ['image'],
+                'store_integral' => ['image'],
+                'store_integral_order' => ['image'],
+                'store_pink' => ['avatar'],
+                'product_center' => ['image', 'recommend_image'],
+                'store_product_description' => ['description'],
+                'store_product_reply' => ['avatar'],
+                'store_seckill' => ['image'],
+                'store_service' => ['avatar'],
+                'store_service_record' => ['avatar'],
+                'system_admin' => ['head_pic'],
+                'system_attachment' => ['att_dir', 'satt_dir'],
+                'system_config' => ['value'],
+                'system_store' => ['image', 'oblong_image'],
+                'system_store_staff' => ['avatar'],
+                'system_user_level' => ['image', 'icon'],
+                'user' => ['avatar'],
+                'wechat_qrcode' => ['image'],
+                'wechat_user' => ['headimgurl'],
+                'theme' => ['home_data', 'detail_data', 'user_data', 'home_default_data', 'detail_default_data', 'user_default_data', 'home_image', 'category_image', 'detail_image', 'user_image', 'home_default_image', 'category_default_image', 'detail_default_image', 'user_default_image'],
+            ]],
         ];
 
-        // 执行 SQL 语句
-        return $this->transaction(function () use ($sql) {
+        $targetTables = [];
+        foreach ($replacements as [, , $tables]) {
+            $targetTables += $tables;
+        }
+        $this->transaction(function () use ($prefix, $replacements, $targetTables) {
             try {
-                foreach ($sql as $item) {
-                    Db::execute($item);
+                $existingColumns = $this->listExistingColumns($prefix, array_keys($targetTables));
+                foreach ($replacements as [$oldUrl, $newUrl, $tables]) {
+                    foreach ($tables as $table => $columns) {
+                        $fullTable = $prefix . $table;
+                        $columns = array_intersect($columns, $existingColumns[$fullTable] ?? []);
+                        if (!$columns) {
+                            continue;
+                        }
+                        $assignments = [];
+                        $bindings = [];
+                        foreach ($columns as $column) {
+                            $assignments[] = "`{$column}` = REPLACE(`{$column}`, ?, ?)";
+                            $bindings[] = $oldUrl;
+                            $bindings[] = $newUrl;
+                        }
+                        $set = implode(', ', $assignments);
+                        Db::execute("UPDATE `{$fullTable}` SET {$set}", $bindings);
+                    }
                 }
             } catch (\Throwable $e) {
-                throw new AdminException('替换失败,失败原因:{:msg}', ['msg' => $e->getMessage()]);
+                throw new AdminException('替换失败,失败原因:{:msg}', ['msg' => $e->getMessage()], 0, $e);
             }
         });
+    }
+
+    /**
+     * 批量获取域名替换清单中的实际字段，按完整表名分组。
+     * @param string $prefix 表前缀
+     * @param list<string> $tables 候选表名
+     * @return array<string, list<string>>
+     */
+    private function listExistingColumns(string $prefix, array $tables): array
+    {
+        $database = (string)config('database.connections.' . config('database.default') . '.database');
+        $names = array_map(static fn (string $table): string => $prefix . $table, $tables);
+        $placeholders = implode(', ', array_fill(0, count($names), '?'));
+        $rows = Db::query(
+            "SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name FROM information_schema.columns
+             WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ({$placeholders})",
+            [$database, ...$names]
+        );
+        $columns = [];
+        foreach ($rows as $row) {
+            $columns[$row['table_name']][] = strtolower($row['column_name']);
+        }
+        return $columns;
     }
 
     /**

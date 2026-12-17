@@ -259,7 +259,7 @@ ThinkPHP6.0遵循PSR-2命名规范和PSR-4自动加载规范，并且注意如�
 
 ## 文档
 
-[使用手册](https://doc.crmeb.com)
+[使用手册](https://doc.crmeb.com/single_open)
 [TP6开发手册](https://www.kancloud.cn/manual/thinkphp6_0/content)
 
 

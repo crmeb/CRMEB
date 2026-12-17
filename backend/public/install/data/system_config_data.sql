@@ -48,7 +48,7 @@ INSERT INTO `eb_system_config` (`id`, `menu_name`, `type`, `input_type`, `config
 (412, 'comment_content', 'text', 'input', 117, '', 1, '', 0, 0, '\"\\u6b64\\u7528\\u6237\\u672a\\u505a\\u8bc4\\u4ef7\"', '自动评价文字', '自动评价显示的评价文字', 0, 1, 0, 0, 0),
 (418, 'hs_accesskey', 'text', 'input', 106, '', 1, '', 0, 0, '\"\"', 'AccessKey', '机器翻译仅支持火山翻译，注册地址https://console.volcengine.com，在访问控制里面新建api密钥', 1, 1, 0, 0, 0),
 (419, 'hs_secretkey', 'text', 'input', 106, '', 1, '', 0, 0, '\"\"', 'SecretKey', '机器翻译仅支持火山翻译，注册地址https://console.volcengine.com，在访问控制里面新建api密钥', 0, 1, 0, 0, 0),
-(428, 'queue_open', 'radio', 'input', 1, '1=>开启\n0=>关闭', 1, '', 0, 0, '0', '消息队列', '是否启用消息队列，启用后提升程序运行速度，启用前必须配置Redis缓存，文档地址：https://doc.crmeb.com/single/v52/8646', 73, 1, 0, 0, 0),
+(428, 'queue_open', 'radio', 'input', 1, '1=>开启\n0=>关闭', 1, '', 0, 0, '0', '消息队列', '是否启用消息队列，启用后提升程序运行速度，启用前必须配置Redis缓存，文档地址：https://doc.crmeb.com/single_open', 73, 1, 0, 0, 0),
 (433, 'network_security', 'text', 'input', 125, '', 1, '', 0, 0, '\"\"', '网安备案', '公安部门登记的备案信息，显示在H5底部', 8, 1, 0, 0, 0),
 (435, 'icp_url', 'text', 'input', 125, '', 1, '', 0, 0, '\"\"', 'ICP备案链接', 'H5底部显示的ICP备案号点击跳转的链接', 9, 1, 0, 0, 0),
 (436, 'network_security_url', 'text', 'input', 125, '', 1, '', 0, 0, '\"\"', '网安备案链接', 'H5底部显示的网安备案号点击跳转的链接', 7, 1, 0, 0, 0),

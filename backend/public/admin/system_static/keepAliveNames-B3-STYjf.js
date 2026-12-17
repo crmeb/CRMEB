@@ -1,0 +1,1 @@
+import{Bd as e,Fu as t,Lu as n}from"./common-CDcQgfK8.js";n();var r=t(`keepAliveNames`,()=>{let t=e([]);function n(e){t.value=e}async function r(e){n(e)}return{keepAliveNames:t,getCacheKeepAlive:n,setCacheKeepAlive:r}},{persist:!0});export{r as t};

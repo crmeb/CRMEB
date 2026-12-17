@@ -14,7 +14,7 @@ description: 审计、建立或修复项目统一工程规范，使全栈项目�
 - **审计并完善**：对已有项目增量补齐规范、技能包骨架、目录说明、脚本、文档和验证入口。
 - **刷新维护**：修复事实漂移、失效命令、规则冲突、目录说明过期、迁移断链和交付缺口。
 
-用户只要求分析时不得修改。用户要求建立、完善、统一或升级时，完成实施与验证闭环。
+用户只要求分析时，采用仅审计模式。已有项目仅调整规则或技能时，采用刷新维护模式，修改适用的规范并运行仓库现有的文档检查。下文的契约初始化、工具入口补齐、Docker 生成、各端文档重建和运行环境验收适用于新建项目或明确要求的全项目治理。
 
 ## 不可妥协的统一契约
 
@@ -26,7 +26,7 @@ description: 审计、建立或修复项目统一工程规范，使全栈项目�
 6. `.crmeb/project.json` 记录应用、服务、端口和标准命令映射，并由检查脚本防漂移。
 7. 项目提供 `doctor/setup/dev/stop/status/logs/check/test/build` 等价命令；实现可映射到现有 Make、Task、npm、Gradle、Compose 或脚本。
 8. 全栈变更同步检查数据、后端、API、权限、前端、测试、文档、迁移和升级包。
-9. 除“仅审计”外，必须根据当前项目后端真实运行环境自动生成或完善根 `docker-compose.yml`；同时生成所需 Dockerfile、配置和 `run.sh`，挂载本地源码、隔离依赖和数据卷，并区分安全停止与破坏性重置。
+9. 任务范围包含 Docker 本地环境时，以后端实际运行配置为准，提供所需 Compose、镜像配置与启动脚本，隔离依赖和数据卷，并区分安全停止与破坏性重置。
 10. 规则区分通用底线、技术栈 Profile 和项目专属约定，不把单一框架习惯强加给所有项目。
 11. 已发布版本、迁移和升级清单不可回改；可交付变更必须判断升级包触发条件。
 12. 不覆盖现有修改、不泄露凭据、不擅自清库、发布、推送或连接生产环境。
@@ -34,13 +34,15 @@ description: 审计、建立或修复项目统一工程规范，使全栈项目�
 
 ## 执行流程
 
+规则或技能的局部维护从本节第 1 步定位冲突，按第 3 步修正，并使用仓库已有检查验证。目录、环境和交付流程按任务范围选用对应步骤。
+
 ### 1. 发现与审计
 
 先读取目标仓库所有适用的 `AGENTS.md`、README、贡献指南、manifest、lockfile、容器、CI、迁移和测试配置，并检查 Git 状态。运行：
 
 ```bash
 node <skill>/scripts/audit-project-standard.mjs <repository>
-node <skill>/scripts/analyze-project-environment.mjs <repository> --write
+node <skill>/scripts/analyze-project-environment.mjs <repository>
 ```
 
 环境分析器只读取 manifest、lockfile、非敏感配置样例和现有容器配置，不读取真实 `.env`。它输出运行时、应用、依赖服务、Docker 现状和动态文档缺口；结果必须由代码入口复核。事实以代码和可执行配置为准，旧文档只作线索。详细证据账本和优先级方法见 [文档与事实治理](references/documentation-governance.md)。
@@ -103,9 +105,9 @@ node <skill>/scripts/init-project-standard.mjs <repository>
 
 Profile 用于发现权威版本、命令、常见目录和验证工具，不替代项目自身配置。
 
-### 6. 强制生成 Docker 本地运行环境
+### 6. Docker 本地运行环境
 
-初始化、审计并完善或刷新维护时，不论仓库原来是否存在 Docker，都必须先从后端 manifest、lockfile、版本文件、启动入口、扩展依赖、配置样例和外部服务提取真实运行要求，然后自动生成或语义完善根 `docker-compose.yml`。不得要求使用者手工选择通用 PHP、Node、Python、Java 或 Go 模板。
+任务范围包含 Docker 时，先从后端 manifest、lockfile、版本文件、启动入口、扩展依赖、配置样例和外部服务确认运行要求，再生成或完善根 `docker-compose.yml`。
 
 先预览，再写入缺失文件：
 
@@ -147,7 +149,7 @@ node <skill>/scripts/check-project-standard.mjs <repository>
 - 标准命令可从仓库根执行或有明确映射，失败信息能定位缺少的环境或服务。
 - 后端、前端、API 和数据库改动有一致的全栈同步与测试清单。
 - Docker 日常启动不删除数据，破坏性重置需要明确动作和确认。
-- 非“仅审计”任务已经根据当前后端运行环境自动生成或更新根 `docker-compose.yml`；缺失该文件或仅保留通用占位模板不得声明完成。
+- 涉及 Docker 的任务已按后端实际环境验证 Compose 与必要服务。
 - `docker-compose.yml`、`run.sh` 和 `docker/` 与当前项目真实运行时、版本、服务、端口和进程一致，不保留未经核对的模板值。
 - 文档覆盖由项目能力动态计算；数据库、UniApp、worker、升级或多前端存在时，对应文档不可缺省。
 - 后端及每个独立前端应用都有从当前代码核对过的就近 README 和详细说明，命令、端口、API、构建与发布事实没有跨项目混用。

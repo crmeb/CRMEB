@@ -13,7 +13,7 @@ CRMEB 开源版（KY）管理后台，基于 **Vue 3.5 + element-plus 2.9 + Pini
 - `npm run dev` — Vite dev server，端口 **1619**（被占用时自动顺延为 1620 等，以终端实际输出为准），自动开浏览器；`/adminapi` 代理到 `http://localhost:8011`（需后端在跑）。
 - `npm run build` — 生产构建到 `dist/`（`base: '/admin/'`）。
 - `npm run build:ext` / `npm run dev:ext` — 扩展 UMD 包（`scripts/build-extensions.js` + `scripts/vite.ext.config.js`，支持 `--ext <key>` / `--watch`）；`build:all` = build + build:ext。
-- `npm run eslint` — 检查并自动修复 `src`；`npm run prettier`。
+- `npx --no-install eslint <改动文件>` — 定向检查。`npm run eslint` 会对整个 `src` 自动修复，`npm run prettier` 会写入格式化结果。
 - **无测试套件**；ESLint 即 prettier 推荐配置，无额外规则。
 
 ## 接口地址配置

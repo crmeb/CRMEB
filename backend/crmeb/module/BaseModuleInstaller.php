@@ -1044,21 +1044,33 @@ abstract class BaseModuleInstaller implements ModuleInstallerInterface
      */
     protected function logInstall(): void
     {
+        $key = $this->getKey();
+        $enabled = 1;
+        if (str_starts_with($key, 'driver:map:') && Db::table($this->prefix . 'module_install_log')
+            ->whereLike('module_key', 'driver:map:%')
+            ->where('status', 1)
+            ->where('enabled', 1)
+            ->count()) {
+            $enabled = 0;
+            $this->hideMenus();
+            $this->removeFromModelCheckbox();
+        }
+
         Db::table($this->prefix . 'module_install_log')->duplicate([
             'module_name'  => $this->getName(),
             'module_type'  => $this->getType(),
             'version'      => $this->getVersion(),
             'status'       => 1,
-            'enabled'      => 1,
+            'enabled'      => $enabled,
             'install_time' => time(),
             'uninstall_time' => 0,
         ])->insert([
-            'module_key'   => $this->getKey(),
+            'module_key'   => $key,
             'module_name'  => $this->getName(),
             'module_type'  => $this->getType(),
             'version'      => $this->getVersion(),
             'status'       => 1,
-            'enabled'      => 1,
+            'enabled'      => $enabled,
             'install_time' => time(),
             'uninstall_time' => 0,
         ]);

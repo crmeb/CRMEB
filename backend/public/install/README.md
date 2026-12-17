@@ -40,14 +40,14 @@ install/
 |------|---------|------|
 | 1 | `step1.php` | 许可协议 — 展示用户协议，需同意后方可继续 |
 | 2 | `step2.php` | 环境检测 — 检查 PHP 版本、扩展、目录/文件读写权限（详见下文「环境检测项」） |
-| 3 | `step3.php` | 参数设置 — 填写数据库连接信息（MySQL + Redis）、管理员账号密码、表前缀；提交前分别校验 MySQL 与 Redis 连通性（详见「连接校验错误码」） |
+| 3 | `step3.php` | 参数设置 — 填写 MySQL 和 Redis 连接信息、管理员账号密码、表前缀。新装固定使用 Redis 缓存，提交前分别校验 MySQL 与 Redis 连通性（详见「连接校验错误码」） |
 | 4 | `step4.php` | 安装执行 — 前端轮询接口分批执行「表结构 → 默认数据 → 插件」三个阶段（详见「安装执行三阶段」），随后写入 `.env`、创建管理员账户 |
 | 5 | `step5.php` | 安装完成 — 展示安装结果，写入 `.constant`（安装时间与序列号），生成 `install.lock` 锁文件防止重复安装 |
 
 ### 环境检测项（步骤2）
 
 - **PHP 版本**：`8.2.0` ≤ 版本 < `8.5.0`（向导展示区间为 8.2-8.4，与 `backend/composer.json` 的 php 约束一致），不满足直接终止安装。
-- **PHP 扩展/配置**：`mysqli`、`curl`、`gd`、`bcmath`、`openssl`、`file_uploads`、`session`。
+- **PHP 扩展/配置**：`mysqli`、`curl`、`gd`、`bcmath`、`openssl`、`fileinfo`、`redis`、`file_uploads`、`session`。缺少 `fileinfo` 或 `redis` 时，环境检测和安装接口均会阻止继续。
 - **目录可写**：`backend/backup`、`backend/public`、`backend/runtime`（不存在时自动创建）。
 - **文件可读写**：`backend/.env`、`backend/.version`、`backend/.constant`。
 
@@ -132,7 +132,7 @@ Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → 
 | `#APP_KEY#` | 应用密钥（自动生成，格式 `app_key_{uniqid}`） |
 | `#CRONTAB_KEY#` | 定时任务 HTTP 触发密钥（自动生成，格式 `crontab_key_{uniqid}`） |
 | `#DB_HOST#` / `#DB_PORT#` / `#DB_USER#` / `#DB_PWD#` / `#DB_NAME#` / `#DB_PREFIX#` | MySQL 数据库连接信息 |
-| `#CACHE_TYPE#` / `#CACHE_PREFIX#` / `#CACHE_TAG_PREFIX#` | 缓存配置（file 或 redis），前缀含随机值用于多实例隔离 |
+| `#CACHE_PREFIX#` / `#CACHE_TAG_PREFIX#` | Redis 缓存前缀，含随机值用于多实例隔离 |
 | `#RB_HOST#` / `#RB_PORT#` / `#RB_PWD#` / `#RB_SELECT#` | Redis 连接信息 |
 | `#QUEUE_NAME#` | 队列名称（自动生成唯一值） |
 
@@ -154,4 +154,4 @@ Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → 
 - **数据库不存在时自动创建**：按 `utf8mb4` / `utf8mb4_general_ci` 字符集执行 `CREATE DATABASE IF NOT EXISTS`。
 - **管理员账户**：收尾阶段清空 `system_admin` 后写入 id=1 的超级管理员（账号为步骤3填写，密码经 `PASSWORD_BCRYPT` 加密，角色 `roles=1`）。
 - **站点域名写入**：收尾阶段将安装访问域名以 JSON 字符串形式更新到 `system_config` 的 `site_url`（与系统配置读取侧 `json_decode` 约定一致）。
-- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7（推荐 8.0，安装时可保留严格模式），Redis 扩展（选择 redis 缓存时必需）。
+- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7（推荐 8.0，安装时可保留严格模式）。安装时需要启用 `fileinfo` 和 `redis` 两个 PHP 扩展。

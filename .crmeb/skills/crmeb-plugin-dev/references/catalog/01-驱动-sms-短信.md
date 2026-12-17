@@ -140,7 +140,7 @@ cd backend && php -r 'require "vendor/autoload.php"; echo \think\helper\Str::stu
 | `key` | 是 | 插件标识，建议与 `driver_key` 相同 |
 | `name` | 是 | 后台显示名 |
 | `type` | 是 | 固定 `driver` |
-| `version` | 是 | 首版阶段固定 `1.0.0` |
+| `version` | 是 | 新驱动的示例版本为 `1.0.0` |
 | `path` | 是 | 相对 `backend/`，且 realpath 必须存在 |
 | `require` | 建议 | 宿主 PHP / CRMEB 版本 |
 | `default_install` | 否 | 需用户密钥的第三方写 `false` |
@@ -310,7 +310,7 @@ zip -r "../../../../.plugin-packages/某某短信-your_sms-1.0.0.zip" . \
   -x "*.DS_Store" -x "__MACOSX/*"
 ```
 
-文件名：`{中文名}-{key}-{version}.zip`。首版阶段 `version` 保持 `1.0.0`。交付说明中列出：插件包路径、需管理员重配的通知模板、以及第 2 节一号通后台能力范围。
+文件名：`{中文名}-{key}-{version}.zip`。已发布驱动的发版版本按[插件开发规范第七节](../../../../rules/插件开发规范.md)递增。交付说明中列出：插件包路径、需管理员重配的通知模板、以及第 2 节一号通后台能力范围。
 
 ## 11. 验收清单
 
