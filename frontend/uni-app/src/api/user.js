@@ -336,7 +336,9 @@ export function getAddressDetail(id) {
 
 /**
  * 修改用户信息
- * @param object
+ * @param {object} data
+ * @param {string} [data.real_name] 真实姓名，未填写时保留原姓名
+ * @param {string} [data.card_id] 新身份证号，未填写时保留原号码
  */
 export function userEdit(data) {
 	return request.post('user/edit', data);

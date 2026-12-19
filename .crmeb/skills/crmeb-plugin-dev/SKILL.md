@@ -33,7 +33,7 @@ description: 创建、修改和整改 CRMEB 可安装插件、第三方驱动与
 - 插件需要发送站内信/短信/邮件/机器人等消息通知，或注册自有消息渠道时，阅读 [../crmeb-dev/references/10-消息通知/notice.md](../crmeb-dev/references/10-消息通知/notice.md)（Notice 门面、`getNoticeDefinitions()` / `getNoticeChannelDefinitions()` 种子与渠道契约）。
 - 第三方驱动插件：放在 `backend/driver/{category}/{name}/`，其中 category 必须是驱动发现服务已支持的类别。
 - Admin 扩展资源：需要协调后端插件生命周期与 Vue 管理端 UMD 产物，阅读 [references/admin-extension.md](references/admin-extension.md)。
-- 用户端独立页面优先读 [自有 H5 与 webview](references/webview-plugin.md)。需要 uni-app 原生能力时，核对 [自动分包与页面跳转](references/uniapp-pages.md)。
+- 用户端独立页面优先读 [自有 H5 与 WebView](references/webview-plugin.md)。开发纯 HTML 页面时，使用其中第 2.1 节的余额互转流程，分别核对插件列表直开和装修选链接。需要 uni-app 原生能力时，核对 [自动分包与页面跳转](references/uniapp-pages.md)。
 
 创建清单、修改安装/卸载行为、新增菜单或数据、打包升级版本前，阅读 [references/manifest-and-lifecycle.md](references/manifest-and-lifecycle.md)。
 

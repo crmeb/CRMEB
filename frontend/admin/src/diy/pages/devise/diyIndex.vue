@@ -157,6 +157,7 @@ const modal = ref(false);
 const clientHeight = ref(''); //页面动态高度
 let canvasResizeObserver;
 const leftMenu = ref([]); // 左侧菜单
+const hiddenDetailComponents = new Set(['infoCard', 'specPreview', 'storeCard', 'timeCard']);
 const lConfig = ref([]); // 左侧组件
 // 后端下发的可用组件白名单（组件数据名 => 组件标题），由 diy/component_status 提供；
 // 白名单口径：插件代码被裁剪、未安装或未启用时组件不在名单内，fail-closed 隐藏
@@ -1029,6 +1030,7 @@ function arraySort() {
   lConfig.value.map((el, index) => {
     // 不可用组件不进入左侧组件库面板；画布回显匹配走完整 lConfig，不受影响
     if (isCompDisabled(el)) return;
+    if (pageType.value === 'detail' && hiddenDetailComponents.has(el.defaultName)) return;
     if (el.type == 0) {
       basis.list.push(el);
     }

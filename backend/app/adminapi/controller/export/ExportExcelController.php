@@ -91,8 +91,14 @@ class ExportExcelController extends AuthController
             ['now_money', 'normal'],
             ['field_key', ''],
             ['isMember', ''],
-            ['ids', []]
+            ['balance', []],
+            ['integral', []],
+            ['before_pay_time', ''],
+            ['pay_count_num', []],
+            ['pay_count_money', []],
+            ['ids', []],
         ]);
+        $where['label_id'] = toIntArray($where['label_id']);
         return app('json')->success($this->service->exportUserList($where));
     }
 

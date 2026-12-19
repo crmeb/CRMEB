@@ -227,7 +227,7 @@ class MiniProgramService
      * @param int $width
      * @param bool $autoColor
      * @param array $lineColor
-     * @return \EasyWeChat\Kernel\HttpClient\Response 二进制响应,调用方 (string) 转换或 ->saveAs() 落盘
+     * @return \EasyWeChat\Kernel\HttpClient\Response 二进制响应，调用方用 getContent() 读取图片或 saveAs() 落盘
      */
     public static function appCodeUnlimitService($scene, $page = null, $width = 430, $autoColor = false, $lineColor = ['r' => 0, 'g' => 0, 'b' => 0])
     {

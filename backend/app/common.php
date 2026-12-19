@@ -410,7 +410,7 @@ if (!function_exists('check_card')) {
         if (!$card || !preg_match($match, $card)) {
             //身份证格式错误
             $pass = false;
-        } else if (!$city[substr($card, 0, 2)]) {
+        } else if (!isset($city[substr($card, 0, 2)])) {
             //地址错误
             $pass = false;
         } else {

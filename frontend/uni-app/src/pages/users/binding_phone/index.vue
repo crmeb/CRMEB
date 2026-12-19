@@ -43,13 +43,14 @@
 		<view class="protocol" v-if="pageType == 0 && !canGetPrivacySetting">
 			<!-- 用 @change 同步勾选，避免微信 H5 下 @click 连点/冒泡导致 protocol 被来回拨回 -->
 			<checkbox-group @change="ChangeIsDefault">
-				<checkbox value="1" :class="inAnimation?'trembling':''" @animationend='inAnimation=false'
+				<checkbox value="1"
 					:checked="protocol" backgroundColor="#ffffff" activeBackgroundColor="var(--view-theme, #E93323)" activeBorderColor="var(--view-theme, #E93323)" iconColor="#ffffff" />
 				<text @click.stop="toggleProtocol">{{$t(`已阅读并同意`)}}</text>
 				<text class="main-color" @click.stop="privacy(4)">{{$t(`《用户协议》`)}}</text>
 				{{$t(`与`)}}<text class="main-color" @click.stop="privacy(3)">{{$t(`《隐私协议》`)}}</text>
 			</checkbox-group>
 		</view>
+		<LoginAgreement v-if="showAgreement" @privacy="privacy" @cancel="showAgreement = false" @agree="agreeAndLogin" />
 		<Verify @success="success" :captchaType="captchaType" :imgSize="{ width: '330px', height: '155px' }"
 			ref="verifyRef"></Verify>
 		<editUserModal :isShow="isShow" @closeEdit="closeEdit" @editSuccess="editSuccess">
@@ -63,6 +64,7 @@
 </template>
 
 <script setup>
+import LoginAgreement from '../components/LoginAgreement.vue';
 const app = getApp();
 let statusBarHeight = uni.getWindowInfo().statusBarHeight + 'px';
 import { ref } from 'vue';
@@ -103,7 +105,7 @@ const phone = ref('');
 const captcha = ref('');
 const isShow = ref(false);
 const protocol = ref(false);
-const inAnimation = ref(false);
+const showAgreement = ref(false);
 const authKey = ref("");
 const backUrl = ref("");
 const pageTitle = ref('绑定手机号');
@@ -157,14 +159,6 @@ function submitData() {
 	}
 }
 function rules() {
-	if (!protocol.value && pageType.value == 0) {
-		uni.showToast({
-			title: i18n.t('请先阅读并同意协议'),
-			icon: 'none',
-			duration: 2000
-		});
-		return false
-	}
 	if (!phone.value) {
 		util.Tips({
 			title: i18n.t(`请填写手机号码`)
@@ -185,7 +179,16 @@ function rules() {
 	}
 	return true
 }
+function agreeAndLogin() {
+	showAgreement.value = false
+	onAgree()
+	isLoginFn()
+}
 function isLoginFn() {
+	if (!protocol.value) {
+		showAgreement.value = !canGetPrivacySetting.value
+		return
+	}
 	if (!rules()) return
 
 	uni.showLoading({
@@ -485,10 +488,6 @@ function privacy(type) {
 
 		.main-color {
 			color: var(--view-theme);
-		}
-
-		.trembling {
-			animation: shake 0.6s;
 		}
 	}
 

@@ -84,7 +84,7 @@
 			<view class="protocol">
 				<!-- 用 detail.value 同步勾选，避免仅取反与原生勾选状态打架 -->
 				<checkbox-group @change="ChangeIsDefault">
-					<checkbox value="1" :class="inAnimation ? 'trembling' : ''" @animationend="inAnimation = false" :checked="protocol" backgroundColor="#ffffff" activeBackgroundColor="var(--view-theme, #E93323)" activeBorderColor="var(--view-theme, #E93323)" iconColor="#ffffff" />
+					<checkbox value="1" :checked="protocol" backgroundColor="#ffffff" activeBackgroundColor="var(--view-theme, #E93323)" activeBorderColor="var(--view-theme, #E93323)" iconColor="#ffffff" />
 					{{ $t(`已阅读并同意`) }}
 					<text class="main-color" @click.stop="privacy(4)">{{ $t(`《用户协议》`) }}</text>
 					{{ $t(`与`) }}
@@ -98,10 +98,12 @@
 				<a href="https://www.crmeb.com">Copyright © 2016~2026 CRMEB. All Rights</a>
 			</view>
 		</view>
+		<LoginAgreement v-if="!!pendingAction" @privacy="privacy" @cancel="pendingAction = null" @agree="agreeAndContinue" />
 		<Verify @success="success" :captchaType="captchaType" :imgSize="{ width: '330px', height: '155px' }" ref="verifyRef"></Verify>
 	</view>
 </template>
 <script setup>
+import LoginAgreement from '../components/LoginAgreement.vue';
 import dayjs from '@/plugin/dayjs/dayjs.min.js';
 import { HTTP_REQUEST_URL } from '@/config/app';
 import { ref, watch, onMounted } from 'vue';
@@ -127,7 +129,7 @@ const appStore = useAppStore();
 
 // ---------- data ----------
 const copyRight = ref('');
-const inAnimation = ref(false);
+const pendingAction = ref(null);
 const protocol = ref(false);
 const navList = [i18n.t(`快速登录`), i18n.t(`账号登录`)];
 const current = ref(1);
@@ -180,6 +182,15 @@ onMounted(() => {
 });
 
 // ---------- methods ----------
+function askAgreement(action) {
+	pendingAction.value = action;
+}
+function agreeAndContinue() {
+	const action = pendingAction.value;
+	pendingAction.value = null;
+	protocol.value = true;
+	action();
+}
 function ChangeIsDefault(e) {
 	const values = (e && e.detail && e.detail.value) || [];
 	protocol.value = values.length > 0;
@@ -198,14 +209,9 @@ function getSystem(system) {
 }
 // 苹果登录
 function appleLogin() {
+	if (!protocol.value) return askAgreement(appleLogin);
 	account.value = '';
 	captcha.value = '';
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
 	uni.showLoading({
 		title: i18n.t(`登录中`)
 	});
@@ -305,14 +311,9 @@ function wxLogin() {
 	if (wechatLoginLoading.value) {
 		return;
 	}
+	if (!protocol.value) return askAgreement(wxLogin);
 	account.value = '';
 	captcha.value = '';
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
 	wechatLoginLoading.value = true;
 	uni.showLoading({
 		title: i18n.t(`登录中`)
@@ -418,12 +419,7 @@ function success(data) {
 		});
 }
 function code() {
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
+	if (!protocol.value) return askAgreement(code);
 	if (!account.value)
 		return util.Tips({
 			title: i18n.t(`请填写手机号码`)
@@ -440,12 +436,7 @@ async function getLogoImage() {
 	});
 }
 async function loginMobile() {
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
+	if (!protocol.value) return askAgreement(loginMobile);
 	if (!account.value)
 		return util.Tips({
 			title: i18n.t(`请填写手机号码`)
@@ -514,12 +505,7 @@ async function loginMobile() {
 	}
 }
 async function register() {
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
+	if (!protocol.value) return askAgreement(register);
 	if (!account.value)
 		return util.Tips({
 			title: i18n.t(`请填写手机号码`)
@@ -563,12 +549,7 @@ async function register() {
 		});
 }
 async function getCode(data) {
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
+	if (!protocol.value) return askAgreement(() => getCode(data));
 	if (!account.value)
 		return util.Tips({
 			title: i18n.t(`请填写手机号码`)
@@ -602,12 +583,7 @@ function navTap(index) {
 	current.value = index;
 }
 async function submit() {
-	if (!protocol.value) {
-		inAnimation.value = true;
-		return util.Tips({
-			title: i18n.t(`请先阅读并同意协议`)
-		});
-	}
+	if (!protocol.value) return askAgreement(submit);
 	if (!account.value)
 		return util.Tips({
 			title: i18n.t(`请填写账号`)
@@ -870,10 +846,6 @@ page {
 		margin-left: 10rpx;
 		text-decoration: none;
 	}
-}
-
-.trembling {
-	animation: shake 0.6s;
 }
 
 .main-color {

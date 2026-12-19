@@ -22,14 +22,14 @@
             class-unit="元"
             :disabled="isEdit"></el-input-number>
         </el-form-item>
-        <el-form-item label="用户类型：">
+        <el-form-item label="适用范围：">
           <el-radio-group v-model="formData.user_type" :disabled="isEdit" @input="changeUserType">
-            <el-radio :label="1" :value="1">普通用户</el-radio>
-            <el-radio :label="2" :value="2">付费会员用户</el-radio>
+            <el-radio :label="1" :value="1">所有用户</el-radio>
+            <el-radio :label="2" :value="2">仅付费会员用户</el-radio>
           </el-radio-group>
           <div class="tip">
-            普通用户：所有用户都能获取到的优惠券；<br />
-            付费会员用户：仅付费会员才能领取的优惠券；
+            选择「所有用户」时，可由用户领取或由系统赠送。<br />
+            选择「仅付费会员用户」时，只有付费会员可以领取。
           </div>
         </el-form-item>
         <el-form-item label="发送方式：" v-show="formData.user_type == 1">

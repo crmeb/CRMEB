@@ -32,7 +32,7 @@
         <template v-if="configData.wechat_auth_switch">
           <button
             class="bg-theme btn1"
-            v-if="bindPhone"
+            v-if="bindPhone && protocol"
             open-type="getPhoneNumber"
             @getphonenumber="getphonenumber"
           >
@@ -40,7 +40,7 @@
           </button>
           <button
             class="bg-theme btn1"
-            v-else-if="!bindPhone"
+            v-else
             @click="getAuthLogin"
           >
             {{ $t(`授权登录`) }}
@@ -63,8 +63,6 @@
       <checkbox-group @change="ChangeIsDefault">
         <checkbox
           value="1"
-          :class="inAnimation ? 'trembling' : ''"
-          @animationend="inAnimation = false"
           :checked="protocol"
           backgroundColor="#ffffff"
           activeBackgroundColor="var(--view-theme, #E93323)"
@@ -81,6 +79,13 @@
         }}</text>
       </checkbox-group>
     </view>
+    <LoginAgreement
+      v-if="showAgreement"
+      :request-phone="bindPhone"
+      @privacy="privacy"
+      @cancel="showAgreement = false"
+      @agree="agreeAndLogin"
+    />
     <block v-if="isUp">
       <mobileLogin
         :isUp="isUp"
@@ -119,6 +124,7 @@
 </template>
 
 <script setup>
+import LoginAgreement from "../components/LoginAgreement.vue";
 const app = typeof getApp === 'function' ? getApp() : null;
 let statusBarHeight = uni.getWindowInfo().statusBarHeight + "px";
 import { ref } from "vue";
@@ -172,7 +178,7 @@ const userInfo = ref({});
 const codeNum = ref(0);
 const canUseGetUserProfile = ref(false);
 const canGetPrivacySetting = ref(false);
-const inAnimation = ref(false);
+const showAgreement = ref(false);
 const colorStatus = uni.getStorageSync("color_status");
 const mp_is_new = Boolean(Cache.get("MP_VERSION_ISNEW"));
 const configData = Cache.get("BASIC_CONFIG") || {
@@ -255,14 +261,6 @@ function onAgree() {
 }
 // 小程序 22.11.8日删除getUserProfile 接口获取用户昵称头像
 function userLogin() {
-  // if (!protocol.value) {
-  // 	uni.showToast({
-  // 		title: i18n.t('请先阅读并同意协议'),
-  // 		icon: 'none',
-  // 		duration: 2000
-  // 	});
-  // 	return
-  // }
   Routine.getCode()
     .then((code) => {
       // uni.showLoading({
@@ -294,16 +292,23 @@ function userLogin() {
       console.log(err);
     });
 }
+function agreeAndLogin(event) {
+  showAgreement.value = false;
+  onAgree();
+  // #ifdef MP
+  if (bindPhone.value) return getphonenumber(event);
+  getAuthLogin();
+  // #endif
+  // #ifdef H5
+  wechatLogin();
+  // #endif
+}
 function getAuthLogin() {
-  if (!authKey.value) return;
   if (!protocol.value) {
-    uni.showToast({
-      title: i18n.t("请先阅读并同意协议"),
-      icon: "none",
-      duration: 2000,
-    });
+    showAgreement.value = !canGetPrivacySetting.value;
     return;
   }
+  if (!authKey.value) return;
   uni.showLoading({
     title: i18n.t(`正在登录中`),
   });
@@ -412,14 +417,7 @@ function bindPhoneClose(data) {
 // #ifdef MP
 // 小程序获取手机号码
 function getphonenumber(e) {
-  if (!protocol.value) {
-    uni.showToast({
-      title: i18n.t("请先阅读并同意协议"),
-      icon: "none",
-      duration: 2000,
-    });
-    return;
-  }
+  if (!protocol.value || !e?.detail?.encryptedData) return;
   uni.showLoading({
     title: i18n.t(`正在登录中`),
   });
@@ -535,11 +533,7 @@ function getQueryString(name) {
 // 公众号登录
 function wechatLogin() {
   if (!protocol.value) {
-    uni.showToast({
-      title: i18n.t("请先阅读并同意协议"),
-      icon: "none",
-      duration: 2000,
-    });
+    showAgreement.value = true;
     return;
   }
   if (!code.value || options.value.scope !== "snsapi_base") {
@@ -720,10 +714,6 @@ page {
 
   .main-color {
     color: var(--view-theme);
-  }
-
-  .trembling {
-    animation: shake 0.6s;
   }
 
 :deep(uni-checkbox .uni-checkbox-input){

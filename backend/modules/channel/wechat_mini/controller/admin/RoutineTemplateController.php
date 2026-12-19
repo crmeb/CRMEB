@@ -13,14 +13,12 @@ namespace modules\channel\wechat_mini\controller\admin;
 use modules\channel\wechat_mini\jobs\SyncSubscribeJob;
 use app\model\system\config\SystemConfigTab;
 use app\services\message\admin\NoticeConfigServices;
-use app\services\other\QrcodeServices;
-use app\services\system\attachment\SystemAttachmentServices;
 use crmeb\exceptions\AdminException;
-use think\exception\ValidateException;
 use think\facade\App;
+use think\facade\Log;
 use app\adminapi\controller\AuthController;
 use crmeb\utils\File;
-use app\services\driver\upload\UploadService;
+use modules\channel\wechat_mini\service\RoutineServices;
 use modules\channel\wechat_mini\sdk\MiniProgramService;
 
 /**
@@ -168,51 +166,30 @@ class RoutineTemplateController extends AuthController
     }
 
     /**
-     * 获取小程序码
-     * @return string
-     * @throws \think\Exception
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\DbException
-     * @throws \think\db\exception\ModelNotFoundException
+     * 小程序下载页配置。小程序码不可用时仍返回商城预览和打包所需的信息。
      */
     public function getDownloadInfo()
     {
-        $data['routine_name'] = sys_config('routine_name', '');
-        // 跳转 system_config 页需传父分类 id（eng_title=routine），与菜单 menu_path 保持一致
-        $data['config_tab_id'] = (int)SystemConfigTab::where('eng_title', 'routine')->value('id');
-        if (sys_config('routine_appId') === '') {
-            $data['code'] = '';
-        } else {
-            $name = $data['routine_name'] . '.jpg';
-            /** @var SystemAttachmentServices $systemAttachmentModel */
-            $systemAttachmentModel = app()->make(SystemAttachmentServices::class);
-            $imageInfo = $systemAttachmentModel->getInfo(['real_name' => $name, 'module_type' => 2]);
-            if (!$imageInfo) {
-                /** @var QrcodeServices $qrcode */
-                $qrcode = app()->make(QrcodeServices::class);
-                $resForever = $qrcode->qrCodeForever(0, 'code');
-                if ($resForever) {
-                    $resCode = MiniProgramService::appCodeUnlimitService($resForever->id, '', 280);
-                    $res = ['res' => $resCode, 'id' => $resForever->id];
-                } else {
-                    $res = false;
-                }
-                if (!$res) throw new ValidateException('二维码生成失败');
-                $upload = UploadService::init(1);
-                if ($upload->to('routine/code')->setAuthThumb(false)->stream((string)$res['res'], $name) === false) {
-                    return $upload->getError();
-                }
-                $imageInfo = $upload->getUploadInfo();
-                $imageInfo['image_type'] = 1;
-                $systemAttachmentModel->attachmentAdd($imageInfo['name'], $imageInfo['size'], $imageInfo['type'], $imageInfo['dir'], $imageInfo['thumb_path'], 1, $imageInfo['image_type'], $imageInfo['time'], 2);
-                $qrcode->update($res['id'], ['status' => 1, 'time' => time(), 'qrcode_url' => $imageInfo['dir']]);
-                $data['code'] = sys_config('site_url') . $imageInfo['dir'];
-            } else $data['code'] = sys_config('site_url') . $imageInfo['att_dir'];
+        $data = [
+            'routine_name' => sys_config('routine_name', ''),
+            'config_tab_id' => (int)SystemConfigTab::where('eng_title', 'routine')->value('id'),
+            'appId' => sys_config('routine_appId'),
+            'help' => 'https://doc.crmeb.com/single_open',
+            'site_url' => sys_config('site_url'),
+            'code' => '',
+        ];
+        if ($data['appId'] !== '') {
+            try {
+                $data['code'] = app()->make(RoutineServices::class)
+                    ->getDownloadCodeUrl($data['routine_name'], $data['site_url']);
+            } catch (\Throwable $e) {
+                // 微信 SDK 异常消息可能携带 access_token，只记录定位信息。
+                Log::warning(sprintf(
+                    '[wechat_mini] 获取下载页小程序码失败：%s (%s:%d)',
+                    $e::class, basename($e->getFile()), $e->getLine()
+                ));
+            }
         }
-        $data['appId'] = sys_config('routine_appId');
-        $data['help'] = 'https://doc.crmeb.com/single_open';
-        // 站点网址：前端 iframe H5 预览地址回退使用（H5 产物部署在 backend/public）
-        $data['site_url'] = sys_config('site_url');
         return app('json')->success($data);
     }
 }

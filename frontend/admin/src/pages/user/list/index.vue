@@ -860,21 +860,20 @@ function getList() {
 
 // 用户导出
 async function exportList() {
+  const excelData = JSON.parse(JSON.stringify(userFrom.value));
   if (ids.value.length) {
-    userFrom.value.ids = ids.value;
+    excelData.ids = [...ids.value];
   }
-  userFrom.value.user_type = userFrom.value.user_type || '';
-  userFrom.value.status = userFrom.value.status || '';
-  userFrom.value.sex = userFrom.value.sex || '';
-  userFrom.value.country = userFrom.value.country || '';
-  userFrom.value.pay_count = pay_count.value === 'all' ? '' : pay_count.value;
-  userFrom.value.user_time_type = user_time_type.value === 'all' ? '' : user_time_type.value;
-  userFrom.value.field_key = field_key.value === 'all' ? '' : field_key.value;
-  userFrom.value.level = level.value === 'all' ? '' : level.value;
-  userFrom.value.group_id = group_id.value === 'all' ? '' : group_id.value;
+  excelData.user_type = excelData.user_type || '';
+  excelData.status = excelData.status || '';
+  excelData.sex = excelData.sex || '';
+  excelData.country = excelData.country || '';
+  excelData.pay_count = pay_count.value === 'all' ? '' : pay_count.value;
+  excelData.user_time_type = user_time_type.value === 'all' ? '' : user_time_type.value;
+  excelData.field_key = field_key.value === 'all' ? '' : field_key.value;
+  excelData.level = level.value === 'all' ? '' : level.value;
+  excelData.group_id = group_id.value === 'all' ? '' : group_id.value;
   let [th, filekey, data, fileName] = [[], [], [], ''];
-  //   let fileName = "";
-  let excelData = JSON.parse(JSON.stringify(userFrom.value));
   excelData.page = 1;
   for (let i = 0; i < excelData.page + 1; i++) {
     let lebData = await getExcelData(excelData);

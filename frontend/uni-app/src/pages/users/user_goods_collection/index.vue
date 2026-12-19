@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onLoad, onShow, onReachBottom, onPageScroll } from '@dcloudio/uni-app';
 import { storeToRefs } from 'pinia';
 import {
@@ -87,7 +87,6 @@ const { isLogin } = storeToRefs(appStore);
 
 // ---------- data ----------
 const imgHost = HTTP_REQUEST_URL;
-const ids = ref([]);
 const hostProduct = ref([]);
 const checkbox_show = ref(false);
 const loadTitle = ref(i18n.t(`加载更多`));
@@ -102,7 +101,8 @@ const isShowAuth = ref(false); //是否隐藏授权
 const hotScroll = ref(false);
 const hotPage = ref(1);
 const hotLimit = ref(10);
-const isAllSelect = ref(false); //全选
+const ids = computed(() => collectProductList.value.filter(item => item.checked).map(item => item.pid));
+const isAllSelect = computed(() => ids.value.length > 0 && ids.value.length === collectProductList.value.length);
 
 // ---------- 生命周期 ----------
 onLoad(() => {
@@ -139,12 +139,10 @@ function showRadio() {
 	checkbox_show.value = !checkbox_show.value
 }
 function checkboxChange(e) {
-	if (e.detail.value.length < ids.value.length) {
-		isAllSelect.value = false;
-	} else if (e.detail.value.length === collectProductList.value.length) {
-		isAllSelect.value = true;
-	}
-	ids.value = e.detail.value;
+	const selected = new Set(e.detail.value);
+	collectProductList.value.forEach(item => {
+		item.checked = selected.has(item.pid.toString());
+	});
 }
 function subDel() {
 	if (ids.value.length) {
@@ -156,7 +154,6 @@ function subDel() {
 			page.value = 1;
 			collectProductList.value = [];
 			getUserCollectProduct();
-			ids.value.length = '';
 		});
 	} else {
 		return util.Tips({
@@ -166,31 +163,10 @@ function subDel() {
 
 }
 function checkboxAllChange(event) {
-	let value = event.detail.value;
-	if (value.length > 0) {
-		setAllSelectValue(1)
-	} else {
-		setAllSelectValue(0)
-	}
-}
-function setAllSelectValue(status) {
-	let selectValue = [];
-	let valid = collectProductList.value;
-	if (valid.length > 0) {
-		let newValid = valid.map(item => {
-			if (status) {
-				item.checked = true;
-				selectValue.push(item.pid);
-				isAllSelect.value = true;
-			} else {
-				item.checked = false;
-				isAllSelect.value = false;
-			}
-			return item;
-		});
-		collectProductList.value = newValid;
-		ids.value = selectValue;
-	}
+	const checked = event.detail.value.length > 0;
+	collectProductList.value.forEach(item => {
+		item.checked = checked;
+	});
 }
 function jump(item) {
 	if (item.is_show) {

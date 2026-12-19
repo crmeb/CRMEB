@@ -725,9 +725,7 @@ class UserServices extends BaseService
                 $res1 = $userMoneyServices->moneyIncome('system_add', $user['uid'], $data['money'], $data['adminId'] ?? 0, $data['mark']);
                 // moneyIncome 方法已包含：增加流水记录 + 更新余额，无需将 now_money 放入 $edit 数组
             } else if ($data['money_status'] == 2) {//减少
-                if ($user['now_money'] > $data['money']) {
-                    $now_money = bcsub($user['now_money'], $data['money'], 2);
-                } else {
+                if (bccomp((string)$user['now_money'], (string)$data['money'], 2) < 0) {
                     throw new AdminException('余额不足');
                 }
                 $res1 = $userMoneyServices->moneyIncome('system_sub', $user['uid'], $data['money'], $data['adminId'] ?? 0, $data['mark']);
@@ -1510,7 +1508,12 @@ class UserServices extends BaseService
         $user['visit_num'] = app()->make(StoreProductLogServices::class)->getCountByUser($uid);
         
         event('UserDetailExtend', ['user' => &$user]);
-        
+        $cardId = $user['card_id'] ?? '';
+        $user['card_id'] = strlen($cardId) !== 18 ? '' : substr($cardId, 0, 3) . '***********' . substr($cardId, -4);
+        foreach ($user['switchUserInfo'] ?? [] as $index => $account) {
+            unset($user['switchUserInfo'][$index]['card_id']);
+        }
+
         return $user;
     }
 

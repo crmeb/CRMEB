@@ -13,7 +13,9 @@ declare (strict_types=1);
 namespace modules\channel\wechat_mini\service;
 
 use crmeb\basic\BaseService;
+use app\services\driver\upload\UploadService;
 use app\services\other\QrcodeServices;
+use app\services\system\attachment\SystemAttachmentServices;
 use app\services\user\LoginServices;
 use app\services\user\UserServices;
 use app\services\user\UserVisitServices;
@@ -22,6 +24,7 @@ use crmeb\exceptions\ApiException;
 use crmeb\services\CacheService;
 use modules\channel\wechat_mini\sdk\MiniProgramService;
 use modules\channel\wechat_mini\service\MiniProgram;
+use think\facade\Log;
 
 /**
  *
@@ -30,6 +33,50 @@ use modules\channel\wechat_mini\service\MiniProgram;
  */
 class RoutineServices extends BaseService
 {
+    /**
+     * 下载页优先复用已保存的小程序码，仅在缺失时请求微信。
+     */
+    public function getDownloadCodeUrl(string $routineName, string $siteUrl): string
+    {
+        $siteUrl = rtrim($siteUrl, '/');
+        $cacheName = $routineName . '.jpg';
+        $attachments = app()->make(SystemAttachmentServices::class);
+        $cached = $attachments->getInfo(['real_name' => $cacheName, 'module_type' => 2]);
+        if ($cached) {
+            return $siteUrl . $cached['att_dir'];
+        }
+
+        $qrcode = app()->make(QrcodeServices::class);
+        $record = $qrcode->qrCodeForever(0, 'code');
+        if (!$record) {
+            Log::warning('[wechat_mini] 未获取到下载页二维码记录');
+            return '';
+        }
+
+        // EasyWeChat 的响应强转字符串会解析 JSON，图片必须读取原始内容。
+        $binary = MiniProgramService::appCodeUnlimitService((string)$record->id, '', 280)->getContent();
+        $type = @getimagesizefromstring($binary)[2] ?? null;
+        if (!in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+            $errcode = (int)(json_decode($binary, true)['errcode'] ?? 0);
+            Log::warning('[wechat_mini] 微信未返回有效小程序码，errcode=' . $errcode);
+            return '';
+        }
+
+        // 保留原附件查询名，实际文件后缀与微信返回的图片格式一致。
+        $filename = $type === IMAGETYPE_PNG ? $routineName . '.png' : $cacheName;
+        $upload = UploadService::init(1);
+        if ($upload->to('routine/code')->setAuthThumb(false)->stream($binary, $filename) === false) {
+            Log::error('[wechat_mini] 下载页小程序码保存失败，二维码记录 ID=' . $record->id);
+            return '';
+        }
+        $image = $upload->getUploadInfo();
+        $attachments->attachmentAdd(
+            $image['name'], $image['size'], $image['type'], $image['dir'],
+            $image['thumb_path'], 1, 1, $image['time'], 2, 0, $cacheName
+        );
+        $qrcode->update($record->id, ['status' => 1, 'qrcode_url' => $image['dir']]);
+        return $siteUrl . $image['dir'];
+    }
 
     /**
      * 返回用户信息的缓存key，返回是否强制绑定手机号

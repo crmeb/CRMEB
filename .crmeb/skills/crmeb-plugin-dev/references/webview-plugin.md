@@ -1,4 +1,4 @@
-# 插件页面：小程序 webview 模式
+# 插件移动端纯 HTML 页面与 WebView 接入
 
 新插件的移动端页面放在 H5 里，由小程序里的一个固定壳页面用 `<web-view>` 打开。壳页面随小程序发过一次之后，后续插件只安装后端、发布 H5，不用为每个插件重新打包小程序。
 
@@ -7,7 +7,7 @@
 - 壳页面：`frontend/uni-app/src/pages/annex/plugin_web_view/index.vue`
 - 票据：`POST /api/webview/ticket`、`POST /api/webview/ticket/exchange`
 
-独立 H5 用插件自己的页面、请求封装和构建产物，按第 2 节对接票据接口。下文 `pages-modules` 源码结构和 `@/` 导入示例仅适用于已有的 uni-app 开发环境。独立交付时只复用公开接口和 URL 约定，不复制宿主 store、API、主题工具或壳页面。清单与卸载见 [生命周期](manifest-and-lifecycle.md)。
+纯 HTML 插件先看第 2.1 节。第 4、7 节的 Vue 源码和 `@/` 导入仅适用于 uni-app 分包开发。独立 H5 使用自己的页面、请求封装和成品资源。交付边界见[插件开发规范第 21 条](../../../rules/插件开发规范.md)，清单与卸载见 [生命周期](manifest-and-lifecycle.md)。
 
 ## 1. 什么时候用
 
@@ -54,6 +54,57 @@
 
 H5 开发时，壳页面和插件页在同一个源，web-view 就是一个 iframe。小程序里，web-view 打开的是 `HTTP_REQUEST_URL` 上的已发布 H5，这个域名必须已经配进小程序业务域名。
 
+### 2.1 纯 HTML 页面按余额互转流程交付
+
+以「余额互转」1.0.0 为例。新插件将 `balance_transfer` 换成自己的模块目录名，独立定义页面标识。以下路径和方法足以说明接入方式，无需取得示例安装包。
+
+| 用途 | 示例值 |
+| --- | --- |
+| 包内静态成品 | `<插件根目录>/frontend/h5/index.html` |
+| 插件自有部署类 | `H5Page.php`，集中定义 `PATH`、`deploy()` 和 `remove()` |
+| `H5Page::PATH` 与插件列表的 `mobile_path` | `/pages-modules/balance_transfer/index` |
+| 安装后生成的文件（相对 `backend/public/`） | `pages-modules/balance_transfer/index/index.html` |
+| 装修「选择链接」保存的 URL | `/pages/annex/plugin_web_view/index?path=%2Fpages-modules%2Fbalance_transfer%2Findex` |
+
+#### 安装器怎样管理页面
+
+1. 在插件目录准备可直接运行的 HTML、样式和脚本。纯 HTML 交付只依赖包内成品，即使包内另附 Vue 分包源码，商家也无需复制源码或重新编译商城。
+2. `runMigrate()` 和 `onEnable()` 调用 `H5Page::deploy()`。用 `public_path(self::PATH)` 定位独占目录。核对源文件和插件专属标记，拒绝符号链接及不属于本插件的同名文件。在目标目录写临时文件，确认完整后再重命名替换。部署失败给出明确错误。启用时保留 `parent::onEnable()`，由父类再次执行 `seed()`。
+3. `seed()` 用 `ensurePluginPageCategory($this->getName())` 建分类，用 `seedPageLinks()` 登记下方 `webviewPageUrl()`。每个可选页面各一条，详情参数编码方式见第 5 节。升级已有站点时按[插件开发规范第 38、39 条](../../../rules/插件开发规范.md)补齐链接并验证新资源。
+4. `onDisable()` 保留 `parent::onDisable()`，撤下页面和本插件装修链接。卸载时由 `cleanData()` 调用 `cleanPluginPageLinks()`，由 `rollbackMigrate()` 调用 `H5Page::remove()`。删除前再次核对文件归属，只移除匹配的文件和已空的自有目录。禁用时只清理入口，若 `cleanData()` 还负责清空业务数据，应单独提取撤下链接的方法。
+
+#### 两个入口怎样填写
+
+在插件的 `Installer.php` 中分别返回直达路径和壳链接。插件卡片从 `exportClientEntries()` 取入口并拼接商城 H5 域名。管理端入口由 `getMenuConfig()` 的可见页面解析，余额互转示例没有管理页，返回空菜单。
+
+```php
+protected function resolveMobileEntryPath(): string
+{
+    return H5Page::PATH;
+}
+
+private function webviewPageUrl(): string
+{
+    return '/pages/annex/plugin_web_view/index?path=' . rawurlencode(H5Page::PATH);
+}
+```
+
+#### HTML 打开后怎样识别用户
+
+| 进入方式 | 页面处理 |
+| --- | --- |
+| 装修 WebView，URL 含 `ticket` | 读取票据，立即从地址栏移除，保留业务参数。用票据和签发时的原始目标路径调用 `POST /api/webview/ticket/exchange`。成功后按商城 H5 缓存格式同步 `token` 和 `expires_time`，清除旧账号的 `UID`、`USER_INFO` 残留。兑换失败时停止业务请求，提示从商城入口重新打开。 |
+| 插件列表直开，URL 不含 `ticket` | 读取同源商城 H5 的 `LOGIN_STATUS_TOKEN`，按 `UNI-APP-CRMEB:TAG` 中对应的 `expire` 检查秒级过期时间。无有效登录态时显示「前往商城登录」，跳转 `/pages/users/login/index`。示例将 `login_back_url` 设为个人中心 `/pages/user/index`。 |
+
+商城 H5 的缓存格式以 `frontend/uni-app/src/config/cache.js` 和 `frontend/uni-app/src/utils/cache.js` 为准。更新单个标签时保留其他缓存项。独立 HTML 用同源 `/api/` 请求插件接口，按宿主约定在请求头带 `Authori-zation: Bearer <token>`。服务端通过登录中间件识别用户。遇到登录失效时隐藏个人数据，提示重新登录。主题色可从 `/api/theme_info/theme` 获取，主题请求失败仍显示默认页面。
+
+#### 上线前分别验证两个入口
+
+- 插件列表点击「前往移动端」，在实际 H5 域名打开无扩展名的 `PATH`。检查响应正文有插件专属标记和页面标题。即使 HTTP 为 200，也可能返回商城首页。检查静态目录的 `index.html` 是否优先于应用路由，目录重定向是否保留查询参数。
+- 在装修组件「选择链接 → 插件页面 → 插件名」选中页面并保存，重新打开核对回显，再从移动端点击。测试无登录态、已有登录态、切换账号、过期或重复票据。核对打开的用户和业务参数，失败时显示可操作提示。
+- 本地 uni-app 开发服务默认不会提供后端 `public/pages-modules/` 的静态文件。按实际域名核对插件列表使用的 `h5BaseURL`、H5 壳使用的当前源和小程序使用的 `HTTP_REQUEST_URL`。确认目标站点同时能访问插件静态页和 `/api/`。
+- 反复禁用、启用，检查文件和选择器链接同步撤下与恢复，链接数量不增加。升级后对照新版本页面内容，卸载后检查其他插件页面仍可打开。
+
 ## 3. 核心已提供的部分
 
 插件不要复制或修改这些文件：
@@ -73,7 +124,7 @@ H5 开发时，壳页面和插件页在同一个源，web-view 就是一个 ifra
 - 兑换时的 `path` 必须和签发时完全一致，否则票据作废
 - 不能用票据打开商城原有页面或任意网址
 
-## 4. 插件要写的文件
+## 4. 使用 uni-app 分包时的源码示例
 
 目录名用后端模块路径的最后一段。清单 key 仍是 `marketing_xxx` 这种复合标识，不要拿来当页面目录名。
 
@@ -161,7 +212,7 @@ Route::group('v2', function () {
 
 控制器只返回当前登录用户自己的数据，用户 id 用 `$request->uid()`，不要信任前端传来的 uid。
 
-## 7. 插件页
+## 7. uni-app 分包页面示例
 
 `routes.js` 只保存插件页自己的路径，不写壳地址：
 
@@ -272,7 +323,7 @@ H5 本地确认时打开：
 http://localhost:5173/pages/annex/plugin_web_view/index?path=%2Fpages-modules%2Fexample%2Findex
 ```
 
-端口以终端输出为准。接口地址要指向已经装了这个插件的后端。
+以上地址用于 uni-app 分包开发，端口以终端输出为准。接口地址要指向已经装了这个插件的后端。纯 HTML 页按第 2.1 节在实际提供插件静态文件的站点验证。
 
 ## 10. 验收
 
@@ -287,5 +338,5 @@ http://localhost:5173/pages/annex/plugin_web_view/index?path=%2Fpages-modules%2F
 7. 卸载后这两条链接和空的插件分类消失；再安装写回去；连续安装第二次不重复插入。
 8. 浏览器打开壳链接：未登录进入登录页，登录后回到壳页面；已登录能看到插件内容。地址栏里的 `ticket` 被去掉。
 9. 插件页点进详情，仍然是同一用户。标题颜色来自主题色。
-10. 不带票据、也没有登录态，直接打开 `/pages-modules/<目录>/index`，页面提示「请从插件入口打开」。
+10. 不带票据、也没有登录态时，纯 HTML 直达页显示「前往商城登录」。仅供壳打开的 uni-app 分包示例提示「请从插件入口打开」。
 11. 壳链接的 `path` 不是插件页时，页面提示「插件页面路径不正确」，不会去打开那个地址。

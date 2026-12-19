@@ -463,12 +463,18 @@ class AgentChatService
      */
     private function buildModelGuide(string $error): string
     {
-        // 一号通凭证缺失或一号通接口报错：引导完成一号通配置，或改用第三方模型
         if (str_contains($error, '一号通')) {
+            // 单价由一号通维护，只提取模型标识供反馈，避免把平台计费错误误判为登录问题。
+            if (str_contains($error, '未配置输入/输出单价')) {
+                $model = preg_match('~模型\s+([\w.:/-]+)\s+未配置~', $error, $matches)
+                    ? "模型 `{$matches[1]}`" : '当前模型';
+                return "一号通尚未配置{$model}的输入和输出单价，暂时无法计费。请联系一号通技术支持补齐单价后重试。\n\n"
+                    . '如需继续对话，可在输入框下方切换到其他可用模型，或前往[模型管理](/admin/setting/ai_model/index)添加并测试自定义模型。';
+            }
             return "AI 模型暂不可用：{$error}\n\n"
                 . "可选择以下任一方式配置后再试：\n"
                 . "- 使用一号通 AI：前往[系统设置 → 一号通账户](/admin/setting/yihaotong/index)完成一号通登录；\n"
-                . '- 使用第三方模型：前往[第三方模型配置](/admin/plugin/mcp/config)完成配置。';
+                . '- 使用第三方模型：前往[模型管理](/admin/setting/ai_model/index)完成配置。';
         }
         // 第三方模型上游报错（如 Invalid API Key）：引导检查登记模型的密钥与地址配置
         if (str_contains($error, 'AI接口错误')) {

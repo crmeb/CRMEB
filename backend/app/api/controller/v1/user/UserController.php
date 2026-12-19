@@ -102,6 +102,20 @@ class UserController
             }
             $update['email'] = $email;
         }
+        $realName = trim((string)$request->post('real_name', ''));
+        if ($realName !== '') {
+            if (mb_strlen($realName) > 25) {
+                return app('json')->fail('真实姓名不能超过25个字符');
+            }
+            $update['real_name'] = $realName;
+        }
+        $cardId = strtoupper(trim((string)$request->post('card_id', '')));
+        if ($cardId !== '') {
+            if (!check_card($cardId)) {
+                return app('json')->fail('请输入正确的身份证号');
+            }
+            $update['card_id'] = $cardId;
+        }
         $uid = (int)$request->uid();
         if ($this->services->eidtNickname($uid, $update)) {
             return app('json')->success('设置成功');
