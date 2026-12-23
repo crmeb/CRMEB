@@ -2,11 +2,13 @@
   <div class="goodClass">
     <!-- <div class="title">页面设置</div> -->
     <div class="list acea-row row-top">
-      <div class="item"
+      <div
+        class="item"
         :class="activeStyle == index ? 'on' : ''"
         v-for="(item, index) in classList"
         :key="index"
-        @click="selectTap(index)">
+        @click="selectTap(index)"
+      >
         <div class="pictrue" :style="{ backgroundColor: themeColor }"><img :src="item.image" /></div>
         <div class="name">{{ item.name }}</div>
       </div>
@@ -37,7 +39,8 @@ const classList = ref([
   { image: __asset_cate2_1, name: '样式2' },
   { image: __asset_cate3_2, name: '样式3' },
 ]);
-const activeStyle = ref('-1');
+const activeStyle = ref(-1);
+let savedStyle = activeStyle.value;
 const themeColor = ref('');
 
 // created
@@ -45,7 +48,7 @@ getInfo();
 getTheme();
 
 // 供父组件 EditTheme 调用
-defineExpose({ saveOnly, saveAndClose });
+defineExpose({ saveOnly, saveAndClose, hasChanges: () => activeStyle.value !== savedStyle });
 
 function getTheme() {
   themeInfo(route.query.id, 'theme').then((res) => {
@@ -56,6 +59,7 @@ function getTheme() {
 function getInfo() {
   themeInfo(route.query.id, 'category').then((res) => {
     activeStyle.value = res.data.status ? res.data.status - 1 : 0;
+    savedStyle = activeStyle.value;
   });
 }
 
@@ -63,18 +67,21 @@ function selectTap(index) {
   activeStyle.value = index;
 }
 
-function saveOnly(num) {
+async function saveOnly() {
   emit('parentFun', true);
-  activeStyle.value = num == 1 ? 0 : activeStyle.value;
-  themeSave(route.query.id, {
-    type: 'category',
-    value: num == 1 ? 1 : activeStyle.value + 1,
-  }).then((res) => {
+  const style = activeStyle.value;
+  try {
+    const res = await themeSave(route.query.id, { type: 'category', value: style + 1 });
+    savedStyle = style;
     if (route.query.id == 0) {
-      router.replace({ query: { ...route.query, id: res.data.id } });
+      await router.replace({ query: { ...route.query, id: res.data.id } });
     }
     ElMessage.success(res.msg);
-  });
+    return true;
+  } catch (err) {
+    ElMessage.error(err.msg || '保存失败');
+    return false;
+  }
 }
 
 function saveAndClose() {

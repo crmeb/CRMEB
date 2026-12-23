@@ -85,7 +85,7 @@ class AdminCheckRoleMiddleware implements MiddlewareInterface
         // 超级管理员不受方法限制，其他后台用户先按方法黑白名单拦截，再做角色权限校验
         $this->verifyMethodLimit($request);
 
-        if ($request->adminInfo()['level'] && !static::METHOD_LIMIT_ENABLE) {
+        if ($request->adminInfo()['level'] && (!static::METHOD_LIMIT_ENABLE || $request->rule()->getOption('require_role'))) {
             /** @var SystemRoleServices $systemRoleService */
             $systemRoleService = app()->make(SystemRoleServices::class);
             $systemRoleService->verifyAuth($request);

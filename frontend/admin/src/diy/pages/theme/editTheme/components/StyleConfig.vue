@@ -64,7 +64,8 @@
     </div>
 
     <!-- 风格选择弹窗 -->
-    <el-dialog v-model="styleDialogVisible"
+    <el-dialog
+      v-model="styleDialogVisible"
       width="1188px"
       top="9vh"
       class="theme-dialog"
@@ -72,16 +73,19 @@
       append-to-body
       :modal="true"
       :lock-scroll="true"
-      @close="handleClose">
+      @close="handleClose"
+    >
       <template #header>
         <div v-if="!showDetail" class="dialog-header">
           <div class="dialog-header-tabs">
             <div class="tabs">
               <span class="title">我的主题</span>
-              <img class="title-icon"
+              <img
+                class="title-icon"
                 src="https://www.crmeb.com/static/images/zhutishichang.png"
                 alt=""
-                @click="toTheme" />
+                @click="toTheme"
+              />
             </div>
           </div>
           <i class="el-icon-close" @click="handleClose"></i>
@@ -129,12 +133,14 @@
                 </div>
               </div>
               <div class="pagination-wrapper">
-                <el-pagination background
+                <el-pagination
+                  background
                   layout="prev, pager, next"
                   :total="total"
                   :page-size="limit"
                   v-model:current-page="page"
-                  @current-change="handlePageChange">
+                  @current-change="handlePageChange"
+                >
                 </el-pagination>
               </div>
             </div>
@@ -188,6 +194,7 @@ const qrCodeUrl = ref(null);
 const themeColor = ref('#E93323');
 const gradientColor = ref('#FF7F00');
 const subColor = ref('#FFC300');
+let savedColors = getColors();
 const BaseURL = Setting.apiBaseURL.replace(/adminapi/, '');
 const styleDialogVisible = ref(false);
 const activeTab = ref('my');
@@ -212,7 +219,15 @@ onMounted(() => {
 });
 
 // 供父组件 EditTheme 调用
-defineExpose({ saveOnly, saveAndClose });
+defineExpose({ saveOnly, saveAndClose, hasChanges });
+
+function getColors() {
+  return { theme_color: themeColor.value, gradient_color: gradientColor.value, sub_color: subColor.value };
+}
+
+function hasChanges() {
+  return Object.entries(getColors()).some(([key, value]) => value !== savedColors[key]);
+}
 
 function openStyleDialog() {
   styleDialogVisible.value = true;
@@ -318,46 +333,43 @@ function initData() {
       themeColor.value = res.data.theme_color;
       gradientColor.value = res.data.gradient_color;
       subColor.value = res.data.sub_color;
+      savedColors = getColors();
     }
   });
 }
 
-function saveOnly() {
-  ElMessageBox.confirm('确认仅保存风格吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    themeSave(route.query.id, {
+async function saveOnly({ confirmed = false } = {}) {
+  if (!confirmed) {
+    const action = await ElMessageBox.confirm('确认仅保存风格吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }).catch(() => null);
+    if (!action) return false;
+  }
+  const colors = getColors();
+  try {
+    const res = await themeSave(route.query.id, {
       type: 'theme',
-      value: {
-        theme_color: themeColor.value,
-        gradient_color: gradientColor.value,
-        sub_color: subColor.value,
-        light_color: bgLight(),
-      },
-    }).then((res) => {
-      if (route.query.id == 0) {
-        router.replace({ query: { ...route.query, id: res.data.id } });
-      }
-      ElMessage({
-        type: 'success',
-        message: res.msg,
-      });
+      value: { ...colors, light_color: bgLight() },
     });
-  });
+    savedColors = colors;
+    if (route.query.id == 0) {
+      await router.replace({ query: { ...route.query, id: res.data.id } });
+    }
+    ElMessage.success(res.msg);
+    return true;
+  } catch (err) {
+    ElMessage.error(err.msg || '保存失败');
+    return false;
+  }
 }
 
 function saveAndClose() {
   // 保存主题配置数据
   themeSave(route.query.id, {
     type: 'theme',
-    value: {
-      theme_color: themeColor.value,
-      gradient_color: gradientColor.value,
-      sub_color: subColor.value,
-      light_color: bgLight(),
-    },
+    value: { ...getColors(), light_color: bgLight() },
   })
     .then((res) => {
       // 如果是新建（id为0），更新路由参数

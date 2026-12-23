@@ -13,6 +13,8 @@ namespace app\services\system\store;
 
 
 use app\dao\system\store\SystemStoreStaffDao;
+use app\services\system\UserPhoneMaskServices;
+use app\services\user\UserServices;
 use crmeb\basic\BaseService;
 use crmeb\exceptions\AdminException;
 use crmeb\utils\FormBuilder;
@@ -88,7 +90,7 @@ class SystemStoreStaffServices extends BaseService
         /** @var SystemStoreServices $service */
         $service = app()->make(SystemStoreServices::class);
         $menus = [];
-        foreach ($service->getStore() as $menu) {
+        foreach ($service->getStore(true) as $menu) {
             $menus[] = ['value' => $menu['id'], 'label' => $menu['name']];
         }
         return $menus;
@@ -108,7 +110,8 @@ class SystemStoreStaffServices extends BaseService
         if ($formData) {
             $field[] = $this->builder->frameImage('image', '更换头像', $this->url(config('app.admin_prefix', 'admin') . '/widget.images/index', array('fodder' => 'image'),true), $formData['avatar'] ?? '')->icon('el-icon-user')->width('950px')->height('560px')->props(['footer' => false]);
         } else {
-            $field[] = $this->builder->frameImage('image', '商城用户', $this->url(config('app.admin_prefix', 'admin') . '/system.User/list', ['fodder' => 'image'], true))->icon('el-icon-user')->width('950px')->height('560px')->Props(['srcKey' => 'image', 'footer' => false]);
+            $url = $this->url(config('app.admin_prefix', 'admin') . '/system.User/list', ['fodder' => 'image', 'scene' => 'store_staff'], true);
+            $field[] = $this->builder->frameImage('image', '商城用户', $url)->icon('el-icon-user')->width('950px')->height('560px')->props(['srcKey' => 'image', 'footer' => false]);
         }
         $field[] = $this->builder->hidden('uid', $formData['uid'] ?? 0);
         $field[] = $this->builder->hidden('avatar', $formData['avatar'] ?? '');
@@ -148,7 +151,24 @@ class SystemStoreStaffServices extends BaseService
         if (!$storeStaff) {
             throw new AdminException('数据不存在');
         }
-        return create_form('修改核销员', $this->createStoreStaffForm($storeStaff->toArray()), $this->url('/merchant/store_staff/save/' . $id));
+        $formData = app()->make(UserPhoneMaskServices::class)->maskData($storeStaff->toArray());
+        return create_form('修改核销员', $this->createStoreStaffForm($formData), $this->url('/merchant/store_staff/save/' . $id));
+    }
+
+    /**
+     * 脱敏号码原样提交时，新增取所选用户的号码，编辑保留核销员自己的号码。
+     */
+    public function resolveStaffPhone(string $phone, int $uid, int $id): string
+    {
+        $mask = app()->make(UserPhoneMaskServices::class);
+        if (!$mask->isMasked($phone)) {
+            return $phone;
+        }
+        $original = $id ? $this->dao->value($id, 'phone') : app()->make(UserServices::class)->value(['uid' => $uid], 'phone');
+        if ($mask->maskPhone($original) !== $phone) {
+            throw new AdminException('请填写完整的核销员手机号');
+        }
+        return $original;
     }
 
 }

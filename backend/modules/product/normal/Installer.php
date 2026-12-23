@@ -148,7 +148,7 @@ class Installer extends BaseModuleInstaller
                 `sales` int NOT NULL DEFAULT '0' COMMENT '销量（冗余字段，累加已支付订单数）',
                 `virtual_sales` int NOT NULL DEFAULT '0' COMMENT '虚拟销量',
                 `views` int NOT NULL DEFAULT '0' COMMENT '浏览量（冗余字段）',
-                `cate_id` int NOT NULL DEFAULT '0' COMMENT '分类ID（可选，实物必填）',
+                `cate_id` varchar(2048) CHARACTER SET ascii NOT NULL DEFAULT '0' COMMENT '商品分类ID列表（逗号分隔，0表示未分类）',
                 `sort_order` int NOT NULL DEFAULT '0' COMMENT '排序',
                 `unit_name` varchar(32) NOT NULL DEFAULT '' COMMENT '默认单位',
                 `spec_type` tinyint NOT NULL DEFAULT '0' COMMENT '规格类型（0单规格/1多规格）',

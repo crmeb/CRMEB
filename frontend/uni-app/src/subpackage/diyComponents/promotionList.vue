@@ -312,16 +312,11 @@ function buildGoodDataConfig() {
         },
       ],
     },
-    topConfig: {
+    // 间距由商品选项卡外层统一设置。
+    paddingConfig: {
       val: 0,
     },
-    prConfig: {
-      val: 0,
-    },
-    bottomConfig: {
-      val: 0,
-    },
-    mbConfig: {
+    marginConfig: {
       val: 0,
     },
     bottomBgColor: {

@@ -50,7 +50,7 @@ CRMEB v8 电商系统，三端一体：
 | [project-entry.md](rules/project-entry.md) | Trae 常驻入口，路由到项目约定 | 工具自动加载 |
 | [架构规范.md](rules/架构规范.md) | 三层依赖铁律、高频违规、扩展点、事件/注释要点（精简常驻） | 任何后端改动 |
 | [架构规范详解.md](rules/架构规范详解.md) | 目录结构、模块注册、消息通知、驱动后台、路由自动加载、菜单路径 | 涉及架构/扩展点时 |
-| [插件开发规范.md](rules/插件开发规范.md) | 插件二开强制边界：禁改系统表与框架代码、自有目录与自有表、扩展方式、卸载可还原、插件包与升级包交付（upgrades 脚本链、版本双源一致、自动归档）、违规判定 | 开发/修改任何插件、驱动、业务模块及配套前端资源前；发布插件包/升级包时 |
+| [插件开发规范.md](rules/插件开发规范.md) | 插件二开强制边界：禁改系统表与框架代码、自有目录与自有表、扩展方式、卸载可还原、插件包与升级包交付（upgrades 脚本链、版本双源一致、自动归档）、违规判定及第九节 17 项交付验收标准 | 开发/修改任何插件、驱动、业务模块及配套前端资源前；发布插件包/升级包时 |
 | [代码规范.md](rules/代码规范.md) | 控制器命名、Services/DAO 属性注入、路由定义格式 | 写后端代码时 |
 | [编码克制规范.md](rules/编码克制规范.md) | 防过度防御、入口单次校验、拒绝提前抽象、控制复杂度 | 写任何业务代码时 |
 | [事件规范.md](rules/事件规范.md) | 事件机制与全量事件名清单 | 新增/修改事件时 |
@@ -76,7 +76,7 @@ CRMEB v8 电商系统，三端一体：
 | 技能 | 何时用 |
 | --- | --- |
 | `crmeb-project-dev` | 项目框架、`backend/app`、`backend/crmeb`、`backend/driver`、共享服务、API、数据库变更、跨端功能 |
-| `crmeb-plugin-dev` | 可安装插件、驱动与 `backend/modules/` 业务模块：先读 `references/catalog/00-总览-类型路由与边界.md` 再读对应 `01-驱动` / `02-模块` 分册；`plugin.json`、Installer 生命周期、菜单、种子、打包、admin UMD 资源、uni-app `pages-modules` 独立页放入后的跳转与装修（`references/uniapp-pages.md`）、领域归属、Handler 注册、事件路由、定时任务、消息通知、MCP 工具扩展 |
+| `crmeb-plugin-dev` | 可安装插件、驱动与 `backend/modules/` 业务模块：先读 `references/catalog/00-总览-类型路由与边界.md` 再读对应 `01-驱动` / `02-模块` 分册；`plugin.json`、Installer 生命周期、菜单、种子、打包、admin UMD 资源、uni-app `pages-modules` 独立页放入后的跳转与装修（`references/uniapp-pages.md`）、领域归属、Handler 注册、事件路由、定时任务、消息通知、MCP 工具扩展及 [17 项交付验收](rules/插件开发规范.md#九插件交付验收清单) |
 | `crmeb-order-dev` | 订单开发手册：交易模式、产品类型与订单中台，订单全生命周期（创建/支付/履约/收货/评价/取消/售后退款）开发说明 |
 | `crmeb-admin-dev` | 管理后台页面/组件/接口/路由/插件页面开发 |
 | `crmeb-admin-ui` | 管理端 UI 规范：设计令牌、布局、页面骨架、组件与交互、深色模式、评审清单 |

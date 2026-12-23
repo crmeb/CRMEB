@@ -59,9 +59,6 @@
   </div>
 </template>
 <script setup>
-import __asset_foot_005_0 from '@diy/assets/images/foot-005.png';
-import __asset_foot_006_1 from '@diy/assets/images/foot-006.png';
-
 import {
   ref,
   reactive,
@@ -75,6 +72,7 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
+import isEqual from 'lodash/isEqual';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   categoryList as categoryListApi,
@@ -120,7 +118,7 @@ import {
 defineOptions({ name: 'index.vue' });
 
 const reload = inject('reload');
-const setDirty = inject('setDirty');
+let disposed = false;
 
 const route = useRoute();
 const router = useRouter();
@@ -265,22 +263,18 @@ getDiyComponentStatus()
     arraySort();
   });
 warnDuplicateDefaultNames(lConfig.value);
-let imgList = {
-  imgList: [__asset_foot_005_0, __asset_foot_006_1],
-  name: '购物车',
-  link: '/pages/order_addcart/order_addcart',
-};
 nextTick(() => {
-  mobildConfigStore.FOOTER({ title: '是否自定义', name: imgList });
+  if (pageType.value === 'home') mobildConfigStore.RESET_PAGE_FOOTER();
   arraySort();
   if (pageId.value != 0 || route.query.tid) {
     getDefaultConfig();
-  } else if (pageType.value == 'home') {
-    showTitle();
   } else {
-    // 清空 defaultArray（原 commit('mobildConfig/DEFAULTARRAY') 在 Pinia store 中无同名函数，SETEMPTY 等效清空）
-    mobildConfigStore.SETEMPTY();
-    mobildConfigStore.RESET_BOTTOM_MENU();
+    if (pageType.value == 'home') {
+      showTitle();
+    } else {
+      mobildConfigStore.RESET_BOTTOM_MENU();
+    }
+    rememberPage();
   }
   bindCanvasSize();
 });
@@ -308,32 +302,72 @@ function bindCanvasSize() {
   window.addEventListener('resize', measureCanvas);
 }
 
-watch(
-  mConfig,
-  (nVal, oVal) => {
-    if (setDirty) {
-      setDirty(true);
+// 只在加载、保存和离开时比较整页。组件排序会重写 num 和 timestamp，按稳定的 id 记录顺序。
+let savedPage;
+function pageSettings() {
+  return {
+    title: titleTxt.value,
+    name: nameTxt.value || '模板',
+    is_show: showTxt.value ? 1 : 0,
+    is_bg_color: colorTxt.value ? 1 : 0,
+    is_bg_pic: bgPic.value ? 1 : 0,
+    color_picker: colorPickerTxt.value,
+    bg_tab_val: tabValTxt.value,
+    bg_pic: picUrlTxt.value,
+  };
+}
+
+function editableConfig(config) {
+  if (!config) return;
+  // 设置页签和接口填充的分类选项不属于用户编辑的内容。
+  const { id, num, timestamp, setUp, selectConfig, ...values } = config;
+  if (selectConfig) values.selectConfig = { ...selectConfig, list: undefined };
+  return values;
+}
+
+function footerConfig() {
+  if (pageType.value === 'home') return mobildConfigStore.pageFooter;
+  if (pageType.value === 'detail') return mobildConfigStore.bottomMenu;
+}
+
+function pageSnapshot() {
+  const components = { footer: editableConfig(footerConfig()) };
+  const order = [];
+  for (const { id, num } of mConfig.value) {
+    order.push(id);
+    components[id] = editableConfig(defaultArrays.value[num]);
+  }
+  return cloneThemeValue({ settings: pageSettings(), order, components });
+}
+
+async function rememberPage() {
+  await nextTick();
+  savedPage = pageSnapshot();
+}
+
+function hasChanges() {
+  return !!savedPage && !isEqual(savedPage, pageSnapshot());
+}
+
+function panelConfig() {
+  if (activeIndex.value === -101 || activeIndex.value === -102) return footerConfig();
+  return defaultArrays.value[rConfig.value[0]?.num];
+}
+
+// 面板和子控件会在各自的 nextTick 中补齐历史配置。首帧前只同步打开面板前未改动的字段。
+watch([() => rConfig.value[0], () => panelConfig()?.setUp?.tabVal], ([item]) => {
+  const saved = savedPage?.components[item?.id || 'footer'];
+  const config = panelConfig();
+  if (!saved || !config) return;
+  const before = cloneThemeValue(editableConfig(config));
+  requestAnimationFrame(() => {
+    if (disposed || item !== rConfig.value[0]) return;
+    const after = cloneThemeValue(editableConfig(panelConfig()));
+    for (const [key, value] of Object.entries(after)) {
+      if (isEqual(saved[key], before[key])) saved[key] = value;
     }
-  },
-  { deep: true },
-);
-watch(
-  () => mConfig.value.length,
-  (nVal, oVal) => {
-    if (setDirty) {
-      setDirty(true);
-    }
-  },
-);
-watch(
-  defaultArrays,
-  (nVal, oVal) => {
-    if (setDirty) {
-      setDirty(true);
-    }
-  },
-  { deep: true },
-);
+  });
+});
 
 function exportView() {
   loading.value = true;
@@ -1076,14 +1110,7 @@ function diySaveDate(val, num, title, save) {
     pageData = {
       type: pageType.value,
       value: val,
-      title: titleTxt.value,
-      name: nameTxt.value || '模板',
-      is_show: showTxt.value ? 1 : 0,
-      is_bg_color: colorTxt.value ? 1 : 0,
-      is_bg_pic: bgPic.value ? 1 : 0,
-      color_picker: colorPickerTxt.value,
-      bg_tab_val: tabValTxt.value,
-      bg_pic: picUrlTxt.value,
+      ...pageSettings(),
       cover_pic: coverUrl.value,
     };
   } else if (['category', 'theme'].includes(pageType.value)) {
@@ -1102,12 +1129,13 @@ function diySaveDate(val, num, title, save) {
   if (route.query.tid) {
     requestData.tid = route.query.tid;
   }
-  themeSave(title ? 0 : pageId.value, requestData)
-    .then((res) => {
+  const submittedPage = pageSnapshot();
+  return themeSave(title ? 0 : pageId.value, requestData)
+    .then(async (res) => {
       if (pageId.value != res.data.id && !title) {
         let query = { ...route.query, id: res.data.id };
         delete query.tid; // 保存后移除 tid
-        router.replace({ query });
+        await router.replace({ query });
         pageId.value = res.data.id;
       }
       ElMessage.success(res.msg);
@@ -1123,14 +1151,14 @@ function diySaveDate(val, num, title, save) {
       } else {
         loading.value = false;
       }
-      if (setDirty) {
-        setDirty(false);
-      }
+      if (!title) savedPage = submittedPage;
+      return true;
     })
     .catch((res) => {
       relLoading.value = false;
       loading.value = false;
       ElMessage.error(res.msg);
+      return false;
     });
 }
 function saveModal() {
@@ -1158,7 +1186,8 @@ function closeWindow() {
 // 保存配置
 function saveConfig(num, type, save) {
   if (mConfig.value.length == 0) {
-    return ElMessage.error('暂未添加任何组件，保存失败！');
+    ElMessage.error('暂未添加任何组件，保存失败！');
+    return false;
   }
   if (num == 1) {
     loading.value = true;
@@ -1171,9 +1200,7 @@ function saveConfig(num, type, save) {
   } else if (pageType.value == 'detail') {
     val = appendBottomMenu(removeThemeComponent(val, 'bottomMenu'));
   }
-  nextTick(() => {
-    diySaveDate(val, num, type, save);
-  });
+  return diySaveDate(val, num, type, save);
 }
 // 获取默认配置
 function getDefaultConfig() {
@@ -1182,6 +1209,7 @@ function getDefaultConfig() {
     id = route.query.tid;
   }
   themeInfo(id, pageType.value).then((res) => {
+    if (disposed) return;
     let data = res.data;
     // 主题编辑页自带真实主题色，直接用于预览
     applyThemeData(data);
@@ -1249,6 +1277,7 @@ function getDefaultConfig() {
     } else if (pageType.value == 'detail' && !hasBottomMenu) {
       mobildConfigStore.RESET_BOTTOM_MENU();
     }
+    rememberPage();
   });
 }
 // 原 Vuex 写法 categoryList((res) => {...}) 为回调风格，api 实际返回 Promise、回调不会被调用，保持原行为
@@ -1270,6 +1299,9 @@ function reast() {
       mConfig.value = [];
       rConfig.value = [];
       activeIndex.value = -99;
+      mobildConfigStore.SETEMPTY();
+      if (pageType.value === 'home') mobildConfigStore.RESET_PAGE_FOOTER();
+      savedPage = undefined;
       getDefaultConfig();
     });
   }
@@ -1411,6 +1443,7 @@ defineExpose({
   nameModal,
   preview,
   saveConfig,
+  hasChanges,
 });
 
 // 卸载时重置 mobildConfig 页面级字段
@@ -1427,6 +1460,7 @@ function resetPageConfig() {
 }
 
 onBeforeUnmount(() => {
+  disposed = true;
   window.removeEventListener('resize', measureCanvas);
   if (canvasResizeObserver) canvasResizeObserver.disconnect();
   resetPageConfig();

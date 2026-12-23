@@ -21,6 +21,7 @@ use think\Model;
 /**
  * 中台商品主表 Model
  * 表：eb_product_center
+ * @property string $cate_id 商品分类ID列表（逗号分隔，0表示未分类）
  */
 class CenterProductModel extends BaseModel
 {

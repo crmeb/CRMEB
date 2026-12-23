@@ -1,6 +1,6 @@
 <template>
   <div class="sidebar-container" :class="{ collapsed }">
-    <div class="back-btn" @click="goBack">
+    <div class="back-btn" @click="$emit('back')">
       <i class="el-icon-arrow-left"></i>
       <span v-if="!collapsed">返回</span>
     </div>
@@ -27,10 +27,6 @@
 </template>
 
 <script setup>
-import { nextTick } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { ElMessageBox } from 'element-plus';
-
 defineOptions({ name: 'Sidebar' });
 
 const props = defineProps({
@@ -42,16 +38,9 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  unsaved: {
-    type: Boolean,
-    default: false,
-  },
 });
 
-const emit = defineEmits(['change', 'save', 'toggle']);
-
-const route = useRoute();
-const router = useRouter();
+const emit = defineEmits(['change', 'back', 'toggle']);
 
 const menuList = [
   { key: 'home', name: '商城首页', icon: 'iconic_home' },
@@ -63,49 +52,11 @@ const menuList = [
 
 function selectMenu(key) {
   if (props.activeMenu === key) return;
-  let type = route.query.type;
-  if (props.unsaved) {
-    ElMessageBox.confirm('确定离开此页面？系统可能不会保存您所做的更改。', '提示', {
-      confirmButtonText: '保存',
-      cancelButtonText: '不保存',
-      type: 'warning',
-      distinguishCancelAndClose: true,
-      showClose: false,
-    })
-      .then(() => {
-        emit('save', type);
-        emit('change', key);
-      })
-      .catch((action) => {
-        emit('change', key);
-      });
-  } else {
-    emit('change', key);
-  }
+  emit('change', key);
 }
 
 function toggle() {
   emit('toggle');
-}
-
-function goBack() {
-  let type = route.query.type;
-  ElMessageBox.confirm('确定离开此页面？系统可能不会保存您所做的更改。', '提示', {
-    confirmButtonText: '保存',
-    cancelButtonText: '退出',
-    type: 'warning',
-    distinguishCancelAndClose: true,
-    showClose: false,
-  })
-    .then(() => {
-      emit('save', type);
-      nextTick(() => {
-        router.back();
-      });
-    })
-    .catch(() => {
-      router.back();
-    });
 }
 </script>
 

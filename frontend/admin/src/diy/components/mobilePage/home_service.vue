@@ -137,8 +137,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_service',
@@ -160,30 +160,9 @@ const props = defineProps({
   },
 });
 
-const mobildConfigStore = useMobildConfigStore();
-
 const imgUrl = ref('');
 
-watch(
-  () => props.num,
-  (nVal) => {
-    setConfig(mobildConfigStore.defaultArray[nVal]);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal) => {
-    setConfig(nVal[props.num]);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    setConfig(mobildConfigStore.defaultArray[props.num]);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 // 悬浮位置（左右/上下）由画布按配置定位，组件只负责渲染正方形图标
 function setConfig(data) {

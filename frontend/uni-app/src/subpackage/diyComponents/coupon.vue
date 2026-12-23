@@ -15,10 +15,7 @@
                 >
                   <view class="text">
                     <view class="money" :style="[couponMoneyColor]">
-                      <template>
-                        {{ $t(`¥`)
-                        }}<text class="number">{{ item.coupon_price }}</text>
-                      </template>
+                      {{ $t(`¥`) }}<text class="number">{{ item.coupon_price }}</text>
                     </view>
                     <view class="info">
                       <text v-if="item.use_min_price"
@@ -57,10 +54,7 @@
                   }}</view>
                   <view class="text">
                     <view class="money" :style="[couponMoneyColor]">
-                      <template>
-                        {{ $t(`¥`)
-                        }}<text class="number">{{ item.coupon_price }}</text>
-                      </template>
+                      {{ $t(`¥`) }}<text class="number">{{ item.coupon_price }}</text>
                     </view>
                     <view class="info" :style="[reduceTxtColor]">
                       <text v-if="item.use_min_price"
@@ -100,10 +94,7 @@
                       class="text acea-row row-column row-middle row-center"
                     >
                       <view class="money">
-                        <template>
-                          {{ $t(`¥`)
-                          }}<text class="number">{{ item.coupon_price }}</text>
-                        </template>
+                        {{ $t(`¥`) }}<text class="number">{{ item.coupon_price }}</text>
                       </view>
                       <view class="info" :style="[reduceTxtColor]">
                         <text v-if="item.use_min_price"
@@ -150,10 +141,7 @@
                     </view>
                     <view class="text">
                       <view class="money" :style="[couponMoneyColor]">
-                        <template>
-                          {{ $t(`¥`)
-                          }}<text class="number">{{ item.coupon_price }}</text>
-                        </template>
+                        {{ $t(`¥`) }}<text class="number">{{ item.coupon_price }}</text>
                       </view>
                       <view class="info" :style="[reduceTxtColor]">
                         <text v-if="item.use_min_price"
@@ -197,10 +185,7 @@
                 >
                   <view class="text acea-row row-column row-middle row-center">
                     <view class="money" :style="[couponMoneyColor]">
-                      <template>
-                        {{ $t(`¥`)
-                        }}<text class="number">{{ item.coupon_price }}</text>
-                      </template>
+                      {{ $t(`¥`) }}<text class="number">{{ item.coupon_price }}</text>
                     </view>
                     <view class="info">
                       <text v-if="item.use_min_price"

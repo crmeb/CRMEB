@@ -134,7 +134,7 @@ class SystemRoleServices extends BaseService
         ], true);
         // 地图配置和状态接口涉及服务商 Key 和驱动切换，必须校验角色权限。
         $requiresMapAuth = str_starts_with($rule, 'driver/map/config/') || str_starts_with($rule, 'driver/map/status/');
-        if (!$requiresPrinterAuth && !$requiresAiAgentAuth && !$requiresZipWriteAuth && !$requiresMapAuth
+        if (!$request->rule()->getOption('require_role') && !$requiresPrinterAuth && !$requiresAiAgentAuth && !$requiresZipWriteAuth && !$requiresMapAuth
             && !in_array($rule, $allAuth[$method] ?? [], true)) {
             return true;
         }

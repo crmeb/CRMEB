@@ -594,7 +594,7 @@ const isGiftOrder = ref(0);
 const realPriceData = ref({
   is_vip: 0,
   price: 0,
-  real_price: 0,
+  real_price: null,
 });
 // 后端 display_sections 数据（产品类型/营销监听器注入的展示块）
 // 透传给 PageDesign，驱动 infoCard/storeCard/timeCard/specPreview 4 个 DIY 组件渲染
@@ -1122,8 +1122,11 @@ function ChangeAttr(res) {
     attrTxt.value = i18n.t(`请选择`);
   }
 }
+let priceRequestId = 0;
 function setRealPrice(productId, unique) {
+  const requestId = ++priceRequestId;
   realPrice(productId, unique).then((res) => {
+    if (requestId !== priceRequestId) return;
     // 统一补齐 vip_price，供 DIY 价格区 / 开通会员条使用（接口字段名为 member_price）
     realPriceData.value = {
       ...res.data,
@@ -1284,7 +1287,7 @@ function infoScroll() {
 function DefaultSelect() {
   let productAttr = attr.productAttr;
   let value = [];
-  if (storeInfo.value.default_sku) {
+  if (storeInfo.value.default_sku && productValue.value[storeInfo.value.default_sku]) {
     value = storeInfo.value.default_sku.split(",");
   } else {
     for (var key in productValue.value) {
@@ -1311,6 +1314,9 @@ function DefaultSelect() {
     attrTxt.value = i18n.t(`已选择`);
     setRealPrice(storeInfo.value.id, productSelect.unique);
   } else if (!productSelect && productAttr.length) {
+    // 全部售罄时仍按详情页展示的首个规格查询到手价。
+    const firstSku = Object.values(productValue.value)[0];
+    if (firstSku) setRealPrice(storeInfo.value.id, firstSku.unique);
     attr.productSelect["store_name"] = storeInfo.value.store_name;
     attr.productSelect["image"] = storeInfo.value.image;
     attr.productSelect["price"] = storeInfo.value.price;
@@ -2089,6 +2095,7 @@ function changeSwitch(e) {
 
   attrTxt.value = i18n.t(`已选择`);
   attrValue.value = productSelect.suk;
+  setRealPrice(storeInfo.value.id, productSelect.unique);
 }
 function bindSortId(item, data) {
   if (item.dataType.tabVal == 1) {

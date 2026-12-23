@@ -311,7 +311,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useMobildConfigStore } from '@diy/store/mobildConfig';
 
 defineOptions({
@@ -394,7 +394,6 @@ const customIconStyle = computed(() => {
   };
 });
 
-const pageData = ref({});
 const showIconsList = ref([]);
 const showCartBtn = ref(true);
 const toneConfig = ref(0);
@@ -412,45 +411,6 @@ const themeColor = ref('');
 const themeColor2 = ref('');
 
 watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data;
-    if (nVal) {
-      data = mobildConfigStore.defaultArray[nVal];
-    } else {
-      data = mobildConfigStore.bottomMenu;
-    }
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    if (props.num) {
-      let data = mobildConfigStore.defaultArray[props.num];
-      setConfig(data);
-    }
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.bottomMenu,
-  (nVal, oVal) => {
-    if (!props.num) {
-      setConfig(nVal);
-    }
-  },
-  { deep: true },
-);
-watch(
   () => props.colorStyle,
   (nVal, oVal) => {
     themeColor.value = `linear-gradient(90deg,${nVal.theme} 0%,${nVal.gradient} 100%)`;
@@ -458,15 +418,9 @@ watch(
   { deep: true },
 );
 
-onMounted(() => {
-  nextTick(() => {
-    if (props.num) {
-      pageData.value = mobildConfigStore.defaultArray[props.num];
-    } else {
-      pageData.value = mobildConfigStore.bottomMenu;
-    }
-    setConfig(pageData.value);
-  });
+watch(() => (props.num ? mobildConfigStore.defaultArray[props.num] : mobildConfigStore.bottomMenu), setConfig, {
+  immediate: true,
+  deep: true,
 });
 
 function setConfig(data) {

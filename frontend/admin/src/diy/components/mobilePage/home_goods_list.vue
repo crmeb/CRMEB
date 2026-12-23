@@ -983,8 +983,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { computed, ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { computed, ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_goods_list',
@@ -1010,12 +1010,9 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 // 默认初始化数据禁止修改
 
 const list = ref([]);
-const pageData = ref({});
 const styleConfig = ref(0);
 const checkboxInfo = ref([]);
 const cartConfig = ref(0);
@@ -1041,36 +1038,7 @@ const themeColor = computed(
   () => `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`,
 );
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

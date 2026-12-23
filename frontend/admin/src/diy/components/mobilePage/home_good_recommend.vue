@@ -622,8 +622,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_good_recommend',
@@ -648,8 +648,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const headerBoxStyle = computed(() => {
   return {
@@ -685,7 +683,6 @@ const titleImgStyle = computed(() => {
 const configObj = ref(null);
 
 const list = ref([]);
-const pageData = ref({});
 const styleConfig = ref(0);
 const checkboxInfo = ref([]);
 const cartConfig = ref(0);
@@ -735,36 +732,7 @@ const headerAlign = ref('center');
 const headerFontSize = ref(16);
 const showHeader = ref(true);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

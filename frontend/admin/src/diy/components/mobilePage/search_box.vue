@@ -381,8 +381,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'search_box',
@@ -407,8 +407,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const txtStyle = computed(() => {
   let num = 0;
@@ -459,7 +457,6 @@ const searchBoxStyle = computed(() => {
 
 // 默认初始化数据禁止修改
 
-const pageData = ref({});
 const logoUrl = ref('');
 const styleConfig = ref(0);
 const titleConfig = ref('');
@@ -481,36 +478,7 @@ const shadowConfig = ref(null);
 const componentBgConfig = ref(null);
 const configObj = ref(null);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

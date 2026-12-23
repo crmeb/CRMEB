@@ -760,14 +760,9 @@ export function eventRead(name) {
   });
 }
 
-/**
- * 版权模块列表信息
- * @returns
- */
-export function copyrightList() {
-  return request({
-    url: `system/info`,
-  });
+// 服务监控，每次请求只获取当前快照。
+export function getServiceMonitor() {
+  return request({ url: 'system/monitor', method: 'get', timeout: 9000 });
 }
 
 // ==================== 跨版本升级接口 ====================

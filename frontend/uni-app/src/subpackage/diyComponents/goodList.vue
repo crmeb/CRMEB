@@ -1,5 +1,10 @@
 <template>
-  <view class="goodList" :style="[bgRadius]" v-if="tempArr.length > 0">
+  <view
+    class="goodList"
+    :class="{ 'promotion-list': dataConfig.name === 'promotionList' }"
+    :style="[bgRadius]"
+    v-if="tempArr.length > 0"
+  >
     <common-wrapper :config="configData">
       <!-- Header Section -->
       <view
@@ -1192,9 +1197,11 @@ const checkboxInfo = computed(() => {
 });
 /* 价格颜色 */
 const priceColor = computed(() => {
-  return props.dataConfig.toneConfig.tabVal
-    ? props.dataConfig.goodsPriceColor.color[0].item
-    : "var(--view-theme)";
+  if (props.dataConfig.toneConfig.tabVal) {
+    return props.dataConfig.goodsPriceColor.color[0].item;
+  }
+  // 商品选项卡在默认色调下使用与装修预览一致的价格色。
+  return props.dataConfig.name === "promotionList" ? "#E93323" : "var(--view-theme)";
 });
 /* 划线价颜色 */
 const otPriceColor = computed(() => {
@@ -1777,6 +1784,9 @@ $grid-gap: 10px;
 .info_box {
   padding: 16rpx 20rpx;
   border-radius: 0 0 20rpx 20rpx;
+}
+.promotion-list .info_box {
+  background-color: #fff;
 }
 .bg--w111-484643 {
   background: linear-gradient(90deg, #484643 0%, #1f1b17 100%);

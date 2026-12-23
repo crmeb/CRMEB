@@ -643,8 +643,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_comb',
@@ -673,8 +673,6 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 const bgGradientStyle = computed(() => {
   return {
     'background-image': `linear-gradient(to bottom, rgba(245,245,245,0) 0%, rgba(245,245,245,0) 50%, ${gradientColor.value} 100%)`,
@@ -684,7 +682,6 @@ const bgGradientStyle = computed(() => {
 
 // 默认初始化数据禁止修改
 
-const pageData = ref({});
 const imgSrc = ref('');
 const bannerImg = ref([]);
 const navList = ref([]);
@@ -709,36 +706,7 @@ const titleConfig = ref('');
 const gradientColor = ref('#f5f5f5');
 const configObj = ref(null);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

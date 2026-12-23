@@ -51,7 +51,6 @@ INSERT INTO `eb_system_menus` (`id`, `pid`, `icon`, `menu_name`, `module`, `cont
 (301, 144, '', '核销员', 'admin', '', '', '', '', '[]', 0, 1, 1, 1, '/setting/merchant/system_store_staff/index', '', 1, 'setting', 0, 'setting-merchant-system-store-staff', 'core:setting-merchant-system-store-staff', 0, '核销员'),
 (566, 656, 'CRMEB-136-wenjian-xianxing', '素材管理', 'admin', '', '', '', '', '[]', 0, 1, 1, 1, '/system/file', '12/656', 1, '', 0, 'system-file', 'core:system-file', 0, '素材管理'),
 (589, 9, 'CRMEB-916-fenlei-xianxing', '用户标签', 'admin', 'user.user_label', 'index', '', '', '[]', 8, 1, 1, 1, '/user/label', '', 1, 'user', 0, 'user-user-label', 'core:user-user-label', 0, '用户标签'),
-(605, 25, 'CRMEB-740-qiyexinxi-xianxing', '系统信息', 'admin', '', '', '', '', '[]', 0, 1, 1, 1, '/system/maintain/auth', '', 1, '', 0, 'system-maintain-auth', 'core:system-maintain-auth', 0, '系统信息'),
 (656, 0, 'CRMEB-117-zhuangxiu-mianxing', '装修', 'admin', '', '', '', '', '[]', 80, 1, 1, 1, '/setting/pages', '', 1, '', 0, 'admin-setting-pages', 'core:admin-setting-pages', 0, '装修'),
 (657, 656, 'CRMEB-100-shouye-xianxing', '首页装修', 'admin', '', '', '', '', '[]', 100, 0, 0, 1, '/setting/pages/devise/0', '12/656', 1, '', 0, 'admin-setting-pages-devise', 'core:admin-setting-pages-devise', 0, '页面设计'),
 (717, 1, 'CRMEB-166-tongji-xianxing', '商品统计', 'admin', '', '', '', '', '[]', 100, 1, 1, 1, '/statistic/product', '1', 1, '', 0, 'admin-statistic', 'core:menu:f1d9429ed1092f22079b95eabb324cd13f8549f5', 0, '商品统计'),
@@ -607,7 +606,7 @@ INSERT INTO `eb_system_menus` (`id`, `pid`, `icon`, `menu_name`, `module`, `cont
 (3459, 656, 'CRMEB-873-zhuti-xianxing', '商城主题', 'admin', '', '', '', '', '[]', 25, 1, 1, 1, '/setting/mall_theme', '656', 1, '', 0, '', 'core:menu:090d768b38a5d987454ef8ff8c1c3168f61d62bb', 0, ''),
 (3460, 656, 'CRMEB-873-zhuti-xianxing', '我的主题', 'admin', '', '', '', '', '[]', 20, 1, 1, 1, '/setting/my_theme', '656', 1, '', 0, '', 'core:menu:0b51424235b6a59a0a6b7c50516747f81145516c', 0, ''),
 (3461, 656, '', '编辑主题', 'admin', '', '', '', '', '[]', 0, 0, 0, 1, '/setting/edit_theme', '656', 3, '', 0, '', '', 0, ''),
-(3463, 25, 'CRMEB-892-shuaxin-xianxing', '在线升级', 'admin', '', '', '', '', '[]', -1, 1, 1, 1, '/system/crossVersionUpgrade/index', '25', 1, '', 0, 'system-crossVersionUpgrade-index', 'core:menu:e1a3ab79c9d7b8edb04334c7b8e8e6258c1d798c', 0, ''),
+(3463, 25, 'CRMEB-892-shuaxin-xianxing', '在线升级', 'admin', '', '', '', '', '[]', -2, 1, 1, 1, '/system/crossVersionUpgrade/index', '25', 1, '', 0, 'system-crossVersionUpgrade-index', 'core:menu:e1a3ab79c9d7b8edb04334c7b8e8e6258c1d798c', 0, ''),
 (3464, 656, 'CRMEB-742-yingyongdajian-xianxing', '专题页面', 'admin', '', '', '', '', '[]', 15, 1, 1, 1, '/setting/theme/micro_page', '656', 1, '', 0, '', 'core:menu:9e3400dcd91086fee95b17f28db3e82fa7200c39', 0, ''),
 (3466, 3477, '', '支付管理', '', '', '', '', '', '[]', 100, 1, 1, 1, '/driver/pay', '25/3477', 1, '', 0, 'driver:pay:channel', 'core:driver:pay:channel', 0, ''),
 (3471, 3477, '', '存储管理', 'admin', '', '', '', '', '[]', 100, 1, 1, 1, '/driver/upload', '25/3477', 1, '', 0, 'driver-upload', 'core:driver-upload', 0, '存储管理'),
@@ -738,4 +737,6 @@ INSERT INTO `eb_system_menus` (`id`, `pid`, `icon`, `menu_name`, `module`, `cont
 (6657, 6647, '', 'AI模型排序', 'admin', '', '', 'ai/model/sort', 'PUT', '[]', 1, 1, 0, 1, '', '12/6647', 2, '', 0, 'setting-ai-model-sort', 'core:setting-ai-model-sort', 0, 'AI模型排序接口权限'),
 (6658, 6647, '', 'AI模型连通性测试', 'admin', '', '', 'ai/model/test', 'POST', '[]', 1, 1, 0, 1, '', '12/6647', 2, '', 0, 'setting-ai-model-test', 'core:setting-ai-model-test', 0, 'AI模型连通性测试接口权限'),
 (6659, 6647, '', '拉取厂商可用模型列表', 'admin', '', '', 'ai/model/remote_models', 'POST', '[]', 1, 1, 0, 1, '', '12/6647', 2, '', 0, 'setting-ai-model-remote-list', 'core:setting-ai-model-remote-list', 0, '拉取厂商可用模型列表接口权限'),
-(6825, 3460, '', '导入主题', 'admin', '', '', 'theme/import', 'POST', '[]', 1, 1, 0, 1, '', '', 2, '', 0, 'diy-theme-import', 'core:diy-theme-import', 0, '导入主题 ZIP 包');
+(6825, 3460, '', '导入主题', 'admin', '', '', 'theme/import', 'POST', '[]', 1, 1, 0, 1, '', '', 2, '', 0, 'diy-theme-import', 'core:diy-theme-import', 0, '导入主题 ZIP 包'),
+(6826, 25, 'CRMEB-166-tongji-xianxing', '服务监控', 'admin', '', '', '', '', '[]', -1, 1, 1, 1, '/system/maintain/monitor', '25', 1, '', 0, 'system-maintain-monitor', 'core:system-maintain-monitor', 0, '服务监控'),
+(6827, 6826, '', '查看服务监控', 'admin', '', '', 'system/monitor', 'GET', '[]', 1, 1, 0, 1, '', '25/6826', 2, '', 0, 'system-maintain-monitor-read', 'core:system-maintain-monitor-read', 0, '服务监控接口权限');

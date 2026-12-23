@@ -64,8 +64,8 @@
       </el-form-item>
     </el-col>
     <el-col :span="24">
-      <el-form-item label="商品分类：" prop="cate_id">
-        <el-cascader class="content_width"
+      <el-form-item class="product-category" label="商品分类：" prop="cate_id">
+        <el-cascader
           v-model="formValidate.cate_id"
           filterable
           :options="treeSelect"
@@ -177,4 +177,9 @@ function addGoodsTag() {
 </script>
 <style lang="scss" scoped>
 @use '../productAdd.scss' as *;
+
+.product-category :deep(.el-cascader) {
+  width: 460px;
+  max-width: 100%;
+}
 </style>

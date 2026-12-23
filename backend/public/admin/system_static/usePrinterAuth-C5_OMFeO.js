@@ -1,0 +1,1 @@
+import{Jc as e,Rc as t}from"./common-DwKBXTBc.js";function n(){let n=e();function r(e){let r=n.userInfo?.level;return r===0||r===`0`||Array.isArray(n.access)&&t([e],n.access)}return{hasPermission:r}}export{n as t};

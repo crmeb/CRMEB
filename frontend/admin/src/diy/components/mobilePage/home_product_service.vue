@@ -232,8 +232,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_product_service',
@@ -257,8 +257,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const isHide = computed(() => {
   return configObj.value ? configObj.value.isHide : true;
@@ -299,38 +297,8 @@ const activityColor = computed(() => {
 });
 
 const configObj = ref(null);
-const pageData = ref({});
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

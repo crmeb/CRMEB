@@ -398,8 +398,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_userInfor',
@@ -425,12 +425,9 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 const configObj = ref(null);
 // 默认初始化数据禁止修改
 
-const pageData = ref({});
 const styleConfig = ref(0);
 const checkType = ref([]);
 const logoConfig = ref('');
@@ -464,36 +461,7 @@ const marginConfig = ref({
   valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
 });
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

@@ -11,6 +11,13 @@
 
 use think\facade\Route;
 
+// 看板只读轮询，校验登录和角色权限，避免每十秒新增一条操作日志。
+Route::get('system/monitor', [\app\adminapi\controller\system\SystemMonitorController::class, 'index'])->middleware([
+    \app\http\middleware\AllowOriginMiddleware::class,
+    \app\adminapi\middleware\AdminAuthTokenMiddleware::class,
+    \app\adminapi\middleware\AdminCheckRoleMiddleware::class,
+])->option(['mark' => 'system', 'mark_name' => '系统维护', 'real_name' => '服务监控', 'require_role' => true]);
+
 // 按诊断需求匿名开放，仅限制测试创建频率，不加载管理员身份中间件。
 Route::group('system', function () {
     // 按诊断调用需求使用 GET，限流仅绑定创建接口。

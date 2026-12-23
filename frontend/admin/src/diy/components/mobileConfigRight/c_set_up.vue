@@ -1,7 +1,6 @@
 <template>
   <!-- set-up-wrap 供右侧配置面板命中吸顶包裹层（见 diyIndex.scss .right-box 规则），本身不承载样式 -->
   <div class="set-up-wrap">
-    <div class="setUpTop"></div>
     <div class="setUp" :class="{ 'is-left': list.length === 1 }">
       <!-- 这里不用 el-tabs：面板重建时 el-tab-pane 的卸载钩子会因内部注册表缺失抛错，
            导致配置面板卸载中断、变成不再响应的“僵尸”面板 -->
@@ -100,10 +99,6 @@ function onClickTab(index) {
 </script>
 
 <style scoped lang="scss">
-.setUpTop {
-  height: 6px;
-  background: rgb(240, 242, 245);
-}
 .setUp {
   display: flex;
   justify-content: center;

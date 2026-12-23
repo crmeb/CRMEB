@@ -229,11 +229,6 @@ class ProductSaveServices extends BaseService
      */
     protected function buildCenterProductData(string $productType, array $data): array
     {
-        $cateId = 0;
-        if (!empty($data['cate_id']) && is_array($data['cate_id'])) {
-            $cateId = (int) reset($data['cate_id']);
-        }
-
         // 多规格时前端不填顶层价格/库存，统一取第一条 SKU 作为主表展示值
         $firstAttr = $data['attrs'][0] ?? [];
         $price   = (float)($firstAttr['price'] ?? $data['price'] ?? 0);
@@ -280,7 +275,7 @@ class ProductSaveServices extends BaseService
             'stock'              => $stock,
             'virtual_sales'      => $data['ficti'] ?? 0,
             'sales'              => 0,
-            'cate_id'            => $cateId,
+            'cate_id'            => implode(',', toIntArray($data['cate_id'])) ?: '0',
             'sort_order'         => $data['sort'] ?? 0,
             'unit_name'          => $data['unit_name'] ?? '件',
             'is_show'            => $data['is_show'] ?? 0,

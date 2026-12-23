@@ -364,7 +364,7 @@ class ProductServices
         $limit = (int)($where['limit'] ?? 20);
 
         // 通用筛选交给中台模型搜索器（store_name/spec_type/is_gift/vip_product/price_s/stock_s/sales_s/time）
-        // cate_id 与 type 不能传入搜索器：cate_id 需按实物口径双向展开（通用搜索器单值走 FIND_IN_SET、数组走旧透视表），
+        // cate_id 与 type 单独筛选：cate_id 需按实物口径双向展开，
         // type 的通用搜索器 tab 口径与实物模块不同（如搜索器 case4=售罄、case5=有库存）
         $searchWhere = [
             'store_name'  => $where['store_name'] ?? '',
@@ -401,10 +401,10 @@ class ProductServices
                 break;
         }
 
-        // 分类筛选：商品允许存任意层级分类且仅存单个 cate_id，需双向匹配
+        // 分类筛选：商品可以选择任意层级的多个分类，命中其中一个即可
         // （选中分类自身 + 全部子孙分类 + 全部祖先分类）
         if (!empty($where['cate_id'])) {
-            $query->where('cate_id', 'in', $this->getCateMatchIds((int)$where['cate_id']));
+            $this->centerDao->applyCategoryFilter($query, $this->getCateMatchIds((int)$where['cate_id']), false);
         }
 
         $count = (clone $query)->count();
@@ -428,7 +428,7 @@ class ProductServices
 
     /**
      * 获取与指定分类匹配的全部分类 ID（自身 + 全部子分类 + 全部祖先分类）
-     * 商品保存允许选任意层级且仅存单个 cate_id，搜索需双向展开：
+     * 商品保存允许选任意层级，搜索需双向展开：
      * 选父级要命中存子级的商品，选子级也要命中存父级的商品
      * 分类数量少（eb_store_category），一次取回在内存展开
      * @param int $cateId

@@ -636,14 +636,15 @@ const iconContentStyle = computed(() => {
 const gridContainerStyle = computed(() => {
   if (menuStyleConfig.value === 1) {
     return {
+      paddingBottom: "24rpx",
       columnGap: gridItemStyle.value.itemPadding * 2 + "rpx",
       rowGap: gridItemStyle.value.itemPaddingTop * 2 + "rpx",
     };
   } else {
     return {
       ...gridColumns.value,
-      // 排列/图文展示换行行距对齐后台预览条目 margin-bottom: 12px
-      rowGap: 12 * 2 + "rpx",
+      padding: "24rpx 0",
+      rowGap: "24rpx",
     };
   }
 });
@@ -788,7 +789,6 @@ function goMenuPage(url) {
   display: grid;
   grid-template-rows: auto;
   width: 100%;
-  padding: 0 0 24rpx 0;
 }
 .swiper {
   z-index: 20;

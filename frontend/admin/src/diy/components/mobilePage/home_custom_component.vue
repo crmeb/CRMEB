@@ -474,8 +474,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed, watch } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 import { ElMessage } from 'element-plus';
 import __asset_shan_0 from '@diy/assets/images/shan.png';
 import { getArticleList, getCouponList, getThemeProduct } from '@diy/api';
@@ -502,8 +502,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const selectTypeValue = computed(() => {
   return configObj.value.selectType ? configObj.value.selectType.activeValue : 'user';
@@ -745,30 +743,13 @@ const previewItems = computed(() => {
 
 watch(
   () => props.num,
-  (nVal, oVal) => {
+  () => {
     lastArticleParams.value = null;
     lastCouponParams.value = null;
     lastGoodsParams.value = null;
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
   },
-  { deep: true },
 );
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

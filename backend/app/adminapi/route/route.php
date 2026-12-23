@@ -50,8 +50,6 @@ Route::group(function () {
  * 需授权的接口
  */
 Route::group(function () {
-    //服务器信息
-    Route::get('system/info', [\app\adminapi\controller\PublicController::class, 'getSystemInfo'])->option(['real_name' => '服务器信息']);
     //路由导入
     Route::get('route/import_api', [\app\adminapi\controller\PublicController::class, 'import'])->option(['real_name' => '路由导入']);
     //下载文件

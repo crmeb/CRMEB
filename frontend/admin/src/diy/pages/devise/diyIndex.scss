@@ -510,15 +510,18 @@
         // 组件名称常驻左侧，作为选中与拖拽入口：标签位于组件框外，
         // 若依赖 :hover 显示会在鼠标移入标签时丢失可点击状态
         .delete-name {
-          display: block;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           position: absolute;
-          top: 6px;
+          top: 50%;
+          transform: translateY(-50%);
           background: var(--prev-bg-white);
           left: -108px;
           width: 86px;
-          height: 32px;
-          text-align: center;
-          line-height: 32px;
+          // 辅助空白、辅助线等较矮的组件相邻时，缩短标签以保留间隔。
+          height: clamp(18px, 100% - 4px, 32px);
+          line-height: 1.2;
           font-size: 12px;
           color: var(--prev-color-text-primary);
           border-radius: 4px;
@@ -946,7 +949,12 @@
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
   pointer-events: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .device-screen .scroll-box {

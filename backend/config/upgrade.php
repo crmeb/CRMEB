@@ -34,6 +34,24 @@ return [
             'file' => 'v6.0.1.php',
             'description' => '性能优化与问题修复版本'
         ],
+        [
+            'version' => 'CRMEB-KY v8.0.1',
+            'code' => 801,
+            'file' => 'v8.0.1.php',
+            'description' => '增加维护菜单下的服务监控和只读接口权限'
+        ],
+        [
+            'version' => 'CRMEB-KY v8.0.2',
+            'code' => 802,
+            'file' => 'v8.0.2.php',
+            'description' => '移除旧系统信息菜单及其接口'
+        ],
+        [
+            'version' => 'CRMEB-KY v8.0.3',
+            'code' => 803,
+            'file' => 'v8.0.3.php',
+            'description' => '修复商品多选分类保存'
+        ],
     ],
 
     // 升级脚本目录

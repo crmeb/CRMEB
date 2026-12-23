@@ -17,7 +17,7 @@ function preview() {
 }
 
 function saveOnly() {
-  diy.value && diy.value.saveConfig && diy.value.saveConfig(1);
+  return diy.value?.saveConfig(1);
 }
 
 function saveAndClose() {
@@ -29,7 +29,7 @@ function saveTemplate() {
 }
 
 // 供父组件 EditTheme 调用（diy 用于新建主题后回写 pageId）
-defineExpose({ diy, preview, saveOnly, saveAndClose, saveTemplate });
+defineExpose({ diy, preview, saveOnly, saveAndClose, saveTemplate, hasChanges: () => diy.value?.hasChanges() });
 </script>
 
 <style lang="scss" scoped>

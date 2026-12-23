@@ -2,6 +2,7 @@
   "navigationBarTitleText": "",
   "navigationStyle": "custom",
   "usingComponents": {
+    "login-agreement": "../components/LoginAgreement",
     "mobile-login": "../components/login_mobile/index",
     "routine-phone": "../components/login_mobile/routine_phone",
     "edit-user-modal": "../../../components/editUserModal/index",

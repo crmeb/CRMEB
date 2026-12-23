@@ -32,29 +32,13 @@ export const getDefaultConfig = (num) => ({
   },
   lineColor: {
     title: '线条颜色',
-    default: [
-      {
-        item: '#f5f5f5',
-      },
-    ],
-    color: [
-      {
-        item: '#f5f5f5',
-      },
-    ],
+    default: [{ item: '#666' }],
+    color: [{ item: '#666' }],
   },
   lineBgColor: {
     title: '底部背景',
-    default: [
-      {
-        item: '#E93323',
-      },
-    ],
-    color: [
-      {
-        item: '#E93323',
-      },
-    ],
+    default: [{ item: 'transparent' }],
+    color: [{ item: 'transparent' }],
   },
   lineStyle: {
     title: '选择样式',
@@ -108,7 +92,7 @@ export const getDefaultConfig = (num) => ({
   },
   heightConfig: {
     title: '线条高度',
-    val: 10,
+    val: 1,
     min: 1,
   },
   shadowConfig: {
@@ -148,8 +132,8 @@ export const getDefaultConfig = (num) => ({
     tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '背景颜色',
-      default: [{ item: '#F5F5F5' }, { item: '#F5F5F5' }],
-      color: [{ item: '#F5F5F5' }, { item: '#F5F5F5' }],
+      default: [{ item: '#ffffff' }, { item: '#ffffff' }],
+      color: [{ item: '#ffffff' }, { item: '#ffffff' }],
     },
     colorDirection: {
       title: '渐变方向',
@@ -176,8 +160,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'z_auxiliary_line',
@@ -201,14 +185,10 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 // 默认初始化数据禁止修改
 
 const configObj = ref(null);
-const bgColor = ref('');
 const confObj = ref({});
-const pageData = ref({});
 const edge = ref('');
 const udEdge = ref('');
 const topConfig = ref('');
@@ -230,51 +210,20 @@ const marginConfig = ref({
   valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
 });
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;
   configObj.value = data;
-  configObj.value['bottomBgColor'] = data.lineBgColor;
-  let styleType = data.lineStyle.tabVal;
-  bgColor.value = data.lineBgColor.color[0].item;
-  lineColor.value = data.lineColor.color[0].item;
-  style.value = data.lineStyle.tabList[styleType].style;
-
   for (let key in defaultConfig) {
     if (configObj.value[key] === undefined) {
       configObj.value[key] = defaultConfig[key];
     }
   }
+  // 通用样式面板直接编辑 bottomBgColor，仅在缺失时沿用辅助线的旧字段。
+  if (!data.bottomBgColor) data.bottomBgColor = data.lineBgColor;
+  lineColor.value = data.lineColor.color[0].item;
+  style.value = data.lineStyle.tabList[data.lineStyle.tabVal].style;
 
   if (!data.paddingConfig) {
     data.paddingConfig = {

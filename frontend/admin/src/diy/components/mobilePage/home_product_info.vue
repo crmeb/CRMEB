@@ -408,8 +408,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 import __asset_product_diy_0 from '@/assets/images/product-diy.png';
 
 defineOptions({
@@ -436,8 +436,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const specStyle = computed(() => {
   return configObj.value.specStyle ? configObj.value.specStyle.tabVal : 0;
@@ -601,7 +599,6 @@ const salesColor = computed(() => {
 });
 
 const configObj = ref({});
-const pageData = ref({});
 const mockSpecList = ref([
   { image: __asset_product_diy_0, name: '规格1' },
   { image: __asset_product_diy_0, name: '规格2' },
@@ -611,36 +608,7 @@ const mockSpecList = ref([
   { image: __asset_product_diy_0, name: '规格6' },
 ]);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

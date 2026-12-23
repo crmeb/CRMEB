@@ -52,7 +52,7 @@ class SystemStoreStaffController extends AuthController
         $where = $this->request->getMore([
             [['store_id', 'd'], 0],
         ]);
-        return app('json')->success($this->services->getStoreStaffList($where));
+        return app('json')->success($this->maskUserPhone($this->services->getStoreStaffList($where)));
     }
 
     /**
@@ -65,7 +65,7 @@ class SystemStoreStaffController extends AuthController
      */
     public function storeList(SystemStoreServices $services)
     {
-        return app('json')->success($services->getStore());
+        return app('json')->success($services->getStore(true));
     }
 
     /**
@@ -108,7 +108,7 @@ class SystemStoreStaffController extends AuthController
             ['image', ''],
             ['uid', 0],
             ['avatar', ''],
-            ['store_id', ''],
+            [['store_id', 'd'], 0],
             ['staff_name', ''],
             ['phone', ''],
             ['verify_status', 1],
@@ -132,12 +132,16 @@ class SystemStoreStaffController extends AuthController
         if (empty($data['store_id'])) {
             return app('json')->fail('请选择所属门店');
         }
+        if (!app()->make(SystemStoreServices::class)->be(['id' => $data['store_id'], 'is_del' => 0])) {
+            return app('json')->fail('门店不存在或已删除');
+        }
         if ($data['staff_name'] === ''){
             return app('json')->fail('请填写核销员名称');
         }
         if ($data['phone'] === ''){
             return app('json')->fail('请填写核销员电话');
         }
+        $data['phone'] = $this->services->resolveStaffPhone($data['phone'], $data['uid'], $id);
         unset($data['image']);
         if ($id) {
             $res = $this->services->update($id, $data);

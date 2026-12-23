@@ -793,8 +793,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick, computed } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_menu',
@@ -820,8 +820,6 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 // 默认初始化数据禁止修改
 
 const vuexMenu = ref([]);
@@ -833,7 +831,6 @@ const rowsNum = ref(0);
 const textColor = ref('');
 const pointerColor = ref('');
 const pointerBgColor = ref('');
-const pageData = ref({});
 const menuStyleConfig = ref(0);
 const navDisplayStyle = ref(0);
 const showConfig = ref(0);
@@ -878,36 +875,7 @@ const listLineBorderStyle = computed(() => {
   return `${listLineWidth.value}px ${style} ${listLineColor.value}`;
 });
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 // 对象转数组
 function objToArr(data) {
@@ -1061,6 +1029,11 @@ function setConfig(data) {
   display: flex;
   flex-wrap: wrap;
 
+  &:not(.grid-layout) {
+    padding: 12px 0;
+    row-gap: 12px;
+  }
+
   .item {
     font-size: 12px;
     color: #333;
@@ -1093,7 +1066,6 @@ function setConfig(data) {
       align-items: center;
       height: 100%;
       box-sizing: border-box;
-      margin-bottom: 12px;
     }
 
     .img-box {
@@ -1149,10 +1121,6 @@ function setConfig(data) {
 
   .item {
     width: 100%;
-
-    .item-content {
-      margin-bottom: 0;
-    }
   }
 }
 

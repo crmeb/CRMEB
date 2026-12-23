@@ -10,6 +10,7 @@
 
 import LayoutMain from '@/layout';
 import setting from '@/setting';
+import { useUserInfoStore } from '@/store/module/userInfo';
 let routePre = setting.routePre;
 
 const pre = 'system_';
@@ -158,13 +159,17 @@ export default {
       component: () => import('@/pages/system/group/list'),
     },
     {
-      path: 'maintain/auth',
-      name: `${pre}auth`,
+      path: 'maintain/monitor',
+      name: `${pre}monitor`,
       meta: {
-        auth: ['system-maintain-auth'],
-        title: '系统信息',
+        auth: ['system-maintain-monitor', 'system-maintain-monitor-read'],
+        title: '服务监控',
       },
-      component: () => import('@/pages/system/auth/index'),
+      beforeEnter: (to) => {
+        const { uniqueAuth } = useUserInfoStore();
+        return to.meta.auth.every((key) => uniqueAuth.includes(key)) || { name: '403' };
+      },
+      component: () => import('@/pages/system/monitor/index.vue'),
     },
     {
       path: 'onlineUpgrade/index',

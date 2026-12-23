@@ -1086,8 +1086,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 import __asset_seckill02_0 from '@/assets/images/seckill02.png';
 import __asset_seckill01_1 from '@/assets/images/seckill01.png';
 import Setting from '@/setting';
@@ -1118,12 +1118,9 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 const configObj = ref(null);
 // 默认初始化数据禁止修改
 
-const pageData = ref({});
 const imgUrl = ref('');
 const imgBgUrl = ref('');
 const tipsColor = ref('');
@@ -1184,36 +1181,7 @@ const progressTxtColor = ref('');
 const themeColor = ref('');
 const themeColor2 = ref('');
 
-watch(
-  pageData,
-  (nVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  () => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

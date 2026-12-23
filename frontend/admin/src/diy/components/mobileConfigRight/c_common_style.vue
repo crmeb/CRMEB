@@ -1,5 +1,5 @@
 <template>
-  <div class="common-style" v-if="configObj">
+  <div class="common-style" v-if="readyConfig">
     <c_title :configObj="configObj" configNme="titleCurrency" v-if="configObj.titleCurrency"></c_title>
     <!-- <c_slider :configObj="configObj" configNme="zIndexConfig" v-if="configObj.zIndexConfig"></c_slider> -->
 
@@ -60,7 +60,7 @@
 </template>
 
 <script setup>
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import c_title from './c_title';
 import c_bg_color from './c_bg_color';
 import c_margin_style from './c_margin_style';
@@ -78,6 +78,12 @@ const props = defineProps({
   configNme: {
     type: String,
   },
+});
+
+// 部分面板挂载后才回填配置。给空占位对象补样式会覆盖画布配置，触发面板反复重建。
+const readyConfig = computed(() => {
+  const config = props.configObj;
+  return config && Object.keys(config).length ? config : null;
 });
 
 // 容器背景统一支持渐变：历史单色配置补成“起止同色”的双色，
@@ -245,13 +251,7 @@ function ensureStyleFields(config) {
   }
 }
 
-watch(
-  () => props.configObj,
-  (nVal) => {
-    ensureStyleFields(nVal);
-  },
-  { immediate: true, deep: false },
-);
+watch(readyConfig, ensureStyleFields, { immediate: true });
 </script>
 
 <style scoped lang="scss">

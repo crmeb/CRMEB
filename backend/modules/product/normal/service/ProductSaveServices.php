@@ -380,11 +380,6 @@ class ProductSaveServices extends BaseService
      */
     protected function buildCenterProductData(string $productType, array $data): array
     {
-        $cateId = 0;
-        if (!empty($data['cate_id']) && is_array($data['cate_id'])) {
-            $cateId = (int) reset($data['cate_id']);
-        }
-
         $intro = '';
         if (!empty($data['intro'])) {
             $intro = $data['intro'];
@@ -413,7 +408,7 @@ class ProductSaveServices extends BaseService
             'stock'          => $data['stock'] ?? 0,
             'virtual_sales'  => $data['ficti'] ?? 0,
             'sales'          => 0,
-            'cate_id'        => $cateId,
+            'cate_id'        => implode(',', toIntArray($data['cate_id'])) ?: '0',
             'sort_order'     => $data['sort'] ?? 0,
             'unit_name'    => $data['unit_name'] ?? '件',
             'spec_type'       => $data['spec_type'] ?? 0,

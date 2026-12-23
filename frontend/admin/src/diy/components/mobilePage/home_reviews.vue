@@ -237,8 +237,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 import __asset_yonghu_0 from '@/assets/images/yonghu.png';
 import __asset_videoBg_1 from '@/assets/images/videoBg.png';
 
@@ -264,10 +264,7 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 const configObj = ref(null);
-const pageData = ref({}); // watch(pageData) 引用，缺声明会在 setup 阶段抛 ReferenceError
 const isHide = ref(false);
 const checkList = ref([]);
 const isSlide = ref(false);
@@ -302,34 +299,7 @@ const mockList = ref([
   },
 ]);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-{
-  const data = mobildConfigStore.defaultArray[props.num];
-  setConfig(data);
-}
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   configObj.value = data ? data : defaultConfig;

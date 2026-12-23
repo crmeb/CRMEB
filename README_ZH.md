@@ -18,7 +18,8 @@
   用心做开源，我们也很需要你的鼓励！右上角Star🌟，等你点亮
 </div>
 
-**历史版本**：[下载 v6.0.0](https://gitee.com/ZhongBangKeJi/CRMEB/repository/archive/v6.0.0.zip)
+**历史版本**：[下载 v6.0.0](https://gitee.com/ZhongBangKeJi/CRMEB/repository/archive/v6.0.0.zip)｜[下载 v8.0.0](https://gitee.com/ZhongBangKeJi/CRMEB/repository/archive/v8.0.0.zip)
+
 
 ---
 
@@ -65,6 +66,27 @@ v8 全新升级为中台化电商架构：**商品中台**统一管理多产品�
 CRMEB生态市场：<a href="https://www.crmeb.com/plugin" target="_blank">插件市场</a>
 
 ![输入图片说明](help/images/插件市场.png)
+
+---
+
+### 📝 **主题广场**
+
+**免费下载**
+
+来CRMEB主题广场畅享海量精选模板，零成本打造个性化商城。无需具备专业设计能力，海量免费模版直接下载使用，多样化主题风格可精准匹配不同行业需求，快速提升店铺形象与用户体验，让您的商城在起步阶段就赢在视觉起跑线上。
+
+**一键导入**
+
+化繁为简，极速焕新商城界面。彻底告别过去繁琐的手动DIY配置流程，一键导入主题包，即可将整套主题（包含页面布局与全局配色）无缝融合至您的系统中。系统自动完成组件匹配与数据挂载，无需编写任何代码，即时预览生效。让商城改版升级像换手机壁纸一样轻松，极大节省了运营与开发的时间成本。
+
+**上架主题广场**
+
+不仅随心用，更能轻松赚。您可以利用系统强大的DIY功能，基于原有模块自由组合配色、布局与组件，打造出独具特色的专属主题，并直接上架至主题广场。当其他用户付费下载您的作品时，您将获得相应的收益分成。这不仅为您的设计能力与技术沉淀提供了直接的变现渠道，更助力共建繁荣的开源商城生态，实现创意与价值的双赢。
+
+主题广场：<a href="https://www.crmeb.com/theme" target="_blank">主题广场</a>
+
+
+![输入图片说明](help/images/主题广场.png)
 
 
 ---
@@ -361,3 +383,4 @@ php think workerman start --d       # WebSocket 长连接网关
 
 基于 CRMEB 开源版深度升级，遵循 Apache-2.0 协议开源。
 
+[![封面图](help/images/云商成.jpg)](https://shop.crmeb.com/)

@@ -2,30 +2,37 @@
   <div class="customer">
     <el-form :model="formValidate" label-width="80px" inline @submit.prevent>
       <el-form-item label="搜索用户：">
-        <el-input clearable
+        <el-input
+          clearable
           placeholder="请输入用户UID、昵称或手机号"
           v-model="formValidate.nickname"
-          class="form_content_width"></el-input>
+          class="form_content_width"
+        ></el-input>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="userSearchs">查询</el-button>
       </el-form-item>
     </el-form>
-    <el-table class="mt15"
+    <el-table
+      class="mt15"
       v-loading="loading2"
       highlight-current-row
       no-userFrom-text="暂无数据"
       no-filtered-userFrom-text="暂无筛选结果"
       ref="selection"
       :data="tableList2"
-      height="450">
+      height="450"
+    >
       <el-table-column width="50">
         <template #default="scope">
-          <el-radio v-model="currentid"
+          <el-radio
+            v-model="currentid"
             :disabled="!!scope.row.is_del"
             :label="scope.row.uid"
             :value="scope.row.uid"
-            @input="() => currentidRadio(scope.row)">&nbsp;</el-radio>
+            @change="currentidRadio(scope.row)"
+            >&nbsp;</el-radio
+          >
         </template>
       </el-table-column>
       <el-table-column label="UID" width="80">
@@ -63,11 +70,13 @@
       </el-table-column>
     </el-table>
     <div class="acea-row row-right page">
-      <pagination v-if="total2"
+      <pagination
+        v-if="total2"
         :total="total2"
         v-model:page="formValidate.page"
         v-model:limit="formValidate.limit"
-        @pagination="getListService" />
+        @pagination="getListService"
+      />
     </div>
   </div>
 </template>
@@ -105,7 +114,6 @@ const fromList = {
   ],
 };
 const currentid = ref(0);
-const productRow = ref({});
 const loading2 = ref(false);
 const total2 = ref(0);
 
@@ -145,26 +153,21 @@ function userSearchs() {
   getListService();
 }
 function currentidRadio(row) {
-  self.currentid = row.uid;
-  productRow.value = row;
-  if (productRow.value.uid) {
-    if (route.query.fodder === 'image') {
-      /* eslint-disable */
-      let imageObject = {
-        image: productRow.value.avatar,
-        uid: productRow.value.uid,
-      };
-      form_create_helper.set('image', imageObject);
-      form_create_helper.close('image');
-    } else {
-      emit('imageObject', {
-        image: productRow.value.avatar,
-        uid: productRow.value.uid,
-      });
-    }
-  } else {
-    ElMessage.warning('请先选择商品');
+  if (!row.uid) return ElMessage.warning('请先选择用户');
+  const imageObject = { image: row.avatar, uid: row.uid };
+  if (route.query.fodder !== 'image') {
+    emit('imageObject', imageObject);
+    return;
   }
+  const helper = window.form_create_helper;
+  helper.set('image', imageObject);
+  if (route.query.scene === 'store_staff') {
+    helper.api.setValue({
+      staff_name: row.real_name?.trim() || row.nickname || '',
+      phone: row.phone || '',
+    });
+  }
+  helper.close('image');
 }
 
 onMounted(() => {

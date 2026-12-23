@@ -5,9 +5,8 @@
       <sidebar
         :active-menu="activeMenu"
         :collapsed="collapsed"
-        :unsaved="isDirty"
         @change="handleMenuChange"
-        @save="handleSidebarSave"
+        @back="handleMenuChange()"
         @toggle="collapsed = !collapsed"
       ></sidebar>
     </div>
@@ -41,9 +40,9 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, provide, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import Sidebar from './components/Sidebar.vue';
 import PageHeader from './components/Header.vue';
 import StyleConfig from './components/StyleConfig.vue';
@@ -62,7 +61,6 @@ const themeName = ref('请设置页面名称');
 const themeInfo = ref('');
 const activeMenu = ref('home'); // 默认选中商城首页
 const collapsed = ref(false);
-const isDirty = ref(false); // 是否有未保存的修改
 
 // 各编辑器组件实例（子组件通过 defineExpose 暴露 diy / preview / saveOnly 等）
 const styleConfig = ref(null);
@@ -81,10 +79,6 @@ const refMap = {
   detailEditor,
   userEditor,
 };
-
-provide('setDirty', (dirty) => {
-  isDirty.value = dirty;
-});
 
 watch(
   () => route.query.type,
@@ -120,10 +114,24 @@ function getThemeBaseInfo() {
     });
 }
 
-function handleMenuChange(menuKey) {
-  if (isDirty.value) {
-    isDirty.value = false;
+async function handleMenuChange(menuKey) {
+  const editor = refMap[getRefName()]?.value;
+  if (editor?.hasChanges()) {
+    const action = await ElMessageBox.confirm('确定离开此页面？系统可能不会保存您所做的更改。', '提示', {
+      confirmButtonText: '保存',
+      cancelButtonText: menuKey ? '不保存' : '退出',
+      type: 'warning',
+      distinguishCancelAndClose: true,
+      showClose: false,
+    }).catch((action) => action);
+    if (action === 'confirm') {
+      const saved = await editor.saveOnly({ confirmed: true });
+      if (!saved || editor.hasChanges()) return;
+    } else if (action !== 'cancel') {
+      return;
+    }
   }
+  if (!menuKey) return router.back();
   // 必须先更新 query.type，再切换 activeMenu 挂载编辑器。
   // diyIndex 在 setup 时读取 route.query.type；若先改 activeMenu，会带着旧 type 加载（详情/个人中心数据对调）。
   if (route.query.type !== menuKey) {
@@ -132,10 +140,6 @@ function handleMenuChange(menuKey) {
   } else {
     activeMenu.value = menuKey;
   }
-}
-
-function handleSidebarSave(key) {
-  onSave();
 }
 
 function handleUpdateInfo(data) {

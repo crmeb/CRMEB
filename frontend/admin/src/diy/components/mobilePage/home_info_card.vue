@@ -207,8 +207,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_info_card',
@@ -230,8 +230,6 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 const titleShow = computed(() => {
   return configObj.value?.isShow?.tabVal == 0;
 });
@@ -249,31 +247,8 @@ const titleAlign = computed(() => {
 });
 
 const configObj = ref(null);
-const pageData = ref({}); // watch(pageData) 引用，缺声明会在 setup 阶段抛 ReferenceError
 
-// Vue2 原代码 watch 的 pageData 未在 data 中声明（死监听），转换时移除
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    setConfig(mobildConfigStore.defaultArray[props.num]);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

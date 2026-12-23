@@ -468,7 +468,7 @@ class CenterProductDao extends BaseDao implements ProductQueryInterface
      * @param bool $expandChildren true=展开子分类（一级/品类券）；false=仅匹配自身（二级 sid）
      * @return void
      */
-    protected function applyCategoryFilter($query, $categoryId, bool $expandChildren = true): void
+    public function applyCategoryFilter($query, $categoryId, bool $expandChildren = true): void
     {
         $cateIds = toIntArray($categoryId);
         if (!$cateIds) {

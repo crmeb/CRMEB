@@ -1,1 +1,0 @@
-import{Bd as e,Fu as t,Lu as n}from"./common-CDcQgfK8.js";n();var r=t(`layout`,()=>{let t=e(!1);function n(e){t.value=e}return{menuCollapse:t,changeCol:n}},{persist:!0});export{r as t};

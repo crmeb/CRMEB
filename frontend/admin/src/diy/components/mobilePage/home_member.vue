@@ -703,8 +703,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref, computed, watch } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'home_member',
@@ -729,8 +729,6 @@ const props = defineProps({
 });
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
-
-const mobildConfigStore = useMobildConfigStore();
 
 const dataList = computed(() => {
   let list = [
@@ -828,7 +826,6 @@ const assetIconSize = ref(20);
 const assetTextColor = ref('');
 const assetTextSize = ref(12);
 
-const pageData = ref({});
 const styleConfig = ref(0);
 const userInfoConfig = ref(0);
 const memberStyleConfig = ref(0);
@@ -910,29 +907,6 @@ const ms4BgMode = ref(0);
 const ms4BackgroundImage = ref('');
 
 watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
   configObj,
   (nVal, oVal) => {
     if (!nVal) return;
@@ -950,12 +924,7 @@ watch(
   { deep: true },
 );
 
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function getNum(item) {
   if (!item.info || !item.info[1]) return 0;
@@ -999,7 +968,7 @@ function setConfig(data) {
   dataStyle.value = dataClone.dataStyle ? dataClone.dataStyle.tabVal : 0;
   memberList.value = dataClone.memberConfig ? dataClone.memberConfig.list : [];
   rightEntryList.value = dataClone.rightEntryConfig ? dataClone.rightEntryConfig.list : [];
-  cardBgColor.value = dataClone.cardBgColor ? dataClone.cardBgColor : [];
+  cardBgColor.value = dataClone.cardBgColor;
   let cardFillet = dataClone.cardBgRadius ? dataClone.cardBgRadius.type : 0;
   let cardFilletVal = dataClone.cardBgRadius ? dataClone.cardBgRadius.val : 0;
   let cardValList = dataClone.cardBgRadius && dataClone.cardBgRadius.valList ? dataClone.cardBgRadius.valList : [];

@@ -471,7 +471,7 @@ const videoPlaying = ref(false);
 
 const displayInfo = computed(() => {
   let price = props.priceData.price || "0.00";
-  let real_price = props.priceData.real_price || "0.00";
+  let real_price = props.priceData.real_price;
   let ot_price = props.priceData.ot_price || "0.00";
   // real_price 接口字段为 member_price，详情 storeInfo/SKU 为 vip_price，两端兼容
   let vip_price = props.priceData.vip_price || props.priceData.member_price || 0;
@@ -483,7 +483,7 @@ const displayInfo = computed(() => {
     let sku = props.skuList[selectedIndex.value];
     if (sku) {
       if (sku.price) price = sku.price;
-      if (sku.real_price) price = sku.real_price;
+      real_price = real_price ?? sku.real_price;
       if (sku.ot_price) ot_price = sku.ot_price;
       if (Number(sku.vip_price) > 0) vip_price = sku.vip_price;
       if (sku.stock || sku.stock === 0) stock = sku.stock;
@@ -496,7 +496,7 @@ const displayInfo = computed(() => {
     stock,
     fsales,
     unit_name,
-    real_price,
+    real_price: real_price ?? "—",
   };
 });
 const sliderImage = computed(() => {

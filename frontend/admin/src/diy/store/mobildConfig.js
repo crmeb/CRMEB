@@ -285,7 +285,7 @@ export const useMobildConfigStore = defineStore(
     // 已知组件列表默认数据 数组
     const defaultArray = ref({});
     const bottomMenu = ref(JSON.parse(JSON.stringify(defaultBottomMenu)));
-    const pageFooter = ref({
+    const createPageFooter = () => ({
       cname: '底部导航',
       name: 'pageFoot',
       setUp: {
@@ -439,8 +439,9 @@ export const useMobildConfigStore = defineStore(
       ],
     });
 
-    function FOOTER(data) {
-      pageFooter.value.menuList[2] = data.name;
+    const pageFooter = ref(createPageFooter());
+    function RESET_PAGE_FOOTER() {
+      pageFooter.value = createPageFooter();
     }
     function UPBOTTOMMENU(data) {
       bottomMenu.value = data;
@@ -510,14 +511,26 @@ export const useMobildConfigStore = defineStore(
         } else {
           defaultConf = data.element.defaultConfig;
         }
-        // 所有组件通用样式默认值统一：背景圆角 / 外边距 / 内边距 均为 10
         // 只作用于新增组件；历史页面走 ADDARRAY 直接落已存配置，取值不变
-        const commonStyleVal = 10;
+        const squareCorners = ['blankPage', 'guide'].includes(defaultConf.name);
+        const noMargin = ['blankPage', 'follow', 'guide'].includes(defaultConf.name);
+        const noPadding = [
+          'blankPage',
+          'follow',
+          'headerSerch',
+          'news',
+          'titles',
+          'userInfor',
+          'tabNav',
+          'pictureCube',
+          'signIn',
+          'richText',
+        ].includes(defaultConf.name);
         [
-          ['fillet', '背景圆角'],
-          ['marginConfig', '外边距'],
-          ['paddingConfig', '内边距'],
-        ].forEach(([key, title]) => {
+          ['fillet', '背景圆角', squareCorners ? 0 : 10],
+          ['marginConfig', '外边距', noMargin ? 0 : 10],
+          ['paddingConfig', '内边距', noPadding ? 0 : 10],
+        ].forEach(([key, title, val]) => {
           if (!defaultConf[key]) {
             defaultConf[key] = { title, min: 0 };
           }
@@ -527,8 +540,8 @@ export const useMobildConfigStore = defineStore(
           } else {
             item.isAll = false;
           }
-          item.val = commonStyleVal;
-          item.valList = [0, 0, 0, 0].map(() => ({ val: commonStyleVal }));
+          item.val = val;
+          item.valList = Array.from({ length: 4 }, () => ({ val }));
         });
         // 底部背景 / 兜底底色默认留空：未设置时透出页面底色，不再默认 #fff
         ['moduleColor', 'bottomBgColor'].forEach((key) => {
@@ -566,8 +579,6 @@ export const useMobildConfigStore = defineStore(
           }
         }
       }
-      let value = Object.assign({}, defaultArray.value);
-      defaultArray.value = value;
     }
     /**
      * @description 保存组件名称
@@ -694,7 +705,7 @@ export const useMobildConfigStore = defineStore(
       defaultArray,
       bottomMenu,
       pageFooter,
-      FOOTER,
+      RESET_PAGE_FOOTER,
       UPBOTTOMMENU,
       ADDARRAY,
       DELETEARRAY,

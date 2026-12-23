@@ -567,9 +567,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
-import { categoryList as categoryListApi } from '@diy/api';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 import { formatDate as formatDateUtil } from '@/utils/validate';
 
 defineOptions({
@@ -596,8 +595,6 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 // 默认初始化数据禁止修改
 
 const bgColorLeft = ref('');
@@ -620,55 +617,13 @@ const browseColor = ref('');
 const statisticColor = ref('');
 const bottomBgColor = ref('');
 const configObj = ref({});
-const pageData = ref({});
 const topConfig = ref(0);
 const bottomConfig = ref(0);
 const toneConfig = ref(0);
 const likeSuccessColor = ref('');
 const list = ref([]);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    const data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-    // categoryList()
-  });
-});
-
-function categoryList() {
-  categoryListApi().then((res) => {
-    pageData.value.selectConfig.list = res.data;
-    pageData.value.selectConfig.list.map((item) => {
-      item.id.toString();
-      // return item;
-    });
-    mobildConfigStore.UPDATEARR({ num: props.num, val: pageData.value });
-  });
-}
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;

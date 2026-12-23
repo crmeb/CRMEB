@@ -1853,8 +1853,9 @@ class CenterProductServices extends BaseService
             $storeCategoryServices = app()->make(StoreCategoryServices::class);
             $cateList = $storeCategoryServices->getCateArray(implode(',', array_unique($cateIds)));
             foreach ($list as &$item) {
-                $cateName = array_filter($cateList, function ($val) use ($item) {
-                    return $val['id'] == $item['cate_id'];
+                $productCateIds = toIntArray($item['cate_id']);
+                $cateName = array_filter($cateList, function ($val) use ($productCateIds) {
+                    return in_array((int)$val['id'], $productCateIds, true);
                 });
                 $item['cate_name'] = !empty($cateName) ? implode(',', array_column($cateName, 'cate_name')) : '';
             }
@@ -3809,22 +3810,15 @@ class CenterProductServices extends BaseService
         if (empty($attrInfo)) {
             return ['real_price' => 0, 'price' => 0, 'is_vip' => 0, 'product_is_vip' => $productIsVip, 'member_price' => 0, 'level_price' => 0, 'user_is_member' => $isMember, 'ot_price' => 0];
         }
-        $realPrice = $price = $attrInfo['price'];
-        $levelPrice = bcmul($attrInfo['price'], bcdiv($levelDiscount, 100, 2), 2);
+        $price = $attrInfo['price'];
+        $levelPrice = (float)$levelDiscount > 0
+            ? bcmul($price, bcdiv($levelDiscount, 100, 2), 2)
+            : $price;
         $memberPrice = $attrInfo['vip_price'] ?? 0;
         $otPrice = $attrInfo['ot_price'] ?? 0;
-        if ($levelDiscount && $isMember && $productIsVip) {
-            $realPrice = min($levelPrice, $memberPrice);
-            $isVip = $memberPrice < $levelPrice ? 1 : 0;
-        }
-        if ($levelDiscount && (!$isMember || !$productIsVip)) {
-            $realPrice = $levelPrice;
-            $isVip = 0;
-        }
-        if (!$levelDiscount && $isMember && $productIsVip) {
-            $realPrice = $memberPrice;
-            $isVip = 1;
-        }
+        // 与购物车一致，规格会员价为 0 表示未设置。
+        $isVip = (int)($isMember > 0 && $productIsVip && $memberPrice > 0 && $memberPrice < $levelPrice);
+        $realPrice = $isVip ? $memberPrice : $levelPrice;
         /** @var CenterProductServices $storeProductService */
         $storeProductService = app()->make(CenterProductServices::class);
         /** @var StoreCategoryServices $storeCategoryService */

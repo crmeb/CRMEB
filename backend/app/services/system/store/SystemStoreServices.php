@@ -138,15 +138,16 @@ class SystemStoreServices extends BaseService
     }
 
     /**
-     * 获取门店不分页
+     * 获取未删除的门店，核销员管理可包含隐藏门店
+     * @param bool $includeHidden
      * @return array
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\DbException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function getStore()
+    public function getStore(bool $includeHidden = false)
     {
-        return $this->dao->getStore(['type' => 0]);
+        return $this->dao->getStore($includeHidden ? ['is_del' => 0] : ['type' => 0]);
     }
 
     /**

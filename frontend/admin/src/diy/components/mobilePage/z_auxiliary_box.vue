@@ -90,16 +90,8 @@ export const getDefaultConfig = (num) => ({
   bgColor: {
     title: '组件背景',
     name: 'bgColor',
-    default: [
-      {
-        item: '#f5f5f5',
-      },
-    ],
-    color: [
-      {
-        item: '#f5f5f5',
-      },
-    ],
+    default: [{ item: '#ffffff' }],
+    color: [{ item: '#ffffff' }],
   },
   bottomBgColor: {
     title: '底部背景',
@@ -117,7 +109,7 @@ export const getDefaultConfig = (num) => ({
   },
   heightConfig: {
     title: '组件高度',
-    val: 10,
+    val: 30,
     min: 1,
   },
   paddingConfig: {
@@ -157,8 +149,8 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue';
-import { useMobildConfigStore } from '@diy/store/mobildConfig';
+import { ref } from 'vue';
+import { usePreviewConfig } from './usePreviewConfig';
 
 defineOptions({
   name: 'z_auxiliary_box',
@@ -182,49 +174,17 @@ const props = defineProps({
 // 实例级默认配置（timestamp 取当前实例 num）
 const defaultConfig = getDefaultConfig(props.num);
 
-const mobildConfigStore = useMobildConfigStore();
-
 // 默认初始化数据禁止修改
 
 const cSlider = ref('');
 const bgColor = ref('');
 const confObj = ref({});
-const pageData = ref({});
 const configObj = ref(null);
 const fillet = ref(0);
 const filletVal = ref(0);
 const valList = ref([]);
 
-watch(
-  pageData,
-  (nVal, oVal) => {
-    setConfig(nVal);
-  },
-  { deep: true },
-);
-watch(
-  () => props.num,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[nVal];
-    setConfig(data);
-  },
-  { deep: true },
-);
-watch(
-  () => mobildConfigStore.defaultArray,
-  (nVal, oVal) => {
-    let data = mobildConfigStore.defaultArray[props.num];
-    setConfig(data);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  nextTick(() => {
-    pageData.value = mobildConfigStore.defaultArray[props.num];
-    setConfig(pageData.value);
-  });
-});
+usePreviewConfig(props, setConfig);
 
 function setConfig(data) {
   if (!data) return;
@@ -248,7 +208,6 @@ function setConfig(data) {
   width: -webkit-fill-available;
 }
 .box {
-  height: 20px;
-  background: #f5f5f5;
+  background: var(--prev-bg-white);
 }
 </style>
