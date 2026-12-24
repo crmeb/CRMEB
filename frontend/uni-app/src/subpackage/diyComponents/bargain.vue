@@ -66,7 +66,7 @@
                 v-if="checkboxInfo.includes(1)"
               >
                 <text class="iconfont icon-ic_fire fs-20"></text>
-                <text class="fs-24 fw-500 pl-4" :style="[braginSuccess]"
+                <text class="fs-24 fw-500 pl-4"
                   >{{ item.people }}{{ $t(`人正在参与`) }}</text
                 >
               </view>
@@ -224,7 +224,7 @@
           <text
             class="badge fs-20 mb-14"
             v-if="checkboxInfo.includes(1)"
-            :style="[braginSuccess]"
+            :style="[joinBadgeStyle]"
             >{{ item.people }}{{ $t(`人正在参与`) }}</text
           >
           <view>
@@ -253,6 +253,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
+import { getActivityTitleImage } from "./activityHeader.js";
 import { openBargainSubscribe } from "@/utils/subscribeMessage.js";
 import { getBargainList as getBargainListApi } from "@/api/activity.js";
 import { LIMIT } from "@/config/app";
@@ -366,7 +367,7 @@ const headerStyle = computed(() => {
     headerBgColor && headerBgColor[1] ? headerBgColor[1].item : "#F96E29";
   return {
     backgroundImage: styleConfig.value
-      ? "url(" + imgBgUrl + ")"
+      ? `url("${imgBgUrl}")`
       : `linear-gradient(90deg,${color1} 0%,${color2} 100%)`,
     borderRadius,
   };
@@ -391,15 +392,7 @@ const titleTxtConfig = computed(() => {
   return props.dataConfig.titleTxtConfig.value;
 });
 /*标题图片*/
-const titleImg = computed(() => {
-  return styleConfig.value ? titleUrl.value : titleColorUrl.value;
-});
-const titleColorUrl = computed(() => {
-  return props.dataConfig.imgColorConfig.url;
-});
-const titleUrl = computed(() => {
-  return props.dataConfig.imgConfig.url;
-});
+const titleImg = computed(() => getActivityTitleImage(props.dataConfig, "bargain"));
 /*标题提示文字*/
 const tipsColor = computed(() => {
   return {
@@ -456,10 +449,20 @@ const checkboxInfo = computed(() => {
 });
 /* 参与人数颜色 */
 const joinColor = computed(() => {
+  const { toneConfig, joinNumColor, joinNumColor2 } = props.dataConfig;
+  const textColor = styleConfig.value || !joinNumColor2 ? joinNumColor : joinNumColor2;
   return {
-    color: props.dataConfig.toneConfig.tabVal
-      ? props.dataConfig.joinNumColor.color[0].item
-      : "var(--view-theme)",
+    color: toneConfig.tabVal ? textColor.color[0].item : "var(--view-theme)",
+  };
+});
+/* 横向滑动布局的参与人数标签 */
+const joinBadgeStyle = computed(() => {
+  const { toneConfig, joinNumColor, joinBgColor } = props.dataConfig;
+  if (!toneConfig.tabVal) return {};
+  const [left, right] = joinBgColor.color;
+  return {
+    color: joinNumColor.color[0].item,
+    background: `linear-gradient(90deg, ${left.item} 0%, ${right.item} 100%)`,
   };
 });
 /* 价格颜色 */
@@ -485,18 +488,6 @@ const btnBgColor = computed(() => {
       : "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)",
     color: props.dataConfig.goodsBntTxtColor.color[0].item,
   };
-});
-/*砍价成功*/
-const braginSuccess = computed(() => {
-  let styleObject = {};
-  if (props.dataConfig.toneConfig.tabVal) {
-    styleObject["color"] = props.dataConfig.joinNumColor.color[0].item;
-    styleObject["background"] = `linear-gradient(90deg,${props.dataConfig.joinBgColor.color[0].item} 0%,${props.dataConfig.joinBgColor.color[1].item} 100%)`;
-  } else {
-    styleObject["color"] = "var(--view-theme)";
-    styleObject["background"] = "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)";
-  }
-  return styleObject;
 });
 /*商品数量*/
 const numberConfig = computed(() => {
@@ -549,6 +540,7 @@ function bargDetail(item) {
 .badge {
   padding: 0 10rpx;
   height: 26rpx;
+  color: #fff;
   background: linear-gradient(
     270deg,
     var(--view-theme) 0%,

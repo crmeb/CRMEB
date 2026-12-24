@@ -229,29 +229,20 @@ export function preserveCustomTextBackgrounds(container) {
 }
 
 /**
- * 临时去掉「各停点同色」退化渐变背景图，规避 html2canvas 盖字问题。
- * @returns {() => void} 恢复函数
+ * 仅用于 html2canvas 的 DOM 副本。把单层同色渐变转为等效底色，
+ * 保留卡片背景，同时避免渐变绘制在文字上方。图片和多层背景不处理。
  */
 export function flattenMonochromeGradients(container) {
-  const colorRe = /(rgba?\([^)]+\)|#[0-9a-fA-F]{3,8})/g;
-  const restores = [];
-  const els = [container].concat(Array.from(container.querySelectorAll('*')));
-  els.forEach((el) => {
-    let bg;
-    try {
-      bg = window.getComputedStyle(el).backgroundImage;
-    } catch (e) {
-      return;
-    }
-    if (!bg || bg === 'none' || bg.indexOf('gradient') === -1) return;
-    const stops = bg.match(colorRe);
-    if (!stops || !stops.every((c) => c.toLowerCase() === stops[0].toLowerCase())) return;
-    if (stops[0].replace(/\s/g, '').toLowerCase() === 'rgba(0,0,0,0)') return;
-    const prevImage = el.style.backgroundImage;
+  const view = container.ownerDocument.defaultView;
+  for (const el of [container, ...container.querySelectorAll('*')]) {
+    const style = view.getComputedStyle(el);
+    const image = style.backgroundImage;
+    if (!/^linear-gradient\((?:[^()]|rgba?\([^)]+\))*\)$/.test(image)) continue;
+    const stops = image.match(/rgba?\([^)]+\)/g);
+    if (!stops || stops.length < 2 || !stops.every((color) => color === stops[0])) continue;
+    // 半透明渐变叠加已有底色时，直接替换会改变混合结果。
+    if (stops[0].startsWith('rgba(') && style.backgroundColor !== 'rgba(0, 0, 0, 0)') continue;
     el.style.backgroundImage = 'none';
-    restores.push(() => {
-      el.style.backgroundImage = prevImage;
-    });
-  });
-  return () => restores.forEach((fn) => fn());
+    el.style.backgroundColor = stops[0];
+  }
 }

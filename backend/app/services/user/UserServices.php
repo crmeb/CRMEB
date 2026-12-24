@@ -27,6 +27,7 @@ use app\services\system\SystemUserLevelServices;
 use app\services\system\UserPhoneMaskServices;
 use app\services\user\member\MemberCardServices;
 use crmeb\exceptions\AdminException;
+use crmeb\plugin\ModuleStateChecker;
 use crmeb\exceptions\ApiException;
 use crmeb\utils\FormBuilder as Form;
 use crmeb\utils\FormBuilder;
@@ -1447,7 +1448,10 @@ class UserServices extends BaseService
                 $user['vip_name'] = $userLevel['name'] ?? '';
             }
         }
-        $user['recharge_switch'] = (int)sys_config('recharge_switch');//充值开关
+        $user['recharge_switch'] = (int)sys_config('recharge_switch');//小程序充值开关
+        // 充值入口：功能开关打开，且充值插件已安装并启用
+        $user['recharge_func_status'] = ((int)sys_config('recharge_func_status', 0) === 1
+            && in_array('user_recharge', ModuleStateChecker::activeKeys(), true)) ? 1 : 0;
         $user['adminid'] = (bool)(event('KefuConfigQuery', ['uid' => $uid, 'customer' => 1])[0] ?? false);
         if ($user['phone'] && $user['user_type'] != 'h5') {
             $user['switchUserInfo'][] = $userInfo;

@@ -1,1 +1,0 @@
-import{ad as e}from"./index-DL6Lev69.js";import{r as o}from"./routes.BHJcbMR_.js";function t(t){const{latitude:n,longitude:a,name:r,address:s}=t,d=Object.entries({latitude:n,longitude:a,name:r,address:s}).map(([e,o])=>e+"="+encodeURIComponent(o??"")).join("&");return e({url:o.mapLocation+"?"+d})}export{t as o};

@@ -47,3 +47,9 @@
 #docker
 /docker/mysql/data/*
 /docker/mysql/log/*
+# 移动端安装依赖时从公开模板生成本地配置
+/frontend/uni-app/src/manifest.json
+# AI 助手随模块发布的内置规则和技能
+!/backend/modules/aiagent/.crmeb/
+!/backend/modules/aiagent/.crmeb/**
+.DS_Store

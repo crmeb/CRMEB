@@ -1,0 +1,1 @@
+"use strict";const i=require("../../config/app.js");exports.getActivityTitleImage=function(t,s){var e;const n=t.styleConfig.tabVal,g=null==(e=n?t.imgConfig:t.imgColorConfig)?void 0:e.url,o=`${s}${n?"02":"01"}.png`;return g&&g!==`/admin/src/assets/images/${o}`?g:`${i.HTTP_REQUEST_URL}/statics/images/${o}`};

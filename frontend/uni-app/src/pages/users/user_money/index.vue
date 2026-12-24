@@ -10,12 +10,12 @@
 								<view class='money'>{{userInfo.now_money || 0}}</view>
 							</view>
 							<!-- #ifdef APP-PLUS || H5 -->
-							<navigator :render-link="false" url="/pages/users/user_payment/index" hover-class="none" class='recharge'>
+							<navigator v-if="recharge_func_status" :render-link="false" url="/pages/users/user_payment/index" hover-class="none" class='recharge'>
 								{{$t(`充值`)}}
 							</navigator>
 							<!-- #endif -->
 							<!-- #ifdef MP -->
-							<view v-if="recharge_switch" @click="openSubscribe('/pages/users/user_payment/index')"
+							<view v-if="recharge_func_status && recharge_switch" @click="openSubscribe('/pages/users/user_payment/index')"
 								class='recharge'>{{$t(`充值`)}}</view>
 							<!-- #endif -->
 						</view>
@@ -165,6 +165,7 @@ const userInfo = ref({});
 const hostProduct = ref([]);
 const isClose = ref(false);
 const recharge_switch = ref(0);
+const recharge_func_status = ref(0);
 const activity = ref({});
 const isAuto = ref(false); //没有授权的不会自动授权
 const isShowAuth = ref(false); //是否隐藏授权
@@ -232,6 +233,7 @@ function getUserInfo() {
 	getUserInfoApi().then(res => {
 		userInfo.value = res.data;
 		recharge_switch.value = res.data.recharge_switch;
+		recharge_func_status.value = res.data.recharge_func_status;
 	});
 }
 /**

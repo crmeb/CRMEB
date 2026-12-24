@@ -36,13 +36,26 @@
         <user-editor ref="userEditor" v-else-if="activeMenu === 'user'"></user-editor>
       </div>
     </div>
+
+    <el-dialog v-model="leaveVisible" title="提示" width="420px" :show-close="false">
+      <div class="leave-message">
+        <el-icon class="mr10" color="var(--prev-color-warning)" :size="22"><WarningFilled /></el-icon>
+        确定离开此页面？系统可能不会保存您所做的更改。
+      </div>
+      <template #footer>
+        <el-button @click="leaveVisible = false">取消</el-button>
+        <el-button @click="confirmLeave(false)">{{ pendingMenuKey ? '不保存' : '退出' }}</el-button>
+        <el-button v-db-click type="primary" @click="confirmLeave(true)">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
+import { WarningFilled } from '@element-plus/icons-vue';
 import Sidebar from './components/Sidebar.vue';
 import PageHeader from './components/Header.vue';
 import StyleConfig from './components/StyleConfig.vue';
@@ -114,23 +127,30 @@ function getThemeBaseInfo() {
     });
 }
 
-async function handleMenuChange(menuKey) {
-  const editor = refMap[getRefName()]?.value;
-  if (editor?.hasChanges()) {
-    const action = await ElMessageBox.confirm('确定离开此页面？系统可能不会保存您所做的更改。', '提示', {
-      confirmButtonText: '保存',
-      cancelButtonText: menuKey ? '不保存' : '退出',
-      type: 'warning',
-      distinguishCancelAndClose: true,
-      showClose: false,
-    }).catch((action) => action);
-    if (action === 'confirm') {
-      const saved = await editor.saveOnly({ confirmed: true });
-      if (!saved || editor.hasChanges()) return;
-    } else if (action !== 'cancel') {
-      return;
-    }
+const leaveVisible = ref(false);
+const pendingMenuKey = ref();
+
+function handleMenuChange(menuKey) {
+  if (refMap[getRefName()]?.value?.hasChanges()) {
+    pendingMenuKey.value = menuKey;
+    leaveVisible.value = true;
+    return;
   }
+  navigateToMenu(menuKey);
+}
+
+async function confirmLeave(save) {
+  const menuKey = pendingMenuKey.value;
+  leaveVisible.value = false;
+  if (save) {
+    const editor = refMap[getRefName()].value;
+    const saved = await editor.saveOnly({ confirmed: true });
+    if (!saved || editor.hasChanges()) return;
+  }
+  navigateToMenu(menuKey);
+}
+
+function navigateToMenu(menuKey) {
   if (!menuKey) return router.back();
   // 必须先更新 query.type，再切换 activeMenu 挂载编辑器。
   // diyIndex 在 setup 时读取 route.query.type；若先改 activeMenu，会带着旧 type 加载（详情/个人中心数据对调）。
@@ -221,6 +241,10 @@ function onSaveTemplate() {
 .el-main {
   padding: 0;
 }
+.leave-message {
+  display: flex;
+  align-items: center;
+}
 </style>
 <style lang="scss" scoped>
 .edit-theme-layout {
@@ -253,5 +277,9 @@ function onSaveTemplate() {
       background: #fff;
     }
   }
+}
+.leave-message {
+  display: flex;
+  align-items: center;
 }
 </style>

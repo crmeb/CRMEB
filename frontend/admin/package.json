@@ -46,6 +46,7 @@
     "pinia-plugin-persistedstate": "^3.2.3",
     "qiniu-js": "^2.5.5",
     "screenfull": "^5.2.0",
+    "snabbdom": "^3.6.4",
     "sortablejs": "^1.15.6",
     "swiper": "^11.2.0",
     "v-viewer": "^3.0.13",

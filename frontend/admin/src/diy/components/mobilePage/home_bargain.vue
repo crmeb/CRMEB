@@ -1,31 +1,12 @@
 <template>
   <common_wrapper v-if="configObj" :config="configObj">
     <div class="seckill-box">
-      <div
-        class="hd"
-        :style="
-          styleConfig
-            ? 'backgroundImage:url(' + imgBgUrl + ')'
-            : `background:linear-gradient(90deg,${headerBgColorLeft} 0%,${headerBgColorRight} 100%)`
-        "
-      >
+      <div class="hd" :style="header.style">
         <div class="left acea-row row-middle">
-          <div
-            class="text"
-            v-if="titleConfig"
-            :style="
-              (titleTabVal == 2 ? 'fontStyle:' : 'fontWeight:') +
-              titleText +
-              ';color:' +
-              titleColor +
-              ';fontSize:' +
-              titleNumber +
-              'px;'
-            "
-          >
+          <div class="text" v-if="titleConfig" :style="header.titleStyle">
             {{ titleTxtConfig }}
           </div>
-          <img v-else :src="styleConfig ? imgUrl : imgColorUrl" alt="" />
+          <img v-else :src="header.titleImage" alt="" />
           <div
             class="line"
             :style="{
@@ -316,6 +297,8 @@
 </template>
 
 <script>
+import { getActivityHeader, imageBaseUrl, restoreActivityTitleImages } from './activityHeader';
+
 // 模块级具名导出：DIY 编辑器新增组件时经聚合层取默认配置工厂
 // （原 Vue2 时代通过组件选项 data().defaultConfig 暴露；timestamp 依赖实例 props，故为工厂函数）
 export const getDefaultConfig = (num) => ({
@@ -428,7 +411,7 @@ export const getDefaultConfig = (num) => ({
   },
   imgBgConfig: {
     info: '建议：710px * 96px',
-    url: Setting.apiBaseURL.replace(/adminapi/, '') + 'statics/images/bargainBg.png',
+    url: imageBaseUrl + 'bargainBg.png',
     type: 'code',
     delType: 1,
     name: '背景图片',
@@ -447,14 +430,14 @@ export const getDefaultConfig = (num) => ({
   },
   imgConfig: {
     info: '建议：154px * 32px',
-    url: __asset_bargain02_0,
+    url: imageBaseUrl + 'bargain02.png',
     type: 'code',
     delType: 1,
     name: '标题图片',
   },
   imgColorConfig: {
     info: '建议：154px * 32px',
-    url: __asset_bargain01_1,
+    url: imageBaseUrl + 'bargain01.png',
     type: 'code',
     delType: 1,
     name: '标题图片',
@@ -947,9 +930,6 @@ export const getDefaultConfig = (num) => ({
 <script setup>
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
-import __asset_bargain02_0 from '@/assets/images/bargain02.png';
-import __asset_bargain01_1 from '@/assets/images/bargain01.png';
-import Setting from '@/setting';
 
 defineOptions({
   name: 'home_bargain',
@@ -980,8 +960,7 @@ const defaultConfig = getDefaultConfig(props.num);
 const configObj = ref(null);
 // 默认初始化数据禁止修改
 
-const imgUrl = ref('');
-const imgBgUrl = ref('');
+const header = ref({});
 const tipsColor = ref('');
 const tipsColor2 = ref('');
 const dividerColor = ref('');
@@ -991,9 +970,6 @@ const headerBntColor = ref('');
 const headerBntColor2 = ref('');
 const bntNumber = ref(0);
 const styleConfig = ref(0);
-const headerBgColorLeft = ref('');
-const headerBgColorRight = ref('');
-const imgColorUrl = ref('');
 const titleConfig = ref(0);
 const titleTxtConfig = ref('');
 // bottomBgColor: '',
@@ -1005,8 +981,6 @@ const titleTxtConfig = ref('');
 //   val: 0,
 //   valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
 // },
-const titleText = ref('');
-const titleTabVal = ref(0);
 const checkboxInfo = ref([]);
 const imgRadius = ref(0);
 const goodsName = ref('');
@@ -1019,8 +993,6 @@ const goodStyleConfig = ref(0);
 const goodsBntTxtColor = ref('');
 const bargainConfig = ref(0);
 const numberConfig = ref(1);
-const titleColor = ref('');
-const titleNumber = ref(0);
 const joinNumColor = ref('');
 const joinNumColor2 = ref('');
 const bargainPriceColor = ref('');
@@ -1060,9 +1032,8 @@ function setConfig(data) {
   let bgColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
   if (data.mbConfig || data.marginConfig) {
-    imgUrl.value = data.imgConfig.url;
-    imgBgUrl.value = data.imgBgConfig.url;
-    imgColorUrl.value = data.imgColorConfig.url;
+    restoreActivityTitleImages(data, defaultConfig);
+    header.value = getActivityHeader(data);
     tipsColor.value = data.tipsColor.color[0].item;
     tipsColor2.value = data.tipsColor2.color[0].item;
     dividerColor.value = data.dividerColor.color[0].item;
@@ -1072,16 +1043,9 @@ function setConfig(data) {
     headerBntColor2.value = data.headerBntColor2.color[0].item;
     bntNumber.value = data.bntNumber.val;
     styleConfig.value = data.styleConfig.tabVal;
-    headerBgColorLeft.value =
-      data.headerBgColor && data.headerBgColor.color[0] ? data.headerBgColor.color[0].item : '#F62C2C';
-    headerBgColorRight.value =
-      data.headerBgColor && data.headerBgColor.color[1] ? data.headerBgColor.color[1].item : '#F96E29';
     titleConfig.value = data.titleConfig.tabVal;
     titleTxtConfig.value = data.titleTxtConfig.value;
 
-    let tabVal = data.titleText.tabVal;
-    titleTabVal.value = tabVal;
-    titleText.value = data.titleText.tabList[tabVal].style;
     checkboxInfo.value = data.checkboxInfo.type;
     let filletImg = data.filletImg.type;
     let filletValImg = data.filletImg.val;
@@ -1100,8 +1064,6 @@ function setConfig(data) {
     goodsBntTxtColor.value = data.goodsBntTxtColor.color[0].item;
     bargainConfig.value = data.bargainConfig.tabVal;
     numberConfig.value = data.numberConfig.val;
-    titleColor.value = data.titleColor.color[0].item;
-    titleNumber.value = data.titleNumber.val;
     joinNumColor.value = data.styleConfig.tabVal ? data.joinNumColor.color[0].item : data.joinNumColor2.color[0].item;
     joinNumColor2.value = data.joinNumColor.color[0].item;
     bargainPriceColor.value = data.bargainPriceColor.color[0].item;

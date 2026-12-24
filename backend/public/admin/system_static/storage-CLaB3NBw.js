@@ -1,0 +1,1 @@
+import{Pd as e,ld as t,qu as n}from"./common-DwhKJKUF.js";import r from"./uploadDriver-BGX4MoOW.js";n();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(n){return(n,i)=>(e(),t(r))}});export{i as default};

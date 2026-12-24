@@ -331,6 +331,7 @@ export default {
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
+import { getActivityTitleImage } from "./activityHeader.js";
 import countDown from "@/components/countDown";
 import { getSeckillIndexTime as getSeckillIndexTimeApi, getSeckillList } from "@/api/activity.js";
 import { LIMIT } from "@/config/app";
@@ -476,7 +477,7 @@ const headerStyle = computed(() => {
   }
   return {
     backgroundImage: styleConfig.value
-      ? "url(" + imgBgUrl + ")"
+      ? `url("${imgBgUrl}")`
       : `linear-gradient(90deg,${props.dataConfig.headerBgColor.color[0].item} 0%,${props.dataConfig.headerBgColor.color[1].item} 100%)`,
     borderRadius,
   };
@@ -490,15 +491,7 @@ const titleTxtConfig = computed(() => {
   return props.dataConfig.titleTxtConfig.value;
 });
 /*标题图片*/
-const titleImg = computed(() => {
-  return styleConfig.value ? titleUrl.value : titleColorUrl.value;
-});
-const titleColorUrl = computed(() => {
-  return props.dataConfig.imgColorConfig.url;
-});
-const titleUrl = computed(() => {
-  return props.dataConfig.imgConfig.url;
-});
+const titleImg = computed(() => getActivityTitleImage(props.dataConfig, "seckill"));
 /*标题提示文字*/
 const tipsColor = computed(() => {
   return {

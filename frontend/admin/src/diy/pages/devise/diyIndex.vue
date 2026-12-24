@@ -378,6 +378,9 @@ function exportView() {
 function importView() {}
 // 保存为封面 - 截取长图并上传
 function saveCover() {
+  if (!mConfig.value.length) return ElMessage.warning('请先配置DIY数据');
+  if (!Number(pageId.value)) return ElMessage.warning('请先保存DIY数据');
+
   // 保存当前选中的组件索引
   const previousActiveIndex = activeIndex.value;
   ElMessage.info('正在生成封面图片，请稍候...');
@@ -409,13 +412,7 @@ function saveCover() {
 
       const restoreTextBackgrounds = preserveCustomTextBackgrounds(container);
 
-      // html2canvas 存在绘制顺序缺陷：组件卡片上「各停点同色」的退化渐变背景
-      // （如 linear-gradient(#fff,#fff)）会被画在后代文字之后，封面中导航组
-      // （宫格展示）等组件的文字因此被白色背景盖住而"消失"。
-      // 截图前临时移除这类背景图，截图完成后恢复；多色渐变属于正常样式，不受影响。
-      const restoreGradients = flattenMonochromeGradients(container);
       restoreScreenshotStyles = () => {
-        restoreGradients();
         restoreTextBackgrounds();
         restoreColors();
         restoreImages();
@@ -424,6 +421,7 @@ function saveCover() {
 
       // 使用 html2canvas 截取长图
       const canvas = await html2canvas(container, {
+        onclone: (_, clonedContainer) => flattenMonochromeGradients(clonedContainer),
         useCORS: true,
         allowTaint: true, // 已手动转为 base64，可放开 allowTaint
         logging: false,
@@ -461,17 +459,14 @@ function saveCover() {
             // type=1：只上传文件，不写入素材管理表（须走 query，POST 字段不会绑定到控制器 $type）
             const res = await fileUpload(formData, { type: 1 });
             if (res.status === 200) {
-              ElMessage.success('封面保存成功！');
-              // 这里可以根据需要将图片URL保存到页面配置中
+              await saveThemeImage(pageId.value, { image: res.data.src, type: pageType.value });
               coverUrl.value = res.data.src;
-              if (!mConfig.value.length) return ElMessage.warning('请先配置DIY数据');
-              if (!pageId.value) return ElMessage.warning('请先保存DIY数据');
-              saveThemeImage(pageId.value, { image: coverUrl.value, type: pageType.value });
+              ElMessage.success('封面保存成功！');
             } else {
               ElMessage.error(res.msg || '封面保存失败');
             }
           } catch (err) {
-            ElMessage.error(err.msg || '上传失败，请重试');
+            ElMessage.error(err.msg || '封面保存失败，请重试');
           } finally {
             // 恢复选中状态
             activeIndex.value = previousActiveIndex;

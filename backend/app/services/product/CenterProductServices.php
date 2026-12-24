@@ -3829,10 +3829,15 @@ class CenterProductServices extends BaseService
         $cateId = array_diff($cateId, [0]);
         $list = app()->make(StoreCouponIssueServices::class)->getPcIssueCouponList($uid, $cateId, $id);
         usort($list, function ($a, $b) {
-            return $b['coupon_price'] - $a['coupon_price'];
+            return bccomp((string)$b['coupon_price'], (string)$a['coupon_price'], 2);
         });
         $time = time();
         foreach ($list as $item) {
+            // 详情页按单件试算，超过单价的券留给多件订单，继续匹配下一张券。
+            if (bccomp((string)$realPrice, (string)$item['use_min_price'], 2) < 0
+                || bccomp((string)$item['coupon_price'], (string)$realPrice, 2) > 0) {
+                continue;
+            }
             // 优惠券不在使用时间范围内
             if ($item['start_use_time'] != 0 && ($item['start_use_time'] > $time || $item['end_use_time'] < $time)) {
                 continue;
@@ -3848,12 +3853,8 @@ class CenterProductServices extends BaseService
                     continue;
                 }
             }
-            // 满足优惠券使用门槛
-            if ($realPrice >= $item['use_min_price']) {
-                $realPrice = bcsub($realPrice, $item['coupon_price'], 2);
-                if ($realPrice < 0) $realPrice = 0;
-                break;
-            }
+            $realPrice = bcsub((string)$realPrice, (string)$item['coupon_price'], 2);
+            break;
         }
         return ['real_price' => $realPrice, 'price' => $price, 'is_vip' => $isVip, 'product_is_vip' => $productIsVip, 'member_price' => $memberPrice, 'level_price' => $levelPrice, 'user_is_member' => $isMember, 'ot_price' => $otPrice];
     }

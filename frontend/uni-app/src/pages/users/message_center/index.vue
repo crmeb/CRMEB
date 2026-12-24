@@ -102,9 +102,6 @@ const finished = ref(false);
 const tabsList = [{
 	key: 0,
 	name: '站内消息'
-}, {
-	key: 1,
-	name: '客服消息'
 }];
 const startData = ref({
 	clientX: 0,

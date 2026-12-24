@@ -19,6 +19,8 @@ CRMEB 开源版 v8 的 Uni-App 前端项目，基于 **uni-app（Vue 3 + `<scrip
 
 ## 快速开始
 
+首次安装依赖时会从 `src/manifest.example.json` 生成 `src/manifest.json`，已有配置会保留。若禁用了 npm 安装脚本，请执行 `node scripts/initManifest.mjs`。发布小程序或 App 前请填写自己的应用标识及平台配置。
+
 ```bash
 # 0. 先启动后端（仓库根）：./run.sh install 或 ./run.sh start
 npm ci                 # 使用镜像加速可追加 --registry=https://registry.npmmirror.com

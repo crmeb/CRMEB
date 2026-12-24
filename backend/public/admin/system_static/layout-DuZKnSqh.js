@@ -1,0 +1,1 @@
+import{Gu as e,Xd as t,qu as n}from"./common-DwhKJKUF.js";n();var r=e(`layout`,()=>{let e=t(!1);function n(t){e.value=t}return{menuCollapse:e,changeCol:n}},{persist:!0});export{r as t};

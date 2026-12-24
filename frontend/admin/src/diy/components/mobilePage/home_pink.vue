@@ -1,33 +1,12 @@
 <template>
   <common_wrapper :config="configObj">
     <div class="seckill-box">
-      <div
-        class="hd"
-        :style="
-          (styleConfig
-            ? 'backgroundImage:url(' + imgBgUrl + ')'
-            : `background:linear-gradient(90deg,${headerBgColorLeft} 0%,${headerBgColorRight} 100%)`) +
-          ';borderRadius:' +
-          bgRadius
-        "
-      >
+      <div class="hd" :style="header.style">
         <div class="left acea-row row-middle">
-          <div
-            class="text"
-            v-if="titleConfig"
-            :style="
-              (titleTabVal == 2 ? 'fontStyle:' : 'fontWeight:') +
-              titleText +
-              ';color:' +
-              titleColor +
-              ';fontSize:' +
-              titleNumber +
-              'px;'
-            "
-          >
+          <div class="text" v-if="titleConfig" :style="header.titleStyle">
             {{ titleTxtConfig }}
           </div>
-          <img v-else :src="styleConfig ? imgUrl : imgColorUrl" alt="" />
+          <img v-else :src="header.titleImage" alt="" />
           <div
             class="line"
             :style="{
@@ -349,6 +328,8 @@
 </template>
 
 <script>
+import { getActivityHeader, imageBaseUrl, restoreActivityTitleImages } from './activityHeader';
+
 // 模块级具名导出：DIY 编辑器新增组件时经聚合层取默认配置工厂
 // （原 Vue2 时代通过组件选项 data().defaultConfig 暴露；timestamp 依赖实例 props，故为工厂函数）
 export const getDefaultConfig = (num) => ({
@@ -441,7 +422,7 @@ export const getDefaultConfig = (num) => ({
   },
   imgBgConfig: {
     info: '建议：710px * 96px',
-    url: Setting.apiBaseURL.replace(/adminapi/, '') + 'statics/images/pinkBg.png',
+    url: imageBaseUrl + 'pinkBg.png',
     type: 'code',
     delType: 1,
     name: '背景图片',
@@ -461,7 +442,7 @@ export const getDefaultConfig = (num) => ({
   },
   imgConfig: {
     info: '建议：154px * 32px',
-    url: __asset_pink02_0,
+    url: imageBaseUrl + 'pink02.png',
     type: 'code',
     delType: 1,
     name: '标题图片',
@@ -469,7 +450,7 @@ export const getDefaultConfig = (num) => ({
   },
   imgColorConfig: {
     info: '建议：154px * 32px',
-    url: __asset_pink01_1,
+    url: imageBaseUrl + 'pink01.png',
     type: 'code',
     delType: 1,
     name: '标题图片',
@@ -922,9 +903,6 @@ export const getDefaultConfig = (num) => ({
 <script setup>
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
-import __asset_pink02_0 from '@/assets/images/pink02.png';
-import __asset_pink01_1 from '@/assets/images/pink01.png';
-import Setting from '@/setting';
 
 defineOptions({
   name: 'home_pink',
@@ -954,8 +932,7 @@ const defaultConfig = getDefaultConfig(props.num);
 
 // 默认初始化数据禁止修改
 
-const imgUrl = ref('');
-const imgBgUrl = ref('');
+const header = ref({});
 const tipsColor = ref('');
 const tipsColor2 = ref('');
 const dividerColor = ref('');
@@ -964,18 +941,12 @@ const headerBntColor = ref('');
 const headerBntColor2 = ref('');
 const bntNumber = ref(0);
 const styleConfig = ref(0);
-const headerBgColorLeft = ref('');
-const headerBgColorRight = ref('');
-const imgColorUrl = ref('');
 const titleConfig = ref(0);
 const titleTxtConfig = ref('');
 const configObj = ref(null);
 const bgColor = ref('');
-const titleText = ref('');
-const titleTabVal = ref(0);
 const checkboxInfo = ref([]);
 const imgRadius = ref(0);
-const bgRadius = ref(0);
 const bgRadius2 = ref(0);
 const goodsName = ref('');
 const goodsNameColor = ref('');
@@ -987,8 +958,6 @@ const goodStyleConfig = ref(0);
 const goodsBntTxtColor = ref('');
 const pinkConfig = ref(0);
 const numberConfig = ref(1);
-const titleColor = ref('');
-const titleNumber = ref(0);
 const labelColor = ref('');
 const pinkPriceColor = ref('');
 const themeColor = ref('');
@@ -1003,9 +972,8 @@ function setConfig(data) {
       data[key] = JSON.parse(JSON.stringify(defaultConfig[key]));
     }
   }
-  imgUrl.value = data.imgConfig.url;
-  imgBgUrl.value = data.imgBgConfig.url;
-  imgColorUrl.value = data.imgColorConfig.url;
+  restoreActivityTitleImages(data, defaultConfig);
+  header.value = getActivityHeader(data);
   tipsColor.value = data.tipsColor.color[0].item;
   tipsColor2.value = data.tipsColor2.color[0].item;
   dividerColor.value = data.dividerColor.color[0].item;
@@ -1014,8 +982,6 @@ function setConfig(data) {
   headerBntColor2.value = data.headerBntColor2.color[0].item;
   bntNumber.value = data.bntNumber.val;
   styleConfig.value = data.styleConfig.tabVal;
-  headerBgColorLeft.value = data.headerBgColor.color[0].item;
-  headerBgColorRight.value = data.headerBgColor.color[1].item;
   titleConfig.value = data.titleConfig.tabVal;
   titleTxtConfig.value = data.titleTxtConfig.value;
   // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
@@ -1023,9 +989,6 @@ function setConfig(data) {
   let bgColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
   configObj.value = data;
-  let tabVal = data.titleText.tabVal;
-  titleTabVal.value = tabVal;
-  titleText.value = data.titleText.tabList[tabVal].style;
   checkboxInfo.value = data.checkboxInfo.type;
   let filletImg = data.filletImg.type;
   let filletValImg = data.filletImg.val;
@@ -1036,9 +999,6 @@ function setConfig(data) {
   let fillet = data.fillet.type;
   let filletVal = data.fillet.val;
   let valList = data.fillet.valList;
-  bgRadius.value = fillet
-    ? valList[0].val + 'px ' + valList[1].val + 'px 0 0'
-    : filletVal + 'px ' + filletVal + 'px 0 0';
   bgRadius2.value = fillet
     ? '0 0 ' + valList[3].val + 'px ' + valList[2].val + 'px'
     : '0 0 ' + filletVal + 'px ' + filletVal + 'px';
@@ -1053,8 +1013,6 @@ function setConfig(data) {
   goodsBntTxtColor.value = data.goodsBntTxtColor.color[0].item;
   pinkConfig.value = data.pinkConfig.tabVal;
   numberConfig.value = data.numberConfig.val;
-  titleColor.value = data.titleColor.color[0].item;
-  titleNumber.value = data.titleNumber.val;
   labelColor.value = data.labelColor.color[0].item;
   pinkPriceColor.value = data.pinkPriceColor.color[0].item;
   themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;

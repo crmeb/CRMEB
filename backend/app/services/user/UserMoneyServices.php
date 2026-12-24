@@ -18,6 +18,7 @@ use app\services\user\MemberOrderServices;
 use app\dao\order\OrderCenterDao;
 use crmeb\exceptions\AdminException;
 use crmeb\exceptions\ApiException;
+use crmeb\plugin\ModuleStateChecker;
 
 class UserMoneyServices extends BaseService
 {
@@ -482,6 +483,7 @@ class UserMoneyServices extends BaseService
         $bing_xdata = ['系统增加', '用户充值', '商品退款'];
         $color = ['#64a1f4', '#3edeb5', '#fc7d6a'];
         $data = ['system_add', 'recharge', 'pay_product_refund'];
+        [$bing_xdata, $color, $data] = $this->filterRechargeStatItems($bing_xdata, $color, $data);
         $bing_data = [];
         foreach ($data as $key => $item) {
             $bing_data[] = [
@@ -514,6 +516,7 @@ class UserMoneyServices extends BaseService
         $bing_xdata = ['系统减少', '充值退款', '购买商品', '购买会员'];
         $color = ['#64a1f4', '#3edeb5', '#70869f', '#ffc653'];
         $data = ['system_sub', 'recharge_refund', 'pay_product', 'pay_member'];
+        [$bing_xdata, $color, $data] = $this->filterRechargeStatItems($bing_xdata, $color, $data);
         $bing_data = [];
         foreach ($data as $key => $item) {
             $bing_data[] = [
@@ -534,6 +537,32 @@ class UserMoneyServices extends BaseService
         }
         array_multisort(array_column($list, 'value'), SORT_DESC, $list);
         return compact('bing_xdata', 'bing_data', 'list');
+    }
+
+    /**
+     * 充值来源、充值退款仅在充值插件已安装并启用时展示
+     * @param array $names
+     * @param array $colors
+     * @param array $types
+     * @return array
+     */
+    private function filterRechargeStatItems(array $names, array $colors, array $types): array
+    {
+        if (in_array('user_recharge', ModuleStateChecker::activeKeys(), true)) {
+            return [$names, $colors, $types];
+        }
+        $keepNames = [];
+        $keepColors = [];
+        $keepTypes = [];
+        foreach ($types as $index => $type) {
+            if ($type === 'recharge' || $type === 'recharge_refund') {
+                continue;
+            }
+            $keepNames[] = $names[$index];
+            $keepColors[] = $colors[$index];
+            $keepTypes[] = $type;
+        }
+        return [$keepNames, $keepColors, $keepTypes];
     }
 
     public function getMoneyList($uid, $type)

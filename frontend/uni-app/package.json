@@ -4,6 +4,7 @@
 	"private": true,
 	"description": "CRMEB 开源版（KY）移动端 - uni-app CLI 工程（H5 / 微信小程序 / 支付宝小程序 / APP）",
 	"scripts": {
+		"postinstall": "node scripts/initManifest.mjs",
 		"dev:h5": "uni",
 		"build:h5": "uni build",
 		"postbuild:h5": "node scripts/publishH5.mjs",
