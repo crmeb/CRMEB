@@ -75,12 +75,12 @@ class ShippingTemplatesRegionCityDao extends BaseDao
      */
     public function getUniqidList(array $where, bool $group = true)
     {
-        return $this->getModel($group ? 'province_id' : 'city_id')->when(isset($where['uniqid']), function ($query) use ($where) {
+        // 省份列表只按省份编号和名称去重，城市明细保留各自的城市编号。
+        $key = $group ? 'province_id' : 'city_id';
+        return $this->getModel($key)->when(isset($where['uniqid']), function ($query) use ($where) {
             $query->where($this->alias . '.uniqid', $where['uniqid']);
         })->when(isset($where['province_id']), function ($query) use ($where) {
             $query->where($this->alias . '.province_id', $where['province_id']);
-        })->when($group, function ($query) {
-            $query->group($this->alias . '.province_id');
-        })->field($this->alias . '.province_id,' . $this->joinAlis . '.name,' . $this->alias . '.city_id')->select()->toArray();
+        })->distinct($group)->field([$this->alias . '.' . $key, $this->joinAlis . '.name'])->select()->toArray();
     }
 }

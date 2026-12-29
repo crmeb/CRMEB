@@ -7,6 +7,8 @@ define('PHP_EDITION', '8.2.0');
 define('PHP_EDITION_MAX', '8.5.0');
 //展示给用户的兼容版本区间
 define('PHP_EDITION_RANGE', '8.2-8.4');
+// 安装表结构需要原生 JSON 字段。
+define('MYSQL_MIN_VERSION', '5.7.8');
 //服务环境检测
 if (function_exists('saeAutoLoader') || isset($_SERVER['HTTP_BAE_ENV_APPID'])) {
     showHtml('对不起，当前环境不支持本系统，请使用独立服务或云主机！');
@@ -192,7 +194,7 @@ switch ($step) {
                     die(json_encode(-1));//链接失败
                 }
             } else {
-                if (version_compare(mysqli_get_server_info($conn), '5.7', '<')) {
+                if (!isMysqlVersionSupported(mysqli_get_server_info($conn))) {
                     die(json_encode(-5));//版本过低
                 }
                 $result = mysqli_query($conn, "SELECT @@SESSION.sql_mode");
@@ -311,9 +313,8 @@ switch ($step) {
                 exit(json_encode($arr));
             }
             mysqli_set_charset($conn, "utf8mb4");
-            $version = mysqli_get_server_info($conn);
-            if (version_compare($version, '5.7', '<')) {
-                $arr['msg'] = '数据库版本太低! 必须5.7以上';
+            if (!isMysqlVersionSupported(mysqli_get_server_info($conn))) {
+                $arr['msg'] = '数据库版本过低，请使用 MySQL ' . MYSQL_MIN_VERSION . ' 及以上版本';
                 exit(json_encode($arr));
             }
 
@@ -477,6 +478,15 @@ switch ($step) {
         @touch('../install.lock');
         exit();
 }
+
+/**
+ * 只比较服务器版本号，避免将 5.7.8-log 等带发行后缀的版本误判为低版本。
+ */
+function isMysqlVersionSupported(string $version): bool
+{
+    return version_compare(explode('-', $version, 2)[0], MYSQL_MIN_VERSION, '>=');
+}
+
 /**
  * 执行安装向导的表结构或默认数据阶段。
  *
@@ -505,8 +515,8 @@ function handleInstallPhase(string $phase, int $cursor, array $config): void
         exit(json_encode(['n' => -2, 'msg' => '连接数据库失败!' . mysqli_connect_error()], JSON_UNESCAPED_UNICODE));
     }
     mysqli_set_charset($conn, 'utf8mb4');
-    if (version_compare(mysqli_get_server_info($conn), '5.7', '<')) {
-        exit(json_encode(['n' => -2, 'msg' => '数据库版本太低! 必须5.7以上'], JSON_UNESCAPED_UNICODE));
+    if (!isMysqlVersionSupported(mysqli_get_server_info($conn))) {
+        exit(json_encode(['n' => -2, 'msg' => '数据库版本过低，请使用 MySQL ' . MYSQL_MIN_VERSION . ' 及以上版本'], JSON_UNESCAPED_UNICODE));
     }
 
     $dbName = $config['dbName'];

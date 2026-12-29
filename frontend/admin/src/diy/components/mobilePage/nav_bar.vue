@@ -3,7 +3,7 @@
     <div
       class="menusCon"
       :style="{
-        background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+        background: contentGradient(configObj),
         borderRadius: bgRadius,
       }"
     >
@@ -17,9 +17,7 @@
         >
           首页<span
             :style="{
-              background: toneConfig
-                ? `linear-gradient(90deg,${decorateColorLeft} 0%,${decorateColorRight} 100%)`
-                : themeColor,
+              background: toneConfig ? colorGradient(configObj?.decorateColor) : themeColor,
             }"
           ></span>
         </div>
@@ -41,9 +39,7 @@
           v-else
           :style="{
             color: toneConfig ? textColor3 : '#fff',
-            background: toneConfig
-              ? `linear-gradient(90deg,${decorateColorLeft} 0%,${decorateColorRight} 100%)`
-              : themeColor,
+            background: toneConfig ? colorGradient(configObj?.decorateColor) : themeColor,
           }"
         >
           首页
@@ -465,6 +461,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -497,11 +494,7 @@ const defaultConfig = getDefaultConfig(props.num);
 const configObj = ref(null);
 const navList = ref([]);
 const toneConfig = ref(0);
-const decorateColorLeft = ref('');
-const decorateColorRight = ref('');
 const decorateColor = ref('');
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const textColor = ref('');
 const textColor2 = ref('');
 const textColor3 = ref('');
@@ -556,15 +549,10 @@ function setConfig(data) {
 
   navList.value = data.tabListConfig.list;
   toneConfig.value = data.toneConfig.tabVal;
-  decorateColorLeft.value = data.decorateColor.color[0].item;
-  decorateColorRight.value = data.decorateColor.color[1].item;
   decorateColor.value = data.decorateColor2.color[0].item;
   textColor.value = data.textColor.color[0].item;
   textColor2.value = data.textColor2.color[0].item;
   textColor3.value = data.textColor3.color[0].item;
-  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  bgColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  bgColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
   bottomBgColor.value = data.bottomBgColor.color[0].item;
   styleConfig.value = data.styleConfig.tabVal;

@@ -246,14 +246,7 @@ watch(
   (nVal) => {
     // debugger;
     let value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[nVal]));
-    configObj.value = value;
-    if (!value.bgColor) {
-      value.bgColor = {
-        title: '内容区背景',
-        default: [{ item: '' }, { item: '' }],
-        color: [{ item: '' }, { item: '' }],
-      };
-    }
+    configObj.value = patchConfig(value);
   },
 );
 watch(
@@ -359,12 +352,14 @@ onMounted(() => {
 });
 function patchConfig(data) {
   if (!data) return data;
-  if (!data.bgColor) {
-    data.bgColor = {
-      title: '内容区背景',
-      default: [{ item: '' }, { item: '' }],
-      color: [{ item: '' }, { item: '' }],
-    };
+  for (const key of ['bgColor', 'bgColor2']) {
+    if (!data[key]) {
+      data[key] = {
+        title: '内容区背景',
+        default: [{ item: '' }, { item: '' }],
+        color: [{ item: '' }, { item: '' }],
+      };
+    }
   }
   if (!data.paddingConfig) {
     data['paddingConfig'] = {

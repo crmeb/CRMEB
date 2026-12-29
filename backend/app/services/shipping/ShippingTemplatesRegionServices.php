@@ -60,7 +60,7 @@ class ShippingTemplatesRegionServices extends BaseService
         $regionList = [];
         foreach ($regionInfo as $item) {
             if (isset($item['region']) && is_array($item['region'])) {
-                $uniqid = uniqid('adminapi', true) . rand(1000, 9999);
+                $uniqid = bin2hex(random_bytes(16));
                 foreach ($item['region'] as $value) {
                     if (isset($value['children']) && is_array($value['children'])) {
                         foreach ($value['children'] as $vv) {

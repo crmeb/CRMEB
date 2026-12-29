@@ -1,0 +1,1 @@
+import{Wu as e,Xd as t,jd as n,od as r}from"./common-DD62-K3K.js";import{t as i}from"./error-content-DggtoIkz.js";e();var a=`/admin/system_static/error-401-CftDfKTV.svg`,o=Object.assign({name:`error_403`},{__name:`index`,setup(e){let o=a;return(e,a)=>(n(),r(i,{code:`403`,desc:`抱歉，你无权访问该页面`,src:t(o)},null,8,[`src`]))}});export{o as default};

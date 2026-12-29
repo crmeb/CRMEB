@@ -40,7 +40,7 @@
           class="bnt"
           :style="{
             color: toneConfig ? bntTxtColor : '#fff',
-            background: toneConfig ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)` : themeColor,
+            background: toneConfig ? colorGradient(configObj?.bntBgColor) : themeColor,
           }"
         >
           签到
@@ -79,7 +79,7 @@
           class="bnt"
           :style="{
             color: toneConfig ? bntTxtColor : '#fff',
-            background: toneConfig ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)` : themeColor,
+            background: toneConfig ? colorGradient(configObj?.bntBgColor) : themeColor,
           }"
         >
           立即签到
@@ -319,6 +319,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -355,8 +356,6 @@ const configObj = ref(null);
 const bottomConfig = ref('');
 const styleConfig = ref(0);
 const toneConfig = ref(0);
-const bntBgColorLeft = ref('');
-const bntBgColorRight = ref('');
 const bntTxtColor = ref('');
 const labelBgColor = ref('');
 const labelTxtColor = ref('');
@@ -420,8 +419,6 @@ function setConfig(data) {
 
   styleConfig.value = dataClone.styleConfig.tabVal;
   toneConfig.value = dataClone.toneConfig.tabVal;
-  bntBgColorLeft.value = dataClone.bntBgColor.color[0].item;
-  bntBgColorRight.value = dataClone.bntBgColor.color[1].item;
   bntTxtColor.value = dataClone.bntTxtColor.color[0].item;
   labelBgColor.value = dataClone.labelBgColor.color[0].item;
   labelTxtColor.value = dataClone.labelTxtColor.color[0].item;

@@ -67,14 +67,16 @@ class StoreCartDao extends BaseDao
     }
 
     /**
-     * 根据商品id获取购物车数量
+     * 按商品汇总购物车内各规格的数量
      * @param array $ids
      * @param int $uid
-     * @return mixed
+     * @return array 商品 ID 对应的购物车数量
      */
     public function productIdByCartNum(array $ids, int $uid)
     {
-        return $this->search(['product_id' => $ids, 'is_pay' => 0, 'is_del' => 0, 'is_new' => 0, 'uid' => $uid])->group('product_attr_unique')->column('cart_num,product_id', 'product_attr_unique');
+        return $this->search(['product_id' => $ids, 'is_pay' => 0, 'is_del' => 0, 'is_new' => 0, 'uid' => $uid])
+            ->group('product_id')
+            ->column('SUM(cart_num) AS cart_num', 'product_id');
     }
 
     /**

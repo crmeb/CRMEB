@@ -171,6 +171,7 @@
 </template>
 
 <script setup>
+import { getGradient } from "./gradient";
 import { ref, computed, watch } from "vue";
 import { storeToRefs } from "pinia";
 import {
@@ -393,7 +394,7 @@ const getDataWrapperStyle = computed(() => {
     if (contentColors.length) {
       style.background =
         contentColors.length >= 2
-          ? `linear-gradient(90deg, ${contentColors[0]} 0%, ${contentColors[contentColors.length - 1]} 100%)`
+          ? getGradient(contentColors, contentBg?.colorDirection)
           : contentColors[0];
     }
   }

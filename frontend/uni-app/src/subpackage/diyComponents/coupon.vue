@@ -217,6 +217,7 @@
 </template>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed, watch, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -322,8 +323,7 @@ const typeStyle = computed(() => {
 const bntBgColor = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneConfig.tabVal) {
-    styleObject["background"] =
-      `linear-gradient(180deg, ${props.dataConfig.bntBgColor.color[0].item} 0%, ${props.dataConfig.bntBgColor.color[1].item} 100%)`;
+    styleObject["background"] = colorGradient(props.dataConfig.bntBgColor, 180);
   }
   return styleObject;
 });
@@ -358,7 +358,7 @@ const couponWrapBgColor = computed(() => {
   };
   if (props.dataConfig.styleConfig.tabVal == 1) {
     styleObject["--module-color"] =
-      colors.length >= 2 ? `linear-gradient(90deg,${colors[0]} 0%,${colors[1]} 100%)` : "";
+      colors.length >= 2 ? contentGradient(props.dataConfig) : "";
   }
   // if (this.dataConfig.styleConfig.tabVal == 3) {
   let borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
@@ -419,15 +419,7 @@ const configData = computed(() => {
 const couponWrapStyle = computed(() => {
   let style = {},
     borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
-  const bc = props.dataConfig.bgColor;
-  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-  const mc = props.dataConfig.moduleColor;
-  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-  const colors = bcColors.length ? bcColors : mcColors;
-  if (colors.length) {
-    style["background"] =
-      style.background = `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1] || colors[0]} 100%)`;
-  }
+  style.background = contentGradient(props.dataConfig);
   if (props.dataConfig.fillet.type) {
     borderRadius = `${props.dataConfig.fillet.valList[0].val * 2}rpx ${
       props.dataConfig.fillet.valList[1].val * 2

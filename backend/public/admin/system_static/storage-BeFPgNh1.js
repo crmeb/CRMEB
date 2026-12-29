@@ -1,0 +1,1 @@
+import{Wu as e,jd as t,od as n}from"./common-DD62-K3K.js";import r from"./uploadDriver-CPyQN4Y8.js";e();var i=Object.assign({name:`storageConfig`},{__name:`index`,setup(e){return(e,i)=>(t(),n(r))}});export{i as default};

@@ -225,8 +225,7 @@ watch(
       color: var(--prev-bg-columnsMenuBarColor);
       width: 100%;
       height: 50px;
-      /* 一级菜单图标统一 16px：iconfont 菜单图标组件默认 16px，EP 图标无 .el-menu 上下文会回落 14px */
-      font-size: 16px;
+      font-size: 14px;
       text-align: center;
       display: flex;
       cursor: pointer;

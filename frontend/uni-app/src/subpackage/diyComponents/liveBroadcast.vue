@@ -297,6 +297,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, watch, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -358,8 +359,8 @@ const imgStyle2 = computed(() => {
 const configData = computed(() => {
   return {
     ...props.dataConfig,
-    paddingConfig: {
-      isAll: false,
+    paddingConfig: props.dataConfig.paddingConfig || {
+      isAll: true,
       valList: [
         {
           val: props.dataConfig.topConfig
@@ -379,8 +380,8 @@ const configData = computed(() => {
         },
       ],
     },
-    marginConfig: {
-      isAll: false,
+    marginConfig: props.dataConfig.marginConfig || {
+      isAll: true,
       valList: [
         {
           val: props.dataConfig.mbConfig ? props.dataConfig.mbConfig.val : 0,
@@ -388,18 +389,6 @@ const configData = computed(() => {
         { val: 0 },
         { val: 0 },
         { val: 0 },
-      ],
-    },
-    componentBgConfig: {
-      color: [
-        {
-          item:
-            props.dataConfig.bottomBgColor &&
-            props.dataConfig.bottomBgColor.color &&
-            props.dataConfig.bottomBgColor.color[0]
-              ? props.dataConfig.bottomBgColor.color[0].item
-              : "",
-        },
       ],
     },
   };
@@ -413,15 +402,10 @@ const liveStyle = computed(() => {
       props.dataConfig.fillet.valList[2].val * 2
     }rpx`;
   }
-  const mc = props.dataConfig.moduleColor;
-  const colors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
   return {
     "border-radius": borderRadius,
-    // 未设置背景色时不输出背景，避免拼出非法渐变色停靠点
-    background:
-      colors.length > 1
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
-        : colors[0] || "",
+    // 新配置由通用容器绘制背景，旧模板沿用模块颜色。
+    background: props.dataConfig.componentBgConfig ? "" : colorGradient(props.dataConfig.moduleColor),
   };
 });
 const liveWrapStyle = computed(() => {

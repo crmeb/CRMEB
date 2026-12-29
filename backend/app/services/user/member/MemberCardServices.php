@@ -329,7 +329,7 @@ class MemberCardServices extends BaseService
      * 导出会员卡数据
      * 根据条件查询会员卡数据，用于导出功能
      * @param array $where 查询条件
-     * @return \think\Collection 返回会员卡数据集合
+     * @return array 返回批次标题和会员卡数据
      * @throws \think\db\exception\DataNotFoundException
      * @throws \think\db\exception\DbException
      * @throws \think\db\exception\ModelNotFoundException
@@ -337,21 +337,19 @@ class MemberCardServices extends BaseService
     public function getExportData($where)
     {
         $data = $this->dao->getSearchList($where);
-        /** @var UserServices $userService */
-        $userService = app()->make(UserServices::class);
+        $userIds = array_unique(array_filter($data->column('use_uid')));
+        $users = $userIds ? app()->make(UserServices::class)->getColumn(
+            [['uid', 'in', $userIds]], 'real_name,nickname,account,phone', 'uid'
+        ) : [];
         /** @var MemberCardBatchServices $batchService */
         $batchService = app()->make(MemberCardBatchServices::class);
         $rows = [];
         foreach ($data as $v) {
             $item = is_object($v) ? $v->hidden([])->toArray() : (array)$v;
             $item['use_time'] = !empty($item['use_time']) ? date('Y-m-d H:i:s', (int)$item['use_time']) : '';
-            $item['user_name'] = '';
-            $item['user_phone'] = '';
-            if (!empty($item['use_uid'])) {
-                $userInfo = $userService->get($item['use_uid']);
-                $item['user_name'] = $userInfo['nickname'] ?: $userInfo['account'];
-                $item['user_phone'] = $userInfo['phone'];
-            }
+            $user = $users[$item['use_uid']] ?? [];
+            $item['user_name'] = ($user['real_name'] ?? '') ?: (($user['nickname'] ?? '') ?: ($user['account'] ?? ''));
+            $item['user_phone'] = $user['phone'] ?? '';
             $rows[] = $item;
         }
         $batchInfo = $batchService->getOne($where['batch_card_id']);

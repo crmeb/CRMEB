@@ -90,6 +90,7 @@
                 v-for="(item, index) in tabListConfig"
                 :key="index"
                 :class="{ click: index == tabClick }"
+                :style="{ marginLeft: index ? tabSpacing : '0' }"
                 :id="'id' + index"
                 :data-index="index"
                 @click.stop="changeTab(item, index)"
@@ -200,6 +201,7 @@
 </template>
 
 <script setup>
+import { colorGradient, gradientAngle } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import CommonWrapper from "./commonWrapper.vue";
 import { getCategoryList } from "@/api/store.js";
@@ -283,8 +285,10 @@ const configData = computed(() => {
 
   return {
     ...props.dataConfig,
+    fillet: props.dataConfig.fillet || { type: 0, val: 0 },
     paddingConfig: props.dataConfig.paddingConfig || {
       isAll: false,
+      val: 0,
       valList: [
         {
           val: props.dataConfig.topConfig
@@ -306,6 +310,7 @@ const configData = computed(() => {
     },
     marginConfig: props.dataConfig.marginConfig || {
       isAll: false,
+      val: 0,
       valList: [
         {
           val: props.dataConfig.mbConfig ? props.dataConfig.mbConfig.val : 0,
@@ -325,11 +330,13 @@ const configData = computed(() => {
       props.dataConfig.backgroundConfig || props.dataConfig.bottomBgColor,
   };
 });
+const tabSpacing = computed(() => `${(props.dataConfig.contentConfig?.val ?? 15) * 2}rpx`);
 const classColor = computed(() => {
-  let color = props.dataConfig.classColor;
+  const color = props.dataConfig.classColor;
+  const hasColor = color?.color?.some(({ item }) => item && item !== "transparent");
   return {
-    background: `linear-gradient(90deg, ${color.color[0].item} 50%, ${color.color[1].item} 100%)`,
-    color: "#fff",
+    background: colorGradient(color, 90, 50),
+    color: hasColor ? "#fff" : "var(--view-theme)",
   };
 });
 const swiperMargin = computed(() => {
@@ -436,7 +443,7 @@ const logoUpImg = computed(() => {
 });
 const bgGradientStyle = computed(() => {
   return {
-    "background-image": `linear-gradient(to bottom, rgba(245,245,245,0) 0%, rgba(245,245,245,0) 50%, ${gradientColor.value} 100%)`,
+    "background-image": `linear-gradient(${gradientAngle(props.dataConfig.gradientColor?.colorDirection, 180)}, rgba(245,245,245,0) 0%, rgba(245,245,245,0) 50%, ${gradientColor.value} 100%)`,
   };
 });
 
@@ -728,14 +735,9 @@ function changeTab(item, index) {
       font-size: 28rpx;
       color: #ffffff;
       max-width: 160rpx;
-      margin-right: 30rpx;
       position: relative;
       font-weight: 400;
       line-height: 82rpx;
-
-      &:last-child {
-        margin-right: 0;
-      }
 
       &.click {
         font-weight: 600;

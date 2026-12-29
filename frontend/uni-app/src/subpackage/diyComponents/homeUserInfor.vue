@@ -663,6 +663,7 @@
 </template>
 
 <script setup>
+import { getGradient } from "./gradient";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -835,7 +836,7 @@ const moduleCardStyle = computed(() => {
       ? props.dataConfig.moduleBgColor.color[1].item
       : "#fff";
   return {
-    background: `linear-gradient(90deg, ${color1} 0%, ${color2} 100%)`,
+    background: getGradient([color1, color2], props.dataConfig.moduleBgColor?.colorDirection),
     borderRadius: radiusFromConfig(props.dataConfig.moduleRadius),
   };
 });
@@ -874,7 +875,7 @@ const cardStyle = computed(() => {
         props.dataConfig.cardBgColor.color[1]
           ? props.dataConfig.cardBgColor.color[1].item
           : c1;
-      style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} 100%)`;
+      style.background = getGradient([c1, c2], props.dataConfig.cardBgColor?.colorDirection);
     }
     return style;
   }
@@ -906,7 +907,7 @@ const cardStyle = computed(() => {
         props.dataConfig.cardBgColor.color[1]
           ? props.dataConfig.cardBgColor.color[1].item
           : c1;
-      style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} 100%)`;
+      style.background = getGradient([c1, c2], props.dataConfig.cardBgColor?.colorDirection);
     }
     return style;
   }
@@ -923,7 +924,7 @@ const cardStyle = computed(() => {
       ? props.dataConfig.cardBgColor.color[1].item
       : "#fff";
   return {
-    background: `linear-gradient(90deg, ${color1} 0%, ${color2} 100%)`,
+    background: getGradient([color1, color2], props.dataConfig.cardBgColor?.colorDirection),
     borderRadius: radiusFromConfig(props.dataConfig.cardBgRadius),
   };
 });

@@ -11,6 +11,7 @@
 namespace modules\channel\wechat_mini\controller\admin;
 
 use app\adminapi\controller\AuthController;
+use modules\channel\wechat_mini\sdk\MiniProgramService;
 use modules\channel\wechat_mini\service\LiveRoomServices;
 use think\facade\App;
 
@@ -153,6 +154,7 @@ class LiveRoomController extends AuthController
      */
     public function syncRoom()
     {
+        MiniProgramService::checkLiveConfig();
         $this->services->syncRoomStatus();
         return app('json')->success('同步成功');
     }

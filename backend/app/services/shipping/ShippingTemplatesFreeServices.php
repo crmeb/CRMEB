@@ -61,7 +61,7 @@ class ShippingTemplatesFreeServices extends BaseService
         $placeList = [];
         foreach ($appointInfo as $item) {
             if (isset($item['place']) && is_array($item['place'])) {
-                $uniqid = uniqid('adminapi', true) . rand(1000, 9999);
+                $uniqid = bin2hex(random_bytes(16));
                 foreach ($item['place'] as $value) {
                     if (isset($value['children']) && is_array($value['children'])) {
                         foreach ($value['children'] as $vv) {

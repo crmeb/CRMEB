@@ -246,22 +246,11 @@ class OrderCenterDao extends BaseDao
         return $this->buildWhereQuery($where)
             ->when(isset($where['timeKey']), function ($query) use ($where, $field, $group, $timeField) {
                 $query->whereBetweenTime($timeField, $where['timeKey']['start_time'], $where['timeKey']['end_time']);
-                $timeUinx = "%H";
-                if ($where['timeKey']['days'] == 1) {
-                    $timeUinx = "%H";
-                } elseif ($where['timeKey']['days'] == 30) {
-                    $timeUinx = "%Y-%m-%d";
-                } elseif ($where['timeKey']['days'] == 365) {
-                    $timeUinx = "%Y-%m";
-                } elseif ($where['timeKey']['days'] > 1 && $where['timeKey']['days'] < 30) {
-                    $timeUinx = "%Y-%m-%d";
-                } elseif ($where['timeKey']['days'] > 30 && $where['timeKey']['days'] < 365) {
-                    $timeUinx = "%Y-%m";
-                }
-                $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeUinx') as time");
-                $query->group("FROM_UNIXTIME($group, '$timeUinx')");
+                $timeFormat = trade_trend_format($where['timeKey']['days'], true);
+                $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeFormat') as time");
+                $query->group("FROM_UNIXTIME($group, '$timeFormat')");
             })
-            ->order($timeField . ' ASC')->select()->toArray();
+            ->order(isset($where['timeKey']) ? 'time ASC' : $timeField . ' ASC')->select()->toArray();
     }
 
     /**

@@ -246,6 +246,7 @@
 </template>
 
 <script setup>
+import { colorGradient, gradientAngle } from "./gradient";
 import { ref, computed, watch } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -328,9 +329,7 @@ const buttonStyle = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneConfig.tabVal) {
     if (props.dataConfig.styleConfig.tabVal) {
-      styleObject[
-        "background"
-      ] = `linear-gradient(90deg, ${props.dataConfig.bntColor.color[0].item} 0%, ${props.dataConfig.bntColor.color[1].item} 100%)`;
+      styleObject["background"] = colorGradient(props.dataConfig.bntColor);
     }
   }
   if (props.dataConfig.toneCouponConfig.tabVal) {
@@ -367,18 +366,14 @@ const couponStyle = computed(() => {
 const couponContentStyle = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneCouponConfig.tabVal) {
-    styleObject[
-      "background"
-    ] = `linear-gradient(90deg, ${props.dataConfig.couponBgColor.color[0].item} 0%, ${props.dataConfig.couponBgColor.color[1].item} 100%)`;
+    styleObject["background"] = colorGradient(props.dataConfig.couponBgColor);
   }
   return styleObject;
 });
 const stationStyle = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneCouponConfig.tabVal) {
-    styleObject[
-      "background"
-    ] = `linear-gradient(90deg, ${props.dataConfig.vipBgColor.color[0].item} 0%, ${props.dataConfig.vipBgColor.color[1].item} 100%)`;
+    styleObject["background"] = colorGradient(props.dataConfig.vipBgColor);
   }
   return styleObject;
 });
@@ -392,9 +387,7 @@ const productMoneyStyle = computed(() => {
 const couponInfoStyle = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneCouponConfig.tabVal) {
-    styleObject[
-      "background"
-    ] = `linear-gradient(90deg, ${props.dataConfig.bntBgColor.color[1].item} 0%, ${props.dataConfig.bntBgColor.color[0].item} 100%)`;
+    styleObject["background"] = colorGradient(props.dataConfig.bntBgColor, 270);
   }
   return styleObject;
 });
@@ -405,7 +398,7 @@ const newVip2Background = computed(() => {
   // 未设置背景色时不输出背景，避免拼出非法渐变色停靠点
   if (!colors.length) return {};
   return {
-    background: `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1] || colors[0]} 99%)`,
+    background: `linear-gradient(${gradientAngle(mc.colorDirection)}, ${colors[0]} 0%, ${colors[1] || colors[0]} 99%)`,
   };
 });
 // 背景圆角

@@ -983,6 +983,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { computed, ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -1095,12 +1096,9 @@ function setConfig(data) {
   soldNumColor.value = data.soldNumColor.color[0].item;
   scoreColor.value = data.scoreColor.color[0].item;
   toneCartConfig.value = data.toneCartConfig.tabVal;
-  let bntBgColorLeft = data.bntBgColor.color[0].item;
-  let bntBgColorRight = data.bntBgColor.color[1].item;
-  bntBgColor.value = `linear-gradient(90deg,${bntBgColorLeft} 0%,${bntBgColorRight} 100%)`;
+  bntBgColor.value = colorGradient(data.bntBgColor);
   // 商品模块背景色：未设置时透明，透出组件背景（兼容历史模板）
-  const goodsBgColorItem = data.goodsBgColor?.color?.[0]?.item;
-  bgColor.value = goodsBgColorItem || 'transparent';
+  bgColor.value = colorGradient(data.goodsBgColor) || 'transparent';
   // 兼容旧数据
   if (!data.paddingConfig) {
     let paddingConfig = {

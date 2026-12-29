@@ -106,7 +106,7 @@ function getLink(index, key, item) {
     return;
   }
   activeIndex.value = index;
-  linkaddres.value.modals = true;
+  linkaddres.value.open(item.chiild[key].val);
 }
 function addHotTxt() {
   if (configData.value.list.length == 0) {

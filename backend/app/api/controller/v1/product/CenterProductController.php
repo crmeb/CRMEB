@@ -196,12 +196,9 @@ class CenterProductController
     /**
      * 商品搜索
      */
-    public function search(CenterProductServices $services)
+    public function search(Request $request, CenterProductServices $services)
     {
-        $keyword = request()->param('keyword', '');
-        $page = (int) request()->param('page', 1);
-        $limit = (int) request()->param('limit', 10);
-        return app('json')->success($services->search($keyword, $page, $limit));
+        return $this->productList($request, $services);
     }
 
     /**

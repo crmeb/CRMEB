@@ -11,28 +11,6 @@
 import request from '@/libs/request';
 
 /**
- * @description 资金监控 -- 筛选类型
- */
-export function billTypeApi() {
-  return request({
-    url: 'finance/finance/bill_type',
-    method: 'get',
-  });
-}
-
-/**
- * @description 资金监控 -- 列表
- * @param {Object} param data {Object} 传值
- */
-export function billListApi(data) {
-  return request({
-    url: 'finance/finance/list',
-    method: 'get',
-    params: data,
-  });
-}
-
-/**
  * @description 充值记录 -- 列表
  * @param {Object} param data {Object} 充值记录传值
  */
@@ -68,18 +46,6 @@ export function refundEditApi(id) {
 }
 
 /**
- * @description 财务记录 -- 用户资金导出
- * @param {Number} param data {Number} 请求参数data
- */
-export function userFinanceApi(data) {
-  return request({
-    url: `export/userFinance`,
-    method: 'get',
-    params: data,
-  });
-}
-
-/**
  * @description 用户充值记录 -- 用户充值记录导出
  * @param {Number} param data {Number} 请求参数data
  */
@@ -93,7 +59,7 @@ export function exportUserRechargeApi(data) {
 
 /**
  * @description 财务管理 -- 资金流水统计
- * @param {Number} param data {Number} 请求参数data
+ * @param {Object} data 账单详情和下载传入汇总返回的 bill_range，普通流水可省略
  */
 export function getFlowList(data) {
   return request({

@@ -9,6 +9,7 @@ use crmeb\trade\order\type\OrderFlowNode;
 use app\dao\order\ServiceFulfillmentDao;
 use modules\product\normal\dao\NormalOrderDao;
 use modules\product\normal\model\NormalOrderModel;
+use think\facade\Db;
 use think\facade\Event as EventFacade;
 
 /**
@@ -728,32 +729,44 @@ class NormalOrderAdapter extends BaseOrderTypeAdapter
     // ======================== 6. 生命周期回调 ========================
 
     /**
+     * 后台和用户端共用待安装入口，履约单写入失败时一起回滚订单状态。
+     */
+    public function advance(string $orderNo, string $extStatus, array $extra = [], array $centerExtra = []): void
+    {
+        if ($extStatus !== self::EXT_STATUS_PENDING_INSTALL) {
+            parent::advance($orderNo, $extStatus, $extra, $centerExtra);
+            return;
+        }
+
+        Db::transaction(function () use ($orderNo, $extStatus, $extra, $centerExtra) {
+            parent::advance($orderNo, $extStatus, $extra, $centerExtra);
+        });
+    }
+
+    /**
      * 收货后 → 待安装（创建服务履约记录）
      */
     protected function onTakenForInstall(string $orderNo, array $extra = []): void
     {
-        try {
-            $order = app(NormalOrderDao::class)->getOne(['order_no' => $orderNo]);
-            if (!$order) return;
-
-            $centerServices = app(\app\services\order\OrderCenterServices::class);
-            $center = $centerServices->getOne(['order_no' => $orderNo]);
-            $centerId = $center ? ($center['id'] ?? 0) : 0;
-
-            /** @var ServiceFulfillmentDao $fulfillmentDao */
-            $fulfillmentDao = app(ServiceFulfillmentDao::class);
-            $fulfillmentDao->save([
-                'fulfillment_no'  => 'INS' . date('YmdHis') . mt_rand(100, 999),
-                'order_center_id' => $centerId,
-                'order_no'        => $orderNo,
-                'uid'             => intval($order['uid'] ?? 0),
-                'type'            => 'installation',
-                'status'          => 'pending_assign',
-                'add_time'        => time(),
-            ]);
-        } catch (\Throwable $e) {
-            // 服务履约表创建失败不影响订单主流程
+        $order = app(NormalOrderDao::class)->getOne(['order_no' => $orderNo], 'uid');
+        $center = app(\app\services\order\OrderCenterServices::class)->getOne(['order_no' => $orderNo], 'id');
+        if (!$order || !$center) {
+            throw new \RuntimeException('未找到安装服务对应的实物订单或中台订单');
         }
+
+        $fulfillmentDao = app(ServiceFulfillmentDao::class);
+        if ($fulfillmentDao->be(['order_center_id' => $center['id'], 'type' => 'installation'])) {
+            return;
+        }
+        $fulfillmentDao->create([
+            'fulfillment_no'  => 'INS' . date('YmdHis') . bin2hex(random_bytes(7)),
+            'order_center_id' => $center['id'],
+            'order_no'        => $orderNo,
+            'uid'             => (int)$order['uid'],
+            'type'            => 'installation',
+            'status'          => 'pending_assign',
+            'add_time'        => time(),
+        ]);
     }
 
     // ======================== 6. 扩展表筛选 ========================

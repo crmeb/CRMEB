@@ -81,16 +81,6 @@ class SpreadsheetExcelService
     }
 
     /**
-     *设置字体格式
-     * @param $title string 必选
-     * return string
-     */
-    public static function setUtf8(string $title)
-    {
-        return iconv('utf-8', 'gb2312', $title);
-    }
-
-    /**
      *  创建保存excel目录
      *  return string
      */
@@ -143,7 +133,7 @@ class SpreadsheetExcelService
         self::$spreadsheet->getProperties()
             ->setCreator("Neo")
             ->setLastModifiedBy("Neo")
-            ->setTitle(self::setUtf8($title))
+            ->setTitle($title)
             ->setSubject($Name)
             ->setDescription("")
             ->setKeywords($Name)

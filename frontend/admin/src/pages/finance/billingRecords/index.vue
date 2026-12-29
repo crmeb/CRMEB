@@ -68,9 +68,12 @@
           </el-table-column>
           <el-table-column label="操作" fixed="right" width="170">
             <template #default="scope">
-              <a @click="Info(scope.row)">账单详情</a>
-              <el-divider direction="vertical"></el-divider>
-              <a @click="download(scope.row)">下载</a>
+              <template v-if="scope.row.bill_range?.max_id">
+                <a @click="Info(scope.row)">账单详情</a>
+                <el-divider direction="vertical"></el-divider>
+                <a @click="download(scope.row)">下载</a>
+              </template>
+              <span v-else>暂无明细</span>
             </template>
           </el-table-column>
         </el-table>
@@ -84,13 +87,14 @@
       </div>
     </el-card>
     <el-dialog v-model="modals" title="账单详情" width="1000px">
-      <commission-details v-if="modals" ref="commission" :ids="ids" :time="formValidate.time"></commission-details>
+      <commission-details v-if="modals" :bill-range="billRange" />
     </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { ElMessage } from 'element-plus';
 import { storeToRefs } from 'pinia';
 import { useMediaStore } from '@/store/module/media';
 import exportExcel from '@/utils/newToExcel.js';
@@ -103,7 +107,7 @@ defineOptions({ name: 'bill' });
 const { isMobile } = storeToRefs(useMediaStore());
 
 const modals = ref(false);
-const ids = ref('');
+const billRange = ref(null);
 const total = ref(0);
 const loading = ref(false);
 const tab = ref('day');
@@ -115,6 +119,7 @@ const formValidate = ref({
   limit: 15,
 });
 const timeVal = ref([]);
+let requestSeq = 0;
 
 const labelWidth = computed(() => {
   return isMobile.value ? undefined : '80px';
@@ -135,9 +140,11 @@ function search() {
   getList();
 }
 function getList() {
+  const seq = ++requestSeq;
   loading.value = true;
   const data = {
     type: tab.value,
+    compact: 1,
     time: formValidate.value.time,
     page: formValidate.value.page,
     limit: formValidate.value.limit,
@@ -145,15 +152,17 @@ function getList() {
   };
   getRecord(data)
     .then((res) => {
+      if (seq !== requestSeq) return;
       orderList.value = res.data?.list || [];
       total.value = res.data?.count || 0;
     })
     .catch(() => {
+      if (seq !== requestSeq) return;
       orderList.value = [];
       total.value = 0;
     })
     .finally(() => {
-      loading.value = false;
+      if (seq === requestSeq) loading.value = false;
     });
 }
 // 选择时间
@@ -172,37 +181,20 @@ function onchangeTime(e) {
 }
 // 账单详情
 function Info(row) {
-  ids.value = row.ids || '';
+  billRange.value = row.bill_range;
   modals.value = true;
 }
 function cancel() {
   modals.value = false;
 }
-//下载
+// 下载与详情使用同一行账单的范围
 async function download(row) {
-  let [th, fileKey, data, fileName] = [[], [], [], ''];
-  let excelData = {
-    ids: row.ids,
-    page: 1,
-    export: 1,
-    time: formValidate.value.time,
-  };
-  let lebData = await getExcelData(excelData);
-  if (!fileName) fileName = lebData.fileName;
-  if (!fileKey.length) {
-    fileKey = lebData.fileKey;
+  try {
+    const { data } = await getFlowList({ bill_range: row.bill_range, export: 1 });
+    exportExcel(data.header, data.fileKey, data.fileName, data.list);
+  } catch (error) {
+    ElMessage.error(error.msg || '账单下载失败');
   }
-  if (!th.length) th = lebData.header;
-  data = data.concat(lebData.list);
-  exportExcel(th, fileKey, fileName, data);
-  return;
-}
-function getExcelData(excelData) {
-  return new Promise((resolve, reject) => {
-    getFlowList(excelData).then((res) => {
-      return resolve(res.data);
-    });
-  });
 }
 </script>
 

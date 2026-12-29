@@ -4,7 +4,7 @@
       v-if="styleConfig"
       class="userInfor acea-row row-between-wrapper"
       :style="{
-        background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+        background: contentGradient(configObj),
         borderRadius: bgRadius,
       }"
     >
@@ -27,9 +27,7 @@
               <div
                 class="bgReds"
                 :style="{
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${progressLeft} 0%,${progressRight} 100%)`
-                    : themeColor,
+                  background: toneConfig ? colorGradient(configObj?.progressColor) : themeColor,
                 }"
               ></div>
             </div>
@@ -65,7 +63,7 @@
       v-else
       class="userInfor"
       :style="{
-        background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+        background: contentGradient(configObj),
         borderRadius: bgRadius,
       }"
     >
@@ -89,9 +87,7 @@
                 <div
                   class="bgReds"
                   :style="{
-                    background: toneConfig
-                      ? `linear-gradient(90deg,${progressLeft} 0%,${progressRight} 100%)`
-                      : themeColor,
+                    background: toneConfig ? colorGradient(configObj?.progressColor) : themeColor,
                   }"
                 ></div>
               </div>
@@ -398,6 +394,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -431,11 +428,7 @@ const configObj = ref(null);
 const styleConfig = ref(0);
 const checkType = ref([]);
 const logoConfig = ref('');
-const progressLeft = ref('');
-const progressRight = ref('');
 const progressBgColor = ref('');
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const bottomBgColor = ref('');
 const topConfig = ref(0);
 const bottomConfig = ref(0);
@@ -500,12 +493,7 @@ function setConfig(data) {
   checkType.value = data.checkboxInfo.type;
   logoConfig.value = data.logoConfig.url;
   toneConfig.value = data.toneConfig.tabVal;
-  progressLeft.value = data.progressColor.color[0].item;
-  progressRight.value = data.progressColor.color[1].item;
   progressBgColor.value = data.progressBgColor.color[0].item;
-  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  bgColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  bgColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
   // bottomBgColor.value = data.bottomBgColor.color[0].item;
   // topConfig.value = data.topConfig.val;

@@ -141,7 +141,7 @@ function getLink(index, key, item) {
     return;
   }
   activeIndex.value = index;
-  linkaddres.value.modals = true;
+  linkaddres.value.open(item[key].value, item.find((field) => field.title === '标题')?.value);
 }
 function addBox() {
   if (configData.value.list.length == 0) {

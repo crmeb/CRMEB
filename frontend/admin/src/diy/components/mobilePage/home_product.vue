@@ -515,6 +515,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -585,17 +586,14 @@ function setConfig(data) {
   cartConfig.value = data.cartConfig.tabVal;
   bntStyleConfig.value = data.bntStyleConfig.tabVal;
   toneCartConfig.value = data.toneCartConfig.tabVal;
-  let bntBgColorLeft = data.bntBgColor.color[0].item;
-  let bntBgColorRight = data.bntBgColor.color[1].item;
-  bntBgColor.value = `linear-gradient(90deg,${bntBgColorLeft} 0%,${bntBgColorRight} 100%)`;
+  bntBgColor.value = colorGradient(data.bntBgColor);
   toneConfig.value = data.toneConfig.tabVal;
   textColor.value = data.textColor.color[0].item;
   textColor2.value = data.textColor2.color[0].item;
   textColor3.value = data.textColor3.color[0].item;
-  let decorateColorRight = data.decorateColor.color[1].item;
   decorateColorLeft.value = data.decorateColor.color[0].item;
   goodsPriceColor.value = toneCartConfig.value ? data.goodsPriceColor.color[0].item : '#E93323';
-  decorateColor.value = `linear-gradient(90deg,${decorateColorLeft.value} 0%,${decorateColorRight} 100%)`;
+  decorateColor.value = colorGradient(data.decorateColor);
   decorateColor2.value = data.decorateColor2.color[0].item;
   themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
   // let bgColorLeft =  data.moduleColor.color[0].item;

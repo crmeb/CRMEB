@@ -137,7 +137,8 @@ function linkUrl(e) {
 }
 function getLink(index) {
   itemIndex.value = index;
-  linkaddres.value.modals = true;
+  const item = footConfig.value[index];
+  linkaddres.value.open(item.link, item.name);
 }
 // 点击图文封面
 function modalPicTap(parent, child) {

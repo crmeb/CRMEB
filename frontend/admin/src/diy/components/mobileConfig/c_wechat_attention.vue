@@ -107,6 +107,10 @@ watch(
           configNme: 'themeColor',
         },
         {
+          components: toolCom.c_bg_color,
+          configNme: 'bgColor',
+        },
+        {
           components: toolCom.c_common_style,
           configNme: 'c_common_style',
         },

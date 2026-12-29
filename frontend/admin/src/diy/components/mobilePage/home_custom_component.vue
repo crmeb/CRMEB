@@ -474,6 +474,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { getGradient } from './gradient';
 import { ref, computed, watch } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 import { ElMessage } from 'element-plus';
@@ -1069,7 +1070,7 @@ function getDataWrapperStyle() {
     if (contentColors.length) {
       style.background =
         contentColors.length >= 2
-          ? `linear-gradient(90deg, ${contentColors[0]} 0%, ${contentColors[contentColors.length - 1]} 100%)`
+          ? getGradient(contentColors, configObj.value.bgColor?.colorDirection)
           : contentColors[0];
     }
   }

@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getCategoryList } from "@/api/store.js";
@@ -140,9 +141,7 @@ const lineStyle = computed(() => {
   if (props.dataConfig.toneConfig.tabVal) {
     switch (props.dataConfig.styleConfig.tabVal) {
       case 0:
-        styleObject[
-          "background"
-        ] = `linear-gradient(90deg, ${props.dataConfig.decorateColor.color[0].item} 0%, ${props.dataConfig.decorateColor.color[1].item} 100%)`;
+        styleObject["background"] = colorGradient(props.dataConfig.decorateColor);
         break;
       case 1:
         styleObject["border-bottom-color"] =
@@ -163,9 +162,7 @@ const textStyle = computed(() => {
         styleObject["color"] = props.dataConfig.textColor2.color[0].item;
         break;
       case 2:
-        styleObject[
-          "background"
-        ] = `linear-gradient(90deg, ${props.dataConfig.decorateColor.color[0].item} 0%, ${props.dataConfig.decorateColor.color[1].item} 100%)`;
+        styleObject["background"] = colorGradient(props.dataConfig.decorateColor);
         styleObject["color"] = props.dataConfig.textColor3.color[0].item;
         break;
     }
@@ -173,18 +170,7 @@ const textStyle = computed(() => {
   return styleObject;
 });
 const tabNavBgColor = computed(() => {
-  // 与后台导航栏（nav_bar）保持一致：逐个色值取 bgColor（内容区背景），为空时用 moduleColor（组件背景）兜底
-  const bc = props.dataConfig.bgColor;
-  const bcColors = bc && bc.color ? bc.color.map((c) => c.item) : [];
-  const mc = props.dataConfig.moduleColor;
-  const mcColors = mc && mc.color ? mc.color.map((c) => c.item) : [];
-  const colors = [bcColors[0] || mcColors[0], bcColors[1] || mcColors[1]].filter((c) => c);
-  const background =
-    colors.length >= 2
-      ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
-      : colors.length === 1
-        ? colors[0]
-        : "";
+  const background = contentGradient(props.dataConfig);
   let borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
   if (props.dataConfig.fillet.type) {
     borderRadius = `${props.dataConfig.fillet.valList[0].val * 2}rpx ${

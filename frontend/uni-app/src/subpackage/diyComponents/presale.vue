@@ -243,6 +243,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getPresellList } from "@/api/activity.js"; // 原 getAdvancellList 为拼写笔误（advance/list 预售列表）
@@ -332,15 +333,10 @@ const boxContentStyle = computed(() => {
       props.dataConfig.fillet.valList[2].val * 2
     }rpx`;
   }
-  const mc = props.dataConfig.moduleColor;
-  const colors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
   return {
     borderRadius,
     // 未设置背景色时不输出背景，避免拼出非法渐变色停靠点
-    background:
-      colors.length > 1
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
-        : colors[0] || "",
+    background: colorGradient(props.dataConfig.moduleColor),
   };
 });
 /*商品模板*/
@@ -364,7 +360,7 @@ const headerStyle = computed(() => {
   return {
     backgroundImage: styleConfig.value
       ? "url(" + imgBgUrl + ")"
-      : `linear-gradient(90deg,${props.dataConfig.headerBgColor.color[0].item} 0%,${props.dataConfig.headerBgColor.color[1].item} 100%)`,
+      : colorGradient(props.dataConfig.headerBgColor),
     borderRadius,
   };
 });
@@ -457,7 +453,7 @@ const showBtn = computed(() => {
 const btnBgColor = computed(() => {
   return {
     background: props.dataConfig.toneConfig.tabVal
-      ? `linear-gradient(90deg,${props.dataConfig.goodsBntColor.color[0].item} 0%,${props.dataConfig.goodsBntColor.color[1].item} 100%)`
+      ? colorGradient(props.dataConfig.goodsBntColor)
       : "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)",
   };
 });

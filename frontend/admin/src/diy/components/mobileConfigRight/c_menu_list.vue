@@ -199,12 +199,9 @@ function linkUrl(e) {
   }
 }
 function getLink(index, key, item) {
-  indexLast.value = item.length - 1;
-  // if (key != item.length - 1) {
-  //   return;
-  // }
+  indexLast.value = key;
   activeIndex.value = index;
-  linkaddres.value.modals = true;
+  linkaddres.value.open(item[key].value, item.find((field) => field.title === '标题')?.value);
 }
 function addBox() {
   const lastItem = configData.value.list[configData.value.list.length - 1];

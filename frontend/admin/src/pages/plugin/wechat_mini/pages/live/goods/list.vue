@@ -30,11 +30,12 @@
       </div>
     </el-card>
     <el-card :bordered="false" shadow="never" class="ivu-mt mt16">
-      <el-button v-auth="['setting-system_menus-add']"
-        class="action-row"
-        type="primary"
-        @click="menusAdd('添加商品')">添加商品
-      </el-button>
+      <div class="action-row">
+        <el-button v-auth="['setting-system_menus-add']" type="primary" @click="menusAdd">添加商品</el-button>
+        <el-button v-auth="['live-goods-syncGoods']" v-db-click :loading="syncing" @click="syncGoods">
+          同步直播商品
+        </el-button>
+      </div>
       <el-table :data="tabList"
         ref="table"
         class="mt14"
@@ -121,7 +122,7 @@ import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { ElMessage } from 'element-plus';
 import { useMediaStore } from '@/store/module/media';
-import { liveGoodsListApi, liveGoodsShowApi, liveGoodsDetailApi } from '../../../api';
+import { liveGoodsListApi, liveGoodsShowApi, liveGoodsDetailApi, liveSyncGoodsApi } from '../../../api';
 import goodsFrom from './detail.vue';
 import { modalSure } from '@/utils/public';
 import Setting from '@/setting';
@@ -151,6 +152,7 @@ const treeData = ref({
 });
 const tabList = ref([]);
 const loading = ref(false);
+const syncing = ref(false);
 const modals = ref(false);
 const total = ref(0);
 const FormData = ref({});
@@ -185,6 +187,19 @@ function getList() {
       ElMessage.error(error.msg);
       loading.value = false;
     });
+}
+/** 同步直播商品审核状态 */
+async function syncGoods() {
+  syncing.value = true;
+  try {
+    const res = await liveSyncGoodsApi();
+    ElMessage.success(res.msg);
+    getList();
+  } catch (error) {
+    ElMessage.error(error.msg);
+  } finally {
+    syncing.value = false;
+  }
 }
 /** 选择 */
 function selChange() {

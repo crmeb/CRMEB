@@ -37,9 +37,7 @@
             <div
               class="sill"
               :style="{
-                background: toneConfig
-                  ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                  : themeColor,
+                background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : themeColor,
               }"
             >
               满200可用
@@ -92,9 +90,7 @@
             <div
               class="bnt"
               :style="{
-                background: toneConfig
-                  ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                  : themeColor,
+                background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : themeColor,
                 color: toneConfig ? bntTxtColor : '#ffffff',
               }"
             >
@@ -149,9 +145,7 @@
                 :style="{
                   color: toneConfig ? bntTxtColor : colorStyle.theme,
                   borderColor: toneConfig ? bntTxtColor : colorStyle.theme,
-                  background: toneConfig
-                    ? `linear-gradient(0deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                    : 'transparent',
+                  background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : 'transparent',
                 }"
               >
                 <div class="rightCon">立即领取</div>
@@ -233,9 +227,7 @@
           <div
             class="pocket"
             :style="{
-              background: toneConfig
-                ? `linear-gradient(0deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                : themeColor2,
+              background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : themeColor2,
             }"
           >
             <div class="tips">先领券 再购物</div>
@@ -243,17 +235,13 @@
             <div
               class="bnt"
               :style="{
-                background: toneConfig
-                  ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                  : colorStyle.theme,
+                background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : colorStyle.theme,
               }"
             >
               <div
                 class="bntCon"
                 :style="{
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                    : 'rgba(255, 255, 255, 0.9)',
+                  background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : 'rgba(255, 255, 255, 0.9)',
                   color: toneConfig ? bntTxtColor : colorStyle.theme,
                 }"
               >
@@ -275,9 +263,7 @@
             class="item acea-row row-middle"
             :style="{
               marginRight: spacingConfig + 'px',
-              background: toneConfig
-                ? `linear-gradient(0deg,${bntBgColorRight} 0%,${bntBgColorLeft} 100%)`
-                : themeColor2,
+              background: toneConfig ? colorGradient(configObj?.bntBgColor, 180) : themeColor2,
             }"
             v-for="(item, index) in numberConfig"
             :key="index"
@@ -640,6 +626,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -677,8 +664,6 @@ const couponMoneyColor = ref('');
 const couponReduceColor = ref('');
 const couponTypeColor = ref('');
 const bntTxtColor = ref('');
-const bntBgColorLeft = ref('');
-const bntBgColorRight = ref('');
 const moduleColor = ref('');
 const configObj = ref(null);
 const bgRadius = ref(0);
@@ -702,14 +687,10 @@ function setConfig(data) {
   couponReduceColor.value = data.couponReduceColor.color[0].item;
   couponTypeColor.value = data.couponTypeColor.color[0].item;
   bntTxtColor.value = data.bntTxtColor.color[0].item;
-  bntBgColorLeft.value = data.bntBgColor.color[0].item;
-  bntBgColorRight.value = data.bntBgColor.color[1].item;
   couponBgColor.value = data.couponBgColor.color[0].item;
   spacingConfig.value = data.spacingConfig.val;
   // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  let moduleColorLeft = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  let moduleColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
-  moduleColor.value = `linear-gradient(90deg,${moduleColorLeft} 0%,${moduleColorRight} 100%)`;
+  moduleColor.value = contentGradient(data);
   let fillet = data.fillet.type;
   let filletVal = data.fillet.val;
   let valList = data.fillet.valList;

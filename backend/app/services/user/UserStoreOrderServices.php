@@ -70,13 +70,12 @@ class UserStoreOrderServices extends BaseService
             $where[] = ['u.nickname|u.phone', 'LIKE', "%$keyword%"];
         }
         [$page, $limit] = $this->getPageValue();
-        $field = "u.uid,u.nickname,u.phone,u.avatar,from_unixtime(u.add_time,'%Y/%m/%d') as time,u.spread_time,(SELECT COUNT(*) FROM eb_user su WHERE su.spread_uid = u.uid) as childCount,p.orderCount,p.numberCount";
-        $list = $this->dao->getUserSpreadCountList($where, $field, $orderBy, $page, $limit);
-        /** @var UserServices $userServices */
-        $userServices = app()->make(UserServices::class);
-        foreach ($list as &$item) {
-            $item['childCount'] = count($userServices->getUserSpredadUids($item['uid'], 1)) ?? 0;
-        }
-        return $list;
+        $field = "u.uid,u.nickname,u.phone,u.avatar,from_unixtime(u.add_time,'%Y/%m/%d') as time,u.spread_time,p.orderCount,p.numberCount";
+        // 与 getUserSpredadUids 使用相同的关系来源，在分页前完成统计和排序。
+        $relationTable = proxy_event_result(event('DistributionServiceProxy', [
+            'service' => 'DistributionRelationServices',
+            'action' => 'getTableName',
+        ]));
+        return $this->dao->getUserSpreadCountList($where, $field, $orderBy, $page, $limit, $relationTable);
     }
 }

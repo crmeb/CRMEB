@@ -43,10 +43,11 @@ class LangCodeServices extends BaseService
     public function langCodeList(array $where = [])
     {
         [$page, $limit] = $this->getPageValue();
-        $list = $this->dao->selectList($where, '*', $page, $limit, 'id desc', [], true)->toArray();
         /** @var LangTypeServices $langTypeServices */
         $langTypeServices = app()->make(LangTypeServices::class);
         $typeList = $langTypeServices->getColumn([['status', '=', 1], ['is_del', '=', 0]], 'language_name,file_name,id', 'id');
+        $where[] = ['type_id', 'in', array_keys($typeList)];
+        $list = $this->dao->selectList($where, '*', $page, $limit, 'id desc', [], true)->toArray();
         $langType = [
             'isAdmin' => [
                 ['title' => '页面语言', 'value' => 0],

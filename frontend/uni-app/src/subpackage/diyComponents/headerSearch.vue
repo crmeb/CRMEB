@@ -133,6 +133,7 @@
 </template>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed, getCurrentInstance, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import util from "@/utils/util.js";
@@ -255,27 +256,12 @@ const serchWrapperStyle = computed(() => {
       props.dataConfig.fillet.valList[2].val * 2
     }rpx`;
   }
-  const bc = props.dataConfig.bgColor;
-  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-  const mc = props.dataConfig.moduleColor;
-  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-  const colors = bcColors.length ? bcColors : mcColors;
-  // 未设置背景色时不输出背景，避免拼出非法渐变色停靠点
-  if (!colors.length) return { background: "" };
-  if (colors.length === 1) return { background: colors[0] };
-  return {
-    background: `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`,
-  };
+  return { background: contentGradient(props.dataConfig) };
 });
 const statusBarStyle = computed(() => {
-  const mc = props.dataConfig.moduleColor;
-  const colors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
   return {
     height: `${statusBarHeight}px`,
-    background:
-      colors.length > 1
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
-        : colors[0] || "",
+    background: colorGradient(props.dataConfig.moduleColor),
   };
 });
 const txtPosition = computed(() => {

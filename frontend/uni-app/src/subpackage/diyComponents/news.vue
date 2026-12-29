@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import uniNoticeBar from "@/components/uniNoticeBar/uni-notice-bar.vue";
@@ -136,18 +137,7 @@ const newsWrapperStyle = computed(() => {
   }
   return {
     borderRadius,
-    background: (() => {
-      const bc = props.dataConfig.bgColor;
-      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-      const mc = props.dataConfig.moduleColor;
-      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-      const colors = bcColors.length ? bcColors : mcColors;
-      return colors.length >= 2
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
-        : colors.length === 1
-          ? colors[0]
-          : "";
-    })(),
+    background: contentGradient(props.dataConfig),
   };
 });
 const moreStyle = computed(() => {
@@ -163,7 +153,7 @@ const titleStyle = computed(() => {
 const leftStyle = computed(() => {
   return {
     background: props.dataConfig.toneConfig.tabVal
-      ? `linear-gradient(90deg, ${props.dataConfig.titleBgColor.color[0].item} 0%, ${props.dataConfig.titleBgColor.color[1].item} 100%)`
+      ? colorGradient(props.dataConfig.titleBgColor)
       : "var(--view-theme)",
     color: props.dataConfig.toneConfig.tabVal
       ? props.dataConfig.titleColor.color[0].item

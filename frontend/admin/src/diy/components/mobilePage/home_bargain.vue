@@ -113,9 +113,7 @@
                 v-if="!bargainConfig"
                 :style="{
                   color: toneConfig ? goodsBntTxtColor : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(270deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                    : themeColor,
+                  background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                 }"
               >
                 参与砍价
@@ -183,9 +181,7 @@
                 v-if="!bargainConfig"
                 :style="{
                   color: toneConfig ? goodsBntTxtColor : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                    : themeColor,
+                  background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                 }"
               >
                 去砍价
@@ -261,9 +257,7 @@
                 v-if="checkboxInfo.indexOf(1) != -1"
                 :style="{
                   color: toneConfig ? joinNumColor2 : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${joinBgColorLeft} 0%,${joinBgColorRight} 100%)`
-                    : themeColor2,
+                  background: toneConfig ? colorGradient(configObj?.joinBgColor) : themeColor2,
                 }"
               >
                 175人参与活动
@@ -928,6 +922,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -987,8 +982,6 @@ const goodsName = ref('');
 const goodsNameColor = ref('');
 const goodsPriceColor = ref('');
 const toneConfig = ref(0);
-const goodsBntColorLeft = ref('');
-const goodsBntColorRight = ref('');
 const goodStyleConfig = ref(0);
 const goodsBntTxtColor = ref('');
 const bargainConfig = ref(0);
@@ -996,8 +989,6 @@ const numberConfig = ref(1);
 const joinNumColor = ref('');
 const joinNumColor2 = ref('');
 const bargainPriceColor = ref('');
-const joinBgColorLeft = ref('');
-const joinBgColorRight = ref('');
 const themeColor = ref('');
 const themeColor2 = ref('');
 const bgColor = ref('');
@@ -1028,9 +1019,7 @@ function setConfig(data) {
     if (data.mbConfig) data.marginConfig.valList[0].val = data.mbConfig.val;
   }
   // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  let bgColorLeft = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  let bgColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
-  bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
+  bgColor.value = contentGradient(data);
   if (data.mbConfig || data.marginConfig) {
     restoreActivityTitleImages(data, defaultConfig);
     header.value = getActivityHeader(data);
@@ -1058,8 +1047,6 @@ function setConfig(data) {
     goodsNameColor.value = data.goodsNameColor.color[0].item;
     goodsPriceColor.value = data.goodsPriceColor.color[0].item;
     toneConfig.value = data.toneConfig.tabVal;
-    goodsBntColorLeft.value = data.goodsBntColor.color[0].item;
-    goodsBntColorRight.value = data.goodsBntColor.color[1].item;
     goodStyleConfig.value = data.goodStyleConfig.tabVal;
     goodsBntTxtColor.value = data.goodsBntTxtColor.color[0].item;
     bargainConfig.value = data.bargainConfig.tabVal;
@@ -1067,8 +1054,6 @@ function setConfig(data) {
     joinNumColor.value = data.styleConfig.tabVal ? data.joinNumColor.color[0].item : data.joinNumColor2.color[0].item;
     joinNumColor2.value = data.joinNumColor.color[0].item;
     bargainPriceColor.value = data.bargainPriceColor.color[0].item;
-    joinBgColorLeft.value = data.joinBgColor.color[0].item;
-    joinBgColorRight.value = data.joinBgColor.color[1].item;
     themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
     themeColor2.value = `linear-gradient(270deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;
   }

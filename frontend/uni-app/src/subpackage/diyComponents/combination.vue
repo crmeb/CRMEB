@@ -301,6 +301,7 @@
 </template>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getActivityTitleImage } from "./activityHeader.js";
@@ -389,18 +390,7 @@ const boxContentStyle = computed(() => {
   }
   return {
     borderRadius,
-    background: (() => {
-      const bc = props.dataConfig.bgColor;
-      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-      const mc = props.dataConfig.moduleColor;
-      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-      const colors = bcColors.length ? bcColors : mcColors;
-      return colors.length >= 2
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
-        : colors.length === 1
-          ? colors[0]
-          : "";
-    })(),
+    background: contentGradient(props.dataConfig),
   };
 });
 /*商品模板*/
@@ -424,7 +414,7 @@ const headerStyle = computed(() => {
   return {
     backgroundImage: styleConfig.value
       ? `url("${imgBgUrl}")`
-      : `linear-gradient(90deg,${props.dataConfig.headerBgColor.color[0].item} 0%,${props.dataConfig.headerBgColor.color[1].item} 100%)`,
+      : colorGradient(props.dataConfig.headerBgColor),
     borderRadius,
   };
 });
@@ -523,7 +513,7 @@ const showBtn = computed(() => {
 const btnBgColor = computed(() => {
   return {
     background: props.dataConfig.toneConfig.tabVal
-      ? `linear-gradient(90deg,${props.dataConfig.goodsBntColor.color[1].item} 0%,${props.dataConfig.goodsBntColor.color[0].item} 100%)`
+      ? colorGradient(props.dataConfig.goodsBntColor, 270)
       : "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)",
     color: props.dataConfig.goodsBntTxtColor.color[0].item,
   };

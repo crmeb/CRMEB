@@ -41,7 +41,7 @@ class ShippingTemplatesNoDeliveryDao extends BaseDao
      */
     public function getShippingGroupArray(array $where, string $group, string $field, string $key)
     {
-        return $this->search($where)->group($group)->column($field, $key);
+        return $this->search($where)->group($group)->orderRaw('MIN(id) ASC')->column($field, $key);
     }
 
     /**

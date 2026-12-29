@@ -212,20 +212,13 @@ class TradeStatisticServices extends BaseService
     public function tradeGroupMoney($where, $selectType)
     {
 
-        //商品订单收入
-        $orderGroup = "add_time";
-        $OrderMoney = $this->getOrderTotalMoney($where, $selectType, $orderGroup);
-        //用户充值收入
-        $rechargeGroup = "add_time";
-        $RechargeMoneyHome = $this->getRechargeTotalMoney($where, $selectType, $rechargeGroup);
-        $RechargeMoneyAdmin = $this->getBillYeTotalMoney($where, $selectType, $rechargeGroup);
+        // 按实际入账时间分组，避免跨月支付落到下单月份或查询区间外。
+        $OrderMoney = $this->getOrderTotalMoney($where, $selectType, 'pay_time');
+        $RechargeMoneyHome = $this->getRechargeTotalMoney($where, $selectType, 'pay_time');
+        $RechargeMoneyAdmin = $this->getBillYeTotalMoney($where, $selectType, 'add_time');
         $RechargeMoney = $this->totalArrData([$RechargeMoneyHome, $RechargeMoneyAdmin]);
-        //购买会员收入
-        $memberGroup = "add_time";
-        $MemberMoney = $this->getMemberTotalMoney($where, $selectType, $memberGroup);
-        //线下收款收入
-        $offlineGroup = "add_time";
-        $OfflineMoney = $this->getOfflineTotalMoney($where, $selectType, $offlineGroup);
+        $MemberMoney = $this->getMemberTotalMoney($where, $selectType, 'pay_time');
+        $OfflineMoney = $this->getOfflineTotalMoney($where, $selectType, 'pay_time');
         return $this->totalArrData([$OrderMoney, $RechargeMoney, $MemberMoney, $OfflineMoney]);
     }
 
@@ -743,63 +736,32 @@ class TradeStatisticServices extends BaseService
      */
     public function trendYdata(array $data, array $timeKey)
     {
-        $hourMoney = array();
-        $timeData = array();
-        //获取日期之间的天数
-        $getDayRange = function ($date, $timeKey) {
-            $datearr = [];
-            $stime = strtotime($timeKey['start_time']);
-            $etime = strtotime($timeKey['end_time']);
-            while ($stime <= $etime) {
-                $datearr['x'][] = date($date, $stime);
-                $datearr['y'][] = date($date, $stime);
-                $stime = $stime + 86400;
+        $format = trade_trend_format($timeKey['days']);
+        $x = [];
+        if ($format === 'H') {
+            for ($hour = 0; $hour <= 24; $hour++) {
+                $x[] = sprintf('%02d', $hour);
             }
-            return $datearr;
-        };
-        //获取日期之间的月份
-        $getMonthRange = function ($date, $timeKey) {
-            $datearr = [];
-            $stime = date('Y-m-d', strtotime($timeKey['start_time']));
-            $etime = date('Y-m-d', strtotime($timeKey['end_time']));
-            $start = new \DateTime($stime);
-            $end = new \DateTime($etime);
-            $interval = \DateInterval::createFromDateString('1 month');
-            $period = new \DatePeriod($start, $interval, $end);
-            foreach ($period as $dt) {
-                $datearr['x'][] = $dt->format($date);
-                $datearr['y'][] = $dt->format($date);
+        } else {
+            $start = new \DateTimeImmutable($timeKey['start_time']);
+            $end = new \DateTimeImmutable($timeKey['end_time']);
+            $step = new \DateInterval('P1D');
+            if ($format === 'Y-m') {
+                // 从月初递增，防止 29～31 日跨过短月，并保留最后一个不完整月份。
+                $start = $start->modify('first day of this month');
+                $step = new \DateInterval('P1M');
             }
-            return $datearr;
-        };
-        if ($timeKey['days'] == 1) {
-            for ($i = 0; $i <= 24; $i++) {
-                $timeData['x'][] = (string)($i < 10 ? ('0' . $i) : $i);
-                $timeData['y'][] = $i < 10 ? ('0' . $i) : $i;
-                //$timeData['y'][] = $i < 10 ? ('0' . $i . ":00") : $i . ":00";
-                //$timeData['x'][] = $i < 10 ? ('0' . $i . ":00") : $i . ":00";
-            }
-        } elseif ($timeKey['days'] == 30) {
-            $timeData = $getDayRange('Y-m-d', $timeKey);
-        } elseif ($timeKey['days'] == 365) {
-            $timeData = $getMonthRange('Y-m', $timeKey);
-        } elseif ($timeKey['days'] > 1 && $timeKey['days'] < 30) {
-            $timeData = $getDayRange('Y-m-d', $timeKey);
-        } elseif ($timeKey['days'] > 30 && $timeKey['days'] < 365) {
-            $timeData = $getMonthRange('Y-m', $timeKey);
-        }
-        if ($data) {
-            $hourMoney = array_column($data, 'number', 'time');
-        }
-        $y = array();
-        foreach ($timeData['y'] as $k => $v) {
-            if (array_key_exists($v, $hourMoney)) {
-                $y[$v] = $hourMoney[$v];
-            } else {
-                $y[$v] = 0;
+            for ($date = $start; $date <= $end; $date = $date->add($step)) {
+                $x[] = $date->format($format);
             }
         }
-        return ['x' => $timeData['x'], 'y' => $y];
+
+        $amounts = array_column($data, 'number', 'time');
+        $y = [];
+        foreach ($x as $label) {
+            $y[$label] = $amounts[$label] ?? 0;
+        }
+        return compact('x', 'y');
     }
 
     /**

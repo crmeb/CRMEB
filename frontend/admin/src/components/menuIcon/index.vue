@@ -35,15 +35,16 @@ const legacyClass = computed(() => (props.icon.startsWith('el-icon-') ? props.ic
 // 对齐 el-icon 在菜单中的尺寸与间距
 .menu-icon {
   width: 1em;
-  font-size: 16px;
   margin-right: 5px;
   text-align: center;
   vertical-align: middle;
   flex-shrink: 0;
 }
 
-// Element Plus 图标走组件默认渲染，需压过菜单内 .el-icon 的默认 18px
+// 统一图标字体和 Element Plus 图标的尺寸，覆盖菜单内 .el-icon 的默认 18px。
+.menu-icon,
+.el-icon,
 .el-menu .el-icon {
-  font-size: 16px;
+  font-size: 14px;
 }
 </style>

@@ -8,7 +8,7 @@
     >
       <div class="hd">
         <p class="txt" :style="{ color: txtColor }">{{ titleTxt }}</p>
-        <p class="color-txt" :style="`background: linear-gradient(90deg,${bgColor[0].item},${bgColor[1].item});`">
+        <p class="color-txt" :style="{ background: colorGradient(configObj.bgColor) }">
           {{ msgTxt }}
         </p>
       </div>
@@ -314,6 +314,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 

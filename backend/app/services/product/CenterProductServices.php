@@ -2504,22 +2504,13 @@ class CenterProductServices extends BaseService
                 /** @var StoreCartServices $cartServices */
                 $cartServices = app()->make(StoreCartServices::class);
                 $cartNumList = $cartServices->productIdByCartNum($productIds, $uid);
-                $data = [];
-                foreach ($cartNumList as $item) {
-                    $data[$item['product_id']][] = $item['cart_num'];
-                }
-                $newNumList = [];
-                foreach ($data as $key => $item) {
-                    $newNumList[$key] = array_sum($item);
-                }
-                $cartNumList = $newNumList;
             } else {
                 $cartNumList = [];
             }
             foreach ($list as &$item) {
                 // 多规格标记直接由中台表 spec_type 决定，不再查询 eb_store_product_attr_value
                 $item['is_att'] = !empty($item['spec_type']);
-                $item['cart_num'] = $cartNumList[$item['id']] ?? 0;
+                $item['cart_num'] = (int)($cartNumList[$item['id']] ?? 0);
             }
         }
         return $list;
@@ -3430,6 +3421,8 @@ class CenterProductServices extends BaseService
             '购买送积分'
         ];
         $filename = '商品迁移数据_' . date('YmdHis', time());
+        // 分页按商品计算，整页商品无启用规格时也要继续读取后面的商品。
+        $pageProductCount = count($productList);
         $export = $fileKey = [];
         if (!empty($productList)) {
             $productList = array_column($productList, null, 'id');
@@ -3540,7 +3533,7 @@ class CenterProductServices extends BaseService
                 }
             }
         }
-        return compact('header', 'fileKey', 'export', 'filename');
+        return compact('header', 'fileKey', 'export', 'filename', 'pageProductCount');
     }
 
     public function productImport($file)
@@ -4112,7 +4105,7 @@ class CenterProductServices extends BaseService
     public function getTypeList(): array
     {
         /** @var \crmeb\trade\product\ProductTypeRegistry $registry */
-        $registry = $this->app->make(\crmeb\trade\product\ProductTypeRegistry::class);
+        $registry = app()->make(\crmeb\trade\product\ProductTypeRegistry::class);
         return $registry->allInfo();
     }
 }

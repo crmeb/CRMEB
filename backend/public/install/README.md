@@ -64,7 +64,7 @@ MySQL 校验（前端提交 `mysqldbpwd` 触发）：
 | `-2` | 安装连接启用了 `ANSI_QUOTES`，需移除该模式后重新连接 |
 | `-3` | 目标数据库非空（已存在数据表，不允许覆盖安装） |
 | `-4` | 数据库不存在且无权限创建 |
-| `-5` | MySQL 版本过低（须 ≥ 5.7，推荐 8.0） |
+| `-5` | MySQL 版本过低（须 ≥ 5.7.8，推荐 8.0） |
 
 Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → `auth`（有密码时）→ `select`（指定库时）→ `set` 写入测试键，返回 `1` 成功、`-1` redis 扩展缺失或对象创建失败、`-3` 连接或写入失败。
 
@@ -154,4 +154,4 @@ Redis 校验（前端提交 `redisdbpwd` 触发）：实际执行 `connect` → 
 - **数据库不存在时自动创建**：按 `utf8mb4` / `utf8mb4_general_ci` 字符集执行 `CREATE DATABASE IF NOT EXISTS`。
 - **管理员账户**：收尾阶段清空 `system_admin` 后写入 id=1 的超级管理员（账号为步骤3填写，密码经 `PASSWORD_BCRYPT` 加密，角色 `roles=1`）。
 - **站点域名写入**：收尾阶段将安装访问域名以 JSON 字符串形式更新到 `system_config` 的 `site_url`（与系统配置读取侧 `json_decode` 约定一致）。
-- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7（推荐 8.0，安装时可保留严格模式）。安装时需要启用 `fileinfo` 和 `redis` 两个 PHP 扩展。
+- **最低要求**：PHP 8.2-8.4（不含 8.5+，默认 8.4），MySQL ≥ 5.7.8（推荐 8.0，安装时可保留严格模式）。安装时需要启用 `fileinfo` 和 `redis` 两个 PHP 扩展。

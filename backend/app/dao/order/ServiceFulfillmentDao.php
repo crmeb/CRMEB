@@ -38,6 +38,6 @@ class ServiceFulfillmentDao extends BaseDao
     public function create(array $data): int
     {
         $model = $this->getModel()::create($data);
-        return $model->id ?? 0;
+        return (int)$model->id;
     }
 }

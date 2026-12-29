@@ -82,7 +82,7 @@ export function getType(params) {
 
 /**
  * @description 账单记录列表
- * @param {Object} param data {Object} 传值参数
+ * @param {Object} params compact=1 时返回 bill_range，默认保留流水 ID 列表
  */
 export function getRecord(params) {
   return request({

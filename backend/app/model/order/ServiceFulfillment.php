@@ -19,6 +19,14 @@ use crmeb\traits\ModelTrait;
  * 服务履约单模型
  * 表：eb_service_fulfillment
  * 管理实物商品安装、维修、换货等服务履约流程
+ * @property int $id
+ * @property string $fulfillment_no
+ * @property int $order_center_id
+ * @property string $order_no
+ * @property int $uid
+ * @property string $type
+ * @property string $status
+ * @property int $add_time
  */
 class ServiceFulfillment extends BaseModel
 {

@@ -304,7 +304,7 @@
                             $('#J_install_tip_dbport').html('');
                             $('#J_install_tip_dbuser').html('');
                             $('#J_install_tip_dbpw').html('');
-                            $('#J_install_tip_dbname').html('<span for="dbname" generated="true" class="tips_error" >MySql数据库必须是5.6及以上版本</span>');
+                            $('#J_install_tip_dbname').html('<span for="dbname" generated="true" class="tips_error" >请使用 MySQL <?php echo MYSQL_MIN_VERSION; ?> 及以上版本</span>');
                             return false;
                         } else if (res == 1) {
                             $('#J_install_tip_dbhost').html('');

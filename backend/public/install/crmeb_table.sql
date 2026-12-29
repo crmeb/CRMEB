@@ -1155,6 +1155,24 @@ CREATE TABLE IF NOT EXISTS `eb_refund_order` (
   KEY `idx_order_state` (`order_center_id`,`state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='统一退款单';
 
+-- eb_service_fulfillment：订单服务履约单
+CREATE TABLE IF NOT EXISTS `eb_service_fulfillment` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '履约单主键',
+  `fulfillment_no` varchar(32) NOT NULL DEFAULT '' COMMENT '履约单号',
+  `order_center_id` bigint unsigned NOT NULL DEFAULT '0' COMMENT '订单中台主键',
+  `order_no` varchar(32) NOT NULL DEFAULT '' COMMENT '订单号',
+  `uid` int unsigned NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `type` varchar(32) NOT NULL DEFAULT 'installation' COMMENT '服务类型（installation 上门安装）',
+  `status` varchar(32) NOT NULL DEFAULT 'pending_assign' COMMENT '履约状态（pending_assign 待派单）',
+  `add_time` int NOT NULL DEFAULT '0' COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_fulfillment_no` (`fulfillment_no`),
+  KEY `idx_order_center_id` (`order_center_id`),
+  KEY `idx_order_no` (`order_no`),
+  KEY `idx_uid` (`uid`),
+  KEY `idx_status_add_time` (`status`,`add_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='订单服务履约单';
+
 -- eb_shared_table_registry：插件间共享表准入登记表
 CREATE TABLE IF NOT EXISTS `eb_shared_table_registry` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键ID',

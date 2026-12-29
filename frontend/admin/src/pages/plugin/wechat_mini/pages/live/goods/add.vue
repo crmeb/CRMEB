@@ -171,6 +171,7 @@ function bindSub() {
     })
     .catch((error) => {
       disabled.value = false;
+      loadings.value = false;
       ElMessage.error(error.msg);
     });
 }

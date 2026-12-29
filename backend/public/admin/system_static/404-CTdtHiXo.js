@@ -1,0 +1,1 @@
+import{Wu as e,Xd as t,jd as n,od as r}from"./common-DD62-K3K.js";import{t as i}from"./error-content-DggtoIkz.js";e();var a=`/admin/system_static/error-404-DHVJrDpZ.svg`,o=Object.assign({name:`error_404`},{__name:`index`,setup(e){let o=a;return(e,a)=>(n(),r(i,{code:`404`,desc:`抱歉，你访问的页面不存在`,src:t(o)},null,8,[`src`]))}});export{o as default};

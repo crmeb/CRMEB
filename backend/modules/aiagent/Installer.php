@@ -885,6 +885,7 @@ class Installer extends BaseModuleInstaller
         Db::name('system_crontab')->insert([
             'name'                => 'AI 自动化任务调度',
             'mark'                => 'aiAgentTask',
+            'customCode'          => '',
             'content'             => '扫描到期的 AI 自动化任务并入队执行（aiagent 模块）',
             'type'                => 2,
             'minute'              => 1,

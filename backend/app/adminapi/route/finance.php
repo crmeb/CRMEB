@@ -15,17 +15,11 @@ use think\facade\Route;
  */
 Route::group('finance', function () {
 
-
-    /** 资金记录 */
+    /** 余额记录 */
     Route::group(function () {
-        //筛选类型
-        Route::get('finance/bill_type', [\app\adminapi\controller\finance\FinanceController::class, 'billType'])->option(['real_name' => '资金记录类型']);
-        //资金记录
-        Route::get('finance/list', [\app\adminapi\controller\finance\FinanceController::class, 'list'])->option(['real_name' => '资金记录列表']);
-        /** 余额记录 */
         Route::get('balance/list', [\app\adminapi\controller\finance\UserBalanceController::class, 'balanceList'])->option(['real_name' => '余额记录列表']);
         Route::post('balance/set_mark/:id', [\app\adminapi\controller\finance\UserBalanceController::class, 'balanceRecordRemark'])->option(['real_name' => '余额记录备注']);
-    })->option(['parent' => 'finance', 'cate_name' => '资金记录']);
+    })->option(['parent' => 'finance', 'cate_name' => '余额记录']);
 
     /** 充值记录（系统自带，不依赖充值插件） */
     Route::group(function () {

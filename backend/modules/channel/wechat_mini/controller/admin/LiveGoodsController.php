@@ -11,6 +11,7 @@
 namespace modules\channel\wechat_mini\controller\admin;
 
 use app\adminapi\controller\AuthController;
+use modules\channel\wechat_mini\sdk\MiniProgramService;
 use modules\channel\wechat_mini\service\LiveGoodsServices;
 use think\facade\App;
 
@@ -113,6 +114,7 @@ class LiveGoodsController extends AuthController
      */
     public function syncGoods()
     {
+        MiniProgramService::checkLiveConfig();
         $this->services->syncGoodStatus();
         return app('json')->success('同步成功');
     }

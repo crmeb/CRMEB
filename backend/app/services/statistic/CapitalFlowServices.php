@@ -195,15 +195,17 @@ class CapitalFlowServices extends BaseService
             switch ($where['type']) {
                 case "day" :
                     $item['title'] = "日账单";
-                    $item['add_time'] = date('Y-m-d', $item['add_time']);
+                    $item['add_time'] = $item['day'];
                     break;
                 case "week" :
                     $item['title'] = "周账单";
-                    $item['add_time'] = '第' . $item['day'] . '周(' . date('m', $item['add_time']) . '月)';
+                    [$year, $week] = explode('-', $item['day']);
+                    $item['day'] = $week;
+                    $item['add_time'] = $year . '年第' . $week . '周';
                     break;
                 case "month" :
                     $item['title'] = "月账单";
-                    $item['add_time'] = date('Y-m', $item['add_time']);
+                    $item['add_time'] = $item['day'];
                     break;
             }
         }

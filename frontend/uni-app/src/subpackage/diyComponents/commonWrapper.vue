@@ -8,6 +8,7 @@
 
 <script setup>
 import { computed } from "vue";
+import { getGradient, outerBackground } from "./gradient";
 
 defineOptions({ name: "commonWrapper" });
 
@@ -95,24 +96,7 @@ const boxStyle = computed(() => {
         // 与背景颜色（moduleColor）同一口径：空色值视为未设置，避免拼出非法渐变导致整块背景失效
         const colors = colorConfig.color.map((c) => c.item).filter((c) => c);
         if (colors.length > 1) {
-          let deg = "90deg";
-          if (colorDirection) {
-            switch (colorDirection.tabVal) {
-              case 0:
-                deg = "90deg";
-                break;
-              case 1:
-                deg = "180deg";
-                break;
-              case 2:
-                deg = "135deg";
-                break;
-              case 3:
-                deg = "200deg";
-                break;
-            }
-          }
-          style.background = `linear-gradient(${deg}, ${colors[0]} 0%, ${colors[1]} 100%)`;
+          style.background = getGradient(colors, colorDirection);
         } else if (colors.length === 1) {
           style.background = colors[0];
         }
@@ -183,24 +167,10 @@ const boxStyle = computed(() => {
   }
   return style;
 });
-const bottomBgColor = computed(() => {
-  const config = props.config || {};
-  let style = {
-    overflow: "hidden",
-  };
-  // 外层背景优先取 moduleColor（"背景颜色"，系统标准字段，支持双色渐变），无有效颜色时回退 bottomBgColor
-  const moduleColor = config.moduleColor;
-  const moduleColors =
-    moduleColor && moduleColor.color ? moduleColor.color.map((c) => c.item).filter((c) => c) : [];
-  if (moduleColors.length > 1) {
-    style.background = `linear-gradient(90deg, ${moduleColors[0]} 0%, ${moduleColors[1]} 100%)`;
-  } else if (moduleColors.length === 1) {
-    style.background = moduleColors[0];
-  } else if (config.bottomBgColor && config.bottomBgColor.color && config.bottomBgColor.color[0]) {
-    style.background = config.bottomBgColor.color[0].item;
-  }
-  return style;
-});
+const bottomBgColor = computed(() => ({
+  overflow: "hidden",
+  background: outerBackground(props.config || {}),
+}));
 </script>
 
 <style scoped></style>

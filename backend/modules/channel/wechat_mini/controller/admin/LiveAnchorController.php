@@ -44,10 +44,11 @@ class LiveAnchorController extends AuthController
      */
     public function list()
     {
-        $where = $this->request->postMore([
+        [$keyword, $forRoom] = $this->request->getMore([
             ['kerword', ''],
-        ]);
-        return app('json')->success($this->services->getList($where));
+            [['for_room', 'd'], 0],
+        ], true);
+        return app('json')->success($this->services->getList(['kerword' => $keyword], (bool)$forRoom));
     }
 
     /**

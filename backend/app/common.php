@@ -553,6 +553,23 @@ if (!function_exists('sort_city_tier')) {
     }
 }
 
+if (!function_exists('trade_trend_format')) {
+    /**
+     * 交易趋势的坐标和数据库分组使用相同的时间粒度。
+     * @param int $days 统计时间跨度
+     * @param bool $mysql 是否返回 MySQL 日期格式
+     * @return string
+     */
+    function trade_trend_format(int $days, bool $mysql = false): string
+    {
+        return match (true) {
+            $days === 1 => $mysql ? '%H' : 'H',
+            $days <= 30 => $mysql ? '%Y-%m-%d' : 'Y-m-d',
+            default => $mysql ? '%Y-%m' : 'Y-m',
+        };
+    }
+}
+
 if (!function_exists('time_tran')) {
     /**
      * 时间戳人性化转化

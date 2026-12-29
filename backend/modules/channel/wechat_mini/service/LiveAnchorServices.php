@@ -14,6 +14,7 @@ namespace modules\channel\wechat_mini\service;
 
 
 use modules\channel\wechat_mini\dao\LiveAnchorDao;
+use modules\channel\wechat_mini\sdk\MiniProgramService;
 use crmeb\basic\BaseService;
 use crmeb\exceptions\AdminException;
 use crmeb\services\CacheService;
@@ -56,8 +57,12 @@ class LiveAnchorServices extends BaseService
         return $this->dao->get($id);
     }
 
-    public function getList(array $where)
+    public function getList(array $where, bool $forRoom = false)
     {
+        // 创建直播间时提前提示，主播管理列表不依赖微信配置。
+        if ($forRoom) {
+            MiniProgramService::checkLiveConfig();
+        }
         [$page, $limit] = $this->getPageValue();
         $where['is_del'] = 0;
         $list = $this->dao->getList($where, '*', $page, $limit);
@@ -72,6 +77,7 @@ class LiveAnchorServices extends BaseService
      */
     public function add(int $id)
     {
+        MiniProgramService::checkLiveConfig();
         $anchor = $this->getLiveAnchor($id);
         $field = array();
         if (!$anchor) {
@@ -102,6 +108,7 @@ class LiveAnchorServices extends BaseService
      */
     public function save(int $id, array $data)
     {
+        MiniProgramService::checkLiveConfig();
         $liveAnchor = $this->dao->get(['wechat' => $data['wechat'], 'is_del' => 0]);
         // 通过事件调用微信小程序主播角色查询接口，解耦 activity 与 channel 模块
         if (!event('MiniProgramApiCall', [

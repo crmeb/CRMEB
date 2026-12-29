@@ -205,7 +205,7 @@ function shapeDown(e) {
   }
 }
 function getLink() {
-  linkaddres.value.modals = true;
+  linkaddres.value.open(url.value);
 }
 function linkUrl(e) {
   url.value = e;

@@ -104,7 +104,6 @@ const isShowAuth = ref(false); //是否隐藏授权
 const hotScroll = ref(false);
 const hotPage = ref(1);
 const hotLimit = ref(10);
-const isItemAll = ref([]);
 const imgHost = HTTP_REQUEST_URL;
 
 // ---------- 生命周期 ----------
@@ -227,27 +226,17 @@ function picCheckbox(event, index) {
 	}
 }
 function checkboxChange(event) {
-	let timeList = event.detail.value;
-	isItemAll.value = timeList;
-	visitList.value.forEach((item, index) => {
-		if (timeList.indexOf(item.time) !== -1) {
-			item.checked = true;
-		} else {
-			item.checked = false;
-		}
-		item.picList.forEach(j => {
-			if (item.checked) {
-				j.checked = true;
-			} else {
-				j.checked = false;
-			}
-		})
-	})
-	if (timeList.length === visitList.value.length) {
-		isAllSelect.value = true;
-	} else {
-		isAllSelect.value = false;
-	}
+	const selectedDates = new Set(event.detail.value);
+	visitList.value.forEach(item => {
+		const checked = selectedDates.has(item.time);
+		// 日期未全选时仍可能有单选商品，只同步勾选状态发生变化的日期。
+		if (item.checked === checked) return;
+		item.checked = checked;
+		item.picList.forEach(product => {
+			product.checked = checked;
+		});
+	});
+	isAllSelect.value = selectedDates.size === visitList.value.length;
 }
 function forGoods(val) {
 	if (!visitList.value.length) return
@@ -303,17 +292,14 @@ function get_user_visit_list() {
 			}
 		}
 		for (let x = 0; x < times.value.length; x++) {
-			visitList.value[x].checked = isAllSelect.value ? true : false;
+			const group = visitList.value[x];
 			for (let j = 0; j < res.data.list.length; j++) {
-				if (times.value[x] === res.data.list[j].time_key) {
-					if (isAllSelect.value) {
-						res.data.list[j].checked = true;
-					} else {
-						res.data.list[j].checked = false;
-					}
-					visitList.value[x].picList.push(res.data.list[j])
+				if (group.time === res.data.list[j].time_key) {
+					res.data.list[j].checked = isAllSelect.value;
+					group.picList.push(res.data.list[j]);
 				}
 			}
+			group.checked = group.picList.length > 0 && group.picList.every(product => product.checked);
 		}
 		let loadendNew = res.data.list.length < limit.value;
 		loadend.value = loadendNew;

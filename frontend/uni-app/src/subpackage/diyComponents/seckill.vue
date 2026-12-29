@@ -329,6 +329,7 @@ export default {
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getActivityTitleImage } from "./activityHeader.js";
@@ -424,7 +425,7 @@ const tagBag = computed(() => {
       ? props.dataConfig.goodsBntTxtColor.color[0].item
       : "#fff",
     background: props.dataConfig.toneConfig.tabVal
-      ? `linear-gradient(270deg,${props.dataConfig.goodsBntColor.color[1].item} 0%,${props.dataConfig.goodsBntColor.color[0].item} 100%)`
+      ? colorGradient(props.dataConfig.goodsBntColor)
       : "var(--view-theme)",
   };
 });
@@ -443,18 +444,7 @@ const boxContentStyle = computed(() => {
   }
   return {
     borderRadius,
-    background: (() => {
-      const bc = props.dataConfig.bgColor;
-      const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-      const mc = props.dataConfig.moduleColor;
-      const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-      const colors = bcColors.length ? bcColors : mcColors;
-      return colors.length >= 2
-        ? `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`
-        : colors.length === 1
-          ? colors[0]
-          : "";
-    })(),
+    background: contentGradient(props.dataConfig),
   };
 });
 /*商品模板*/
@@ -478,7 +468,7 @@ const headerStyle = computed(() => {
   return {
     backgroundImage: styleConfig.value
       ? `url("${imgBgUrl}")`
-      : `linear-gradient(90deg,${props.dataConfig.headerBgColor.color[0].item} 0%,${props.dataConfig.headerBgColor.color[1].item} 100%)`,
+      : colorGradient(props.dataConfig.headerBgColor),
     borderRadius,
   };
 });
@@ -561,21 +551,21 @@ const showBtn = computed(() => {
 const btnBgColor = computed(() => {
   return {
     background: props.dataConfig.toneConfig.tabVal
-      ? `linear-gradient(90deg,${props.dataConfig.goodsBntColor.color[1].item} 0%,${props.dataConfig.goodsBntColor.color[0].item} 100%)`
+      ? colorGradient(props.dataConfig.goodsBntColor, 270)
       : "linear-gradient(90deg, var(--view-gradient) 0%, var(--view-theme) 100%)",
     color: props.dataConfig.goodsBntTxtColor.color[0].item,
   };
 });
 const progressBgColor = computed(() => {
   return props.dataConfig.toneConfig.tabVal
-    ? `linear-gradient(90deg,${props.dataConfig.progressColor.color[0].item} 0%,${props.dataConfig.progressColor.color[1].item} 100%)`
+    ? colorGradient(props.dataConfig.progressColor)
     : "linear-gradient(45deg, var(--view-gradient) 0%, var(--view-theme) 100%)";
 });
 /*倒计时背景色*/
 const numberBgColor = computed(() => {
   return styleConfig.value
-    ? `linear-gradient(90deg, ${props.dataConfig.numberBgColor.color[0].item} 0%, ${props.dataConfig.numberBgColor.color[1].item} 100%)`
-    : `linear-gradient(90deg, ${props.dataConfig.numberBgColor2.color[0].item} 0%, ${props.dataConfig.numberBgColor2.color[1].item} 100%)`;
+    ? colorGradient(props.dataConfig.numberBgColor)
+    : colorGradient(props.dataConfig.numberBgColor2);
 });
 const numberColor = computed(() => {
   return styleConfig.value

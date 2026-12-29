@@ -14,6 +14,7 @@ namespace modules\channel\wechat_mini\service;
 
 
 use modules\channel\wechat_mini\dao\LiveRoomDao;
+use modules\channel\wechat_mini\sdk\MiniProgramService;
 use crmeb\basic\BaseService;
 use crmeb\exceptions\AdminException;
 use crmeb\utils\DownloadImage;
@@ -92,6 +93,7 @@ class LiveRoomServices extends BaseService
 
     public function add(array $data)
     {
+        MiniProgramService::checkLiveConfig();
         [$data['start_time'], $data['end_time']] = $data['start_time'];
         /** @var LiveAnchorServices $anchorServices */
         $anchorServices = app()->make(LiveAnchorServices::class);
@@ -138,6 +140,7 @@ class LiveRoomServices extends BaseService
         if ($status == -1)
             $room->error_msg = $msg;
         else {
+            MiniProgramService::checkLiveConfig();
             $room->room_id = $this->wxCreate($room)['roomId'];
             $room->status = 2;
         }

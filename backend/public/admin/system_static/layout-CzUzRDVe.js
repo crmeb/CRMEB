@@ -1,0 +1,1 @@
+import{Hu as e,Wu as t,qd as n}from"./common-DD62-K3K.js";t();var r=e(`layout`,()=>{let e=n(!1);function t(t){e.value=t}return{menuCollapse:e,changeCol:t}},{persist:!0});export{r as t};

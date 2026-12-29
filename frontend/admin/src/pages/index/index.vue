@@ -4,6 +4,7 @@
     <grid-menu v-if="userInfo?.level == 0" />
     <visit-chart />
     <user-chart />
+    <upgrade-notice v-if="userInfoStore.uniqueAuth.includes('system-crossVersionUpgrade-index')" />
   </div>
 </template>
 
@@ -13,6 +14,7 @@ import baseInfo from './components/baseInfo';
 import gridMenu from './components/gridMenu';
 import visitChart from './components/visitChart';
 import userChart from './components/userChart';
+import upgradeNotice from './components/upgradeNotice.vue';
 import { auth as authApi } from '@/api/system';
 import { useUserInfoStore } from '@/store/module/userInfo';
 

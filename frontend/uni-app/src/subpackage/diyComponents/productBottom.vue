@@ -3,7 +3,6 @@
     :config="wrapperConfig"
     class="footer"
     :class="{ eject: storeInfo.id }"
-    :style="bagStyle"
   >
     <view class="acea-row row-between-wrapper px-20 py-14" style="height: 100%">
       <div class="acea-row">
@@ -256,6 +255,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { computed } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getCustomer } from "@/utils/index.js";
@@ -327,31 +327,15 @@ const toneConfig = computed(() => {
   if (!bottomConfig.value || !bottomConfig.value.toneConfig) return 0;
   return bottomConfig.value.toneConfig.tabVal;
 });
-const bagStyle = computed(() => {
-  if (bottomConfig.value) {
-    //   const color = this.bottomConfig.bottomBgColor.color[0].item || this.bottomConfig.bottomBgColor.default[0].item;
-    //   return `background-color: ${color}`;
-    const color = bottomConfig.value.componentBgConfig.colorConfig.color;
-    const c1 = color[0].item;
-    const c2 = color[1].item;
-    return `background: linear-gradient(90deg, ${c1} 0%, ${c2} 100%);`;
-  }
-});
 const cartBtnStyle = computed(() => {
   if (toneConfig.value && bottomConfig.value.cartColor) {
-    const color = bottomConfig.value.cartColor.color;
-    const c1 = color[0].item;
-    const c2 = color[1].item;
-    return `background: linear-gradient(90deg, ${c1} 0%, ${c2} 100%);`;
+    return `background: ${colorGradient(bottomConfig.value.cartColor)};`;
   }
   return ""; // Fallback to CSS default
 });
 const buyBtnStyle = computed(() => {
   if (toneConfig.value && bottomConfig.value.buyColor) {
-    const color = bottomConfig.value.buyColor.color;
-    const c1 = color[0].item;
-    const c2 = color[1].item;
-    return `background: linear-gradient(90deg, ${c1} 0%, ${c2} 100%);`;
+    return `background: ${colorGradient(bottomConfig.value.buyColor)};`;
   }
   return ""; // Fallback to CSS default
 });

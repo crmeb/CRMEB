@@ -15,7 +15,7 @@
             <menu-icon :icon="val.icon" />
             <span>{{ $t(val.title) }}</span>
           </template>
-          <SubItem :chil="val.children" />
+          <SubItem :chil="val.children" :level="getThemeConfig.layout === 'defaults' ? 2 : 3" />
         </el-sub-menu>
         <template v-else-if="val.is_show">
           <el-menu-item :index="val.path">

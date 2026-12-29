@@ -397,6 +397,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, nextTick, getCurrentInstance, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -484,7 +485,7 @@ const boxContentStyle = computed(() => {
     }rpx`;
   }
   return {
-    background: `linear-gradient(90deg, ${props.dataConfig.bgColor.color[0].item} 0%, ${props.dataConfig.bgColor.color[1].item} 100%)`,
+    background: colorGradient(props.dataConfig.bgColor),
     borderRadius,
   };
 });

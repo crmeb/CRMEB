@@ -1,7 +1,16 @@
 <template>
   <div>
-    <el-dialog v-model="modals" title="选择链接" :close-on-click-modal="false" append-to-body width="1000px">
-      <div class="table_box">
+    <el-dialog
+      v-model="modals"
+      title="选择链接"
+      :close-on-click-modal="false"
+      append-to-body
+      destroy-on-close
+      width="1000px"
+      @opened="scrollToSelection"
+      @closed="reset"
+    >
+      <div ref="panel" class="table_box">
         <div class="left_box" v-if="fromType !== 'diyPage'">
           <el-tree :data="categoryData"
             node-key="id"
@@ -15,11 +24,14 @@
           <div v-if="tableList.length">
             <div class="cont">请选择链接</div>
             <div class="Box">
-              <div class="cont_box"
-                :class="currenId == item.id ? 'on' : ''"
-                v-for="(item, index) in tableList"
-                :key="index"
-                @click="getUrl(item)">
+              <div
+                v-for="item in tableList"
+                :key="item.id"
+                class="cont_box"
+                :class="{ on: currenId === item.id }"
+                @click="getUrl(item)"
+              >
+                <el-icon v-if="currenId === item.id" class="selected-icon"><Check /></el-icon>
                 {{ item.name }}
               </div>
             </div>
@@ -184,10 +196,7 @@
                 ].includes(currenType)
               ">
               <template #default="scope">
-                <el-radio v-model="templateRadio"
-                  :label="scope.row.id"
-                  :value="scope.row.id"
-                  @change="getTemplateRow(scope.row)">&nbsp;</el-radio>
+                <el-radio :model-value="currenId" :value="scope.row.id" @change="getUrl(scope.row)">&nbsp;</el-radio>
               </template>
             </el-table-column>
             <el-table-column :label="item.title"
@@ -250,7 +259,7 @@
                 <el-input v-model="customdate.url" placeholder="请输入跳转路径"></el-input>
               </el-form-item> -->
               <div class="mb30 radioGroup">
-                <el-radio-group v-model="customdate.status" @input="radioTap('customdate')">
+                <el-radio-group v-model="customdate.status">
                   <el-radio :label="2" :value="2">
                     <span>跳转其他小程序</span>
                   </el-radio>
@@ -277,7 +286,7 @@
         </div>
       </div>
       <template #footer><span class="dialog-footer">
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="modals = false">取 消</el-button>
           <el-button type="primary" v-db-click @click="handleSubmit('customdate')" v-if="currenType == 'custom'">确 定</el-button>
           <el-button type="primary" v-db-click @click="ok" v-else>确 定</el-button>
         </span></template>
@@ -286,7 +295,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { pageCategory, pageLink, saveLink } from '@diy/api';
 import { modalSure } from '@/utils/public';
@@ -320,13 +329,13 @@ const props = defineProps({
 });
 
 const modals = ref(false);
+const panel = ref(null);
 const categoryData = ref([]);
 const currenType = ref('link');
 const treeProps = {
   label: 'name',
   children: 'children',
 };
-const templateRadio = ref(0);
 const columns = [
   {
     title: 'ID',
@@ -432,11 +441,9 @@ const distributionList = ref([]);
 const coupon = ref([]);
 const luckDraw = ref([]);
 const integral = ref([]);
-const currenId = ref('');
-const currenUrl = ref('');
+const selection = ref(null);
 const loading = ref(false);
 const tableList = ref([]);
-const presentId = ref(0);
 const categoryId = ref(''); //左侧分类id
 const treeSelect = ref([]);
 const customdate = reactive({
@@ -454,14 +461,25 @@ const ruleValidate = {
 const treeId = ref(0);
 const customdateRef = ref(null);
 
+// 切换分类只改变浏览位置。不同分类可能有同 ID 的选项，详情链接需等列表加载后按地址定位。
+const currenId = computed(() => {
+  const selected = selection.value;
+  if (!selected || selected.categoryId !== treeId.value) return null;
+  return selected.id ?? tableList.value.find((row) => row.url === selected.url)?.id;
+});
+
+watch(
+  currenId,
+  (id) => {
+    if (id != null && panel.value) scrollToSelection();
+  },
+  { flush: 'post' },
+);
+
 // created
-getSort();
+const categoriesReady = getSort();
 goodsCategory();
 
-function getTemplateRow(row) {
-  presentId.value = row.id;
-  currenUrl.value = row.url;
-}
 // 删除
 function delLink(row, tit, num) {
   let delfromData = {
@@ -490,8 +508,10 @@ function customList() {
   customNum.value = 1;
 }
 function getCustomList() {
-  pageLink(categoryId.value)
+  const id = categoryId.value;
+  pageLink(id)
     .then((res) => {
+      if (treeId.value !== id) return;
       if (!res.data.list.length) {
         customNum.value = 2;
       }
@@ -513,7 +533,6 @@ function handleSubmit(name) {
       }
       emit('linkUrl', url);
       modals.value = false;
-      reset();
       // saveLink(customdate, categoryId.value).then(res=>{
       // 	getCustomList();
       // 	ElMessage.success(res.msg);
@@ -550,22 +569,18 @@ function userSearchs() {
   getList();
 }
 function reset() {
-  currenUrl.value = '';
-  presentId.value = 0;
-  currenId.value = '';
-  // customdate.name="";
+  selection.value = null;
   customdate.url = '';
+  customdate.mpUrl = '';
+  customdate.appid = '';
+  customdate.status = 2;
 }
 function getUrl(item) {
-  currenId.value = item.id;
-  currenUrl.value = item.url;
+  selection.value = { categoryId: treeId.value, id: item.id, url: item.url };
 }
 function getSort() {
-  pageCategory()
+  return pageCategory()
     .then((res) => {
-      if (res.data.length) {
-        res.data[0].children[0].selected = true;
-      }
       categoryData.value = res.data;
       if (props.fromType === 'diyPage' && res.data.length && res.data[0].children.length && res.data[0].children[2]) {
         handleCheckChange(res.data[0].children[2]);
@@ -577,211 +592,128 @@ function getSort() {
       ElMessage.error(err.msg || '获取链接分类失败');
     });
 }
-function getList() {
-  loading.value = true;
-  formValidate.limit = 1000;
-  if (currenType.value == 'product') {
-    changeListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/goods_details/index?id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取列表失败');
-      });
-  } else if (currenType.value == 'seckill') {
-    seckillListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/activity/goods_seckill_details/index?id=${e.id}&status=1`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取秒杀列表失败');
-      });
-  } else if (currenType.value == 'bargain') {
-    bargainListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/activity/goods_bargain_details/index?id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取砍价列表失败');
-      });
-  } else if (currenType.value == 'combination') {
-    combinationListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/activity/goods_combination_details/index?id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取拼团列表失败');
-      });
-  } else if (currenType.value == 'news') {
-    cmsListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/extension/news_details/index?id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取新闻列表失败');
-      });
-  } else if (currenType.value == 'lottery_list') {
-    formValidate.cate_id = '';
-    formValidate.store_name = '';
-    Object.assign(formValidate, {
-      page: 1,
-      limit: 1000,
-      factor: 1,
-    });
-    // 抽奖数据源由插件提供：按约定动态加载插件 api 模块（plugins/{key}/api.js 具名导出），
-    // 核心不 import 插件文件、不硬编码插件接口；插件不存在时降级为空列表
-    loadPluginApi('lottery', 'lotteryList')
-      .then((apiFn) => (apiFn ? apiFn(formValidate) : null))
-      .then(async (res) => {
-        if (!res) {
-          tableList.value = [];
-          loading.value = false;
-          return;
-        }
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/goods/lottery/grids/index?type=1&lottery_id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        if (res && res.msg) ElMessage.error(res.msg);
-      });
-  } else if (currenType.value == 'integral') {
-    integralProductListApi(formValidate)
-      .then(async (res) => {
-        let data = res.data;
-        data.list.forEach((e) => {
-          e.url = `/pages/points_mall/integral_goods_details?id=${e.id}`;
-        });
-        tableList.value = data.list;
-        loading.value = false;
-      })
-      .catch((res) => {
-        loading.value = false;
-        ElMessage.error(res.msg || '获取积分商品列表失败');
-      });
-  } else if (currenType.value == 'special') {
-    linkListApi(formValidate)
-      .then((res) => {
-        loading.value = false;
-        let data = res.data.list;
-        let list = [];
-        data.forEach((e) => {
-          e.url = `/pages/annex/special/index?theme_id=${e.id}&name=${e.title}`;
-          list.push(e);
-        });
-        tableList.value = list;
-      })
-      .catch((err) => {
-        loading.value = false;
-        ElMessage.error(err.msg || '获取链接列表失败');
-      });
+
+// 详情页选择和回显共用同一套地址，避免按路径猜测订单状态或商品 ID。
+const detailLinks = {
+  product: { prefix: '/pages/goods_details/index?id=', api: changeListApi },
+  seckill: {
+    prefix: '/pages/activity/goods_seckill_details/index?id=',
+    api: seckillListApi,
+    suffix: () => '&status=1',
+  },
+  bargain: { prefix: '/pages/activity/goods_bargain_details/index?id=', api: bargainListApi },
+  combination: { prefix: '/pages/activity/goods_combination_details/index?id=', api: combinationListApi },
+  news: { prefix: '/pages/extension/news_details/index?id=', api: cmsListApi },
+  integral: { prefix: '/pages/points_mall/integral_goods_details?id=', api: integralProductListApi },
+  lottery_list: { prefix: '/pages/goods/lottery/grids/index?type=1&lottery_id=' },
+  special: { prefix: '/pages/annex/special/index?theme_id=', api: linkListApi, suffix: (row) => '&name=' + row.title },
+};
+
+function leafCategories(nodes) {
+  return nodes.flatMap((node) => (node.children?.length ? leafCategories(node.children) : [node]));
+}
+
+function isEnabled(item) {
+  return item.status == null || Number(item.status) === 1;
+}
+
+async function open(url, title) {
+  await categoriesReady;
+  const categories = leafCategories(categoryData.value);
+  const links = categories.filter((node) => node.type === 'link');
+  // “我的订单”和“订单中心”共用地址，标题仅用于区分完整地址相同的选项。
+  const matches = [];
+  if (url) {
+    for (const category of links) {
+      for (const item of category.links || []) {
+        if (isEnabled(item) && item.url === url) matches.push({ category, item });
+      }
+    }
+  }
+  const match = matches.find(({ item }) => item.name === title) || matches[0];
+  const detail = categories.find((node) => detailLinks[node.type] && url?.startsWith(detailLinks[node.type].prefix));
+  const custom = categories.find((node) => node.type === 'custom');
+  const category = match?.category || detail || (url && custom) || links[0];
+  if (!category) return ElMessage.warning('暂无可用链接分类');
+
+  formValidate.cate_id = '';
+  formValidate.store_name = '';
+  handleCheckChange(category);
+  modals.value = true;
+  if (match) {
+    getUrl(match.item);
+  } else if (detail) {
+    selection.value = { categoryId: detail.id, url };
+  } else if (category.type === 'custom') {
+    const [path, appid] = url.split('@APPID=');
+    customdate.status = appid ? 2 : 1;
+    if (appid) {
+      customdate.mpUrl = path;
+      customdate.appid = appid;
+    } else {
+      customdate.url = path;
+    }
   }
 }
-function handleCheckChange(data) {
-  reset();
-  let id = '';
-  treeId.value = data.id;
-  if (data.pid) {
-    id = data.id;
-    categoryId.value = data.id;
-  } else {
-    return false;
-  }
+
+function scrollToSelection() {
+  panel.value.querySelector('.el-tree-node.is-current > .el-tree-node__content')?.scrollIntoView({ block: 'nearest' });
+  panel.value.querySelector('.cont_box.on, .el-radio.is-checked')?.scrollIntoView({ block: 'nearest' });
+}
+
+async function getList() {
+  const id = treeId.value;
+  const type = currenType.value;
+  const source = detailLinks[type];
+  const params = { ...formValidate };
   loading.value = true;
-  currenType.value = data.type;
-  // 普通链接（含插件页）直接用 get_page_category 附在分类上的 links，不再依赖二次列表接口
-  if (currenType.value == 'link' && Array.isArray(data.links)) {
-    loading.value = false;
-    tableList.value = data.links.filter((item) => item.status === undefined || item.status === null || Number(item.status) === 1);
-    return;
+  try {
+    let api = source?.api || linkListApi;
+    if (type === 'lottery_list') {
+      // 抽奖插件未安装时保留空列表。
+      api = await loadPluginApi('lottery', 'lotteryList');
+      if (!api) return;
+      Object.assign(params, { factor: 1, cate_id: '', store_name: '' });
+    } else if (!source || type === 'special') {
+      params.id = id;
+    }
+    const { data } = await api(params);
+    if (treeId.value !== id) return;
+    tableList.value = source
+      ? data.list.map((row) => ({ ...row, url: source.prefix + row.id + (source.suffix?.(row) || '') }))
+      : data.list;
+  } catch (err) {
+    ElMessage.error(err.msg || '获取链接列表失败');
+  } finally {
+    if (treeId.value === id) loading.value = false;
   }
-  if (
-    currenType.value == 'product' ||
-    currenType.value == 'seckill' ||
-    currenType.value == 'bargain' ||
-    currenType.value == 'combination' ||
-    currenType.value == 'news' ||
-    currenType.value == 'integral' ||
-    currenType.value == 'lottery_list'
-  ) {
-    getList();
-  } else if (currenType.value == 'custom') {
+}
+
+function handleCheckChange(data) {
+  if (!data.pid) return;
+  treeId.value = data.id;
+  categoryId.value = data.id;
+  currenType.value = data.type;
+  formValidate.page = 1;
+  tableList.value = [];
+  loading.value = false;
+  // 普通链接（含插件页）直接使用分类树附带的链接。
+  if (data.type === 'link' && Array.isArray(data.links)) {
+    tableList.value = data.links.filter(isEnabled);
+  } else if (data.type === 'custom') {
     getCustomList();
   } else {
-    formValidate.id = id;
-    formValidate.page = 1;
-    formValidate.limit = 1000;
-    linkListApi(formValidate)
-      .then((res) => {
-        loading.value = false;
-        let data = res.data.list;
-        if (currenType.value == 'special') {
-          let list = [];
-          data.forEach((e) => {
-            e.url = `/pages/annex/special/index?theme_id=${e.id}&name=${e.title}`;
-            list.push(e);
-          });
-          tableList.value = list;
-        } else {
-          tableList.value = data;
-        }
-      })
-      .catch((err) => {
-        loading.value = false;
-        ElMessage.error(err.msg || '获取链接列表失败');
-      });
+    return getList();
   }
 }
 function ok() {
-  if (currenUrl.value == '') {
-    return ElMessage.warning('请选择链接');
-  } else {
-    emit('linkUrl', currenUrl.value);
-    modals.value = false;
-    reset();
-  }
-}
-function cancel() {
+  if (currenId.value == null || !selection.value.url) return ElMessage.warning('请选择链接');
+  emit('linkUrl', selection.value.url);
   modals.value = false;
-  reset();
 }
 
 // 页面/组件通过 $refs.linkaddres.modals 驱动；c_tab_list 等还会调用 handleCheckChange 预选节点
-defineExpose({ modals, handleCheckChange });
+defineExpose({ open, modals, handleCheckChange });
 </script>
 
 <style lang="scss" scoped>
@@ -844,7 +776,7 @@ defineExpose({ modals, handleCheckChange });
 
 .on {
   background-color: var(--prev-color-primary) !important;
-  color: #fff !important;
+  color: var(--prev-color-text-white) !important;
 }
 
 .menu-item {
@@ -909,8 +841,7 @@ defineExpose({ modals, handleCheckChange });
     overflow-y: auto;
 
     .cont {
-      font-weight: 500;
-      color: #000000;
+      color: var(--prev-color-text-regular);
       font-weight: bold;
     }
 
@@ -920,15 +851,23 @@ defineExpose({ modals, handleCheckChange });
       flex-wrap: wrap;
 
       .cont_box {
+        position: relative;
         font-weight: 400;
         color: var(--prev-color-text-regular);
-        background: #fafafa;
+        background: var(--prev-bg-color);
         border-radius: 3px;
         text-align: center;
         padding: 7px 30px;
         margin-right: 10px;
         margin-bottom: 10px;
         cursor: pointer;
+
+        .selected-icon {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+        }
 
         &:hover {
           background-color: var(--prev-bg-menu-hover-ba-color);

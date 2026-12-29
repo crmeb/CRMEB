@@ -14,6 +14,7 @@ namespace modules\channel\wechat_mini\service;
 
 
 use modules\channel\wechat_mini\dao\LiveGoodsDao;
+use modules\channel\wechat_mini\sdk\MiniProgramService;
 use crmeb\basic\BaseService;
 use app\services\product\CenterProductServices;
 use crmeb\exceptions\AdminException;
@@ -53,6 +54,8 @@ class LiveGoodsServices extends BaseService
     public function create(array $product_ids)
     {
         if (!$product_ids) throw new AdminException('参数错误');
+        // 生成和提交共用此入口，在上传封面和请求微信前检查小程序配置。
+        MiniProgramService::checkLiveConfig();
         /** @var CenterProductServices $product */
         $productServices = app()->make(CenterProductServices::class);
         $products = $productServices->getColumn([['id', 'IN', $product_ids], ['is_del', '=', 0], ['is_show', '=', 1]], 'id,image,name as store_name,price,price as cost_price,stock', 'id');

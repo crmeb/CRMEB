@@ -381,6 +381,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { contentGradient } from './gradient';
 import { ref, computed } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -442,17 +443,7 @@ const searchStyle = computed(() => {
 
 const searchBoxStyle = computed(() => {
   if (!configObj.value) return;
-  const bc = configObj.value.bgColor;
-  const bcColors = bc && bc.color ? bc.color.map((c) => c.item).filter((c) => c) : [];
-  const mc = configObj.value.moduleColor;
-  const mcColors = mc && mc.color ? mc.color.map((c) => c.item).filter((c) => c) : [];
-  const colors = bcColors.length ? bcColors : mcColors;
-  if (colors.length >= 2) {
-    return {
-      background: `linear-gradient(90deg, ${colors[0]} 0%, ${colors[colors.length - 1]} 100%)`,
-    };
-  }
-  if (colors.length === 1) return { background: colors[0] };
+  return { background: contentGradient(configObj.value) };
 });
 
 // 默认初始化数据禁止修改

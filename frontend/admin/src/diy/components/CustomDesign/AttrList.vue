@@ -349,7 +349,7 @@ function onChange() {
   emit('change');
 }
 function getLink() {
-  linkaddres.value.modals = true;
+  linkaddres.value.open(props.curComponent.propValue.link);
 }
 function linkUrl(e) {
   props.curComponent.propValue['link'] = e;

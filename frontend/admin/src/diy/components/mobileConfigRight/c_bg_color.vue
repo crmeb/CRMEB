@@ -9,20 +9,26 @@
           <el-color-picker
             :model-value="pickerValue(color.item)"
             @update:model-value="(val) => (color.item = val || '')"
-            @change="changeColor($event, color)"
             show-alpha
           ></el-color-picker>
           <el-input class="input" v-model="color.item" />
-          <span class="white-space-nowrap" @click="resetBgA(color, index, key)">重置</span>
+          <span class="white-space-nowrap" @click="resetBgA(color, key)">重置</span>
         </div>
         <div class="iconfont iconlianjie" v-if="configData.color.length > 1"></div>
       </div>
+    </div>
+    <div v-if="showDirection" class="c_row-item gradient-direction">
+      <div class="c_label">渐变方向</div>
+      <el-radio-group size="small" :model-value="configData.colorDirection?.tabVal ?? -1" @change="changeDirection">
+        <el-radio :value="-1">默认</el-radio>
+        <el-radio v-for="(name, key) in directions" :key="key" :value="key">{{ name }}</el-radio>
+      </el-radio-group>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed } from 'vue';
 
 defineOptions({ name: 'c_bg_color' });
 
@@ -40,33 +46,20 @@ const props = defineProps({
   },
 });
 
-const defaults = ref({});
-const configData = ref({});
-const bgColor = ref({
-  bgStar: '',
-  bgEnd: '',
-});
-const oldColor = ref({
-  bgStar: '',
-  bgEnd: '',
-});
-const index = ref(0);
-
-watch(
-  () => props.configObj,
-  (nVal) => {
-    defaults.value = nVal;
-    configData.value = nVal[props.configNme];
-  },
-  { immediate: true, deep: true },
+const configData = computed(() => props.configObj?.[props.configNme]);
+const directions = ['横向', '纵向', '左斜', '右斜'];
+// 容器的 colorConfig 已有独立方向控件。轮播搜索的渐变从透明过渡到单个色值。
+const showDirection = computed(
+  () =>
+    props.configNme !== 'colorConfig' &&
+    (configData.value?.color?.length > 1 || (props.configNme === 'gradientColor' && configData.value?.color?.length)),
 );
 
-function changeColor(e, color) {
-  if (!e) {
-    // color.item = 'transparent';
-  }
-  // emit('getConfig', defaults.value)
+function changeDirection(tabVal) {
+  if (tabVal === -1) delete configData.value.colorDirection;
+  else configData.value.colorDirection = { ...configData.value.colorDirection, tabVal };
 }
+
 // el-color-picker 不识别 transparent：会解析成 alpha=0，之后在面板里选任何颜色仍是全透明，
 // 表现为“设置了没反应”。取值为全透明时按“未设置”交给选择器，让它从不透明状态开始选色。
 function pickerValue(value) {
@@ -74,12 +67,25 @@ function pickerValue(value) {
   return /^(#[0-9a-f]{6}00|rgba\([^)]*,\s*0(\.0*)?\s*\))$/i.test(value) ? '' : value;
 }
 // 重置
-function resetBgA(color, index, key) {
-  color.item = configData.value.default[key].item;
+function resetBgA(color, key) {
+  color.item = configData.value.default?.[key]?.item ?? '';
 }
 </script>
 
 <style scoped lang="scss">
+.gradient-direction {
+  align-items: center;
+  .el-radio-group {
+    margin-left: 15px;
+    gap: 0 8px;
+  }
+  :deep(.el-radio__label) {
+    padding-left: 4px;
+  }
+  :deep(.el-radio) {
+    margin: 0;
+  }
+}
 .color-box {
   position: relative;
   .iconfont {

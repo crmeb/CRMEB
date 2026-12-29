@@ -265,7 +265,7 @@ function getLink(index) {
   // 设置当前项的索引值
   itemIndex.value = index;
   // 打开添加链接的模态框
-  linkaddres.value.modals = true;
+  linkaddres.value.open(areaData.value[index].link);
 }
 /**
  * @description 处理链接地址的输入事件

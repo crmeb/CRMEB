@@ -1825,16 +1825,23 @@ class UpgradeServices extends BaseService
                 }
             }
 
-            // 每个版本升级完成后更新版本文件
-            $versionManager->updateVersionFile($version['version'], $version['code']);
-            Log::notice(['type' => 'cross_version_upgrade', 'version' => $version['version'], 'code' => $version['code']]);
+            // 保留最后一次成功的版本号，失败的迁移必须能重试。
+            if ($failed > 0) {
+                break;
+            }
+            if (!$versionManager->updateVersionFile($version['version'], $version['code'])) {
+                $failed++;
+                $failedMessages[] = "[{$version['version']}] 版本文件写入失败";
+                break;
+            }
+            Log::notice('跨版本升级完成 ' . $version['version']);
         }
 
         // 标记升级完成
         $this->markUpgradeComplete($token);
 
         // 最终获取最新版本信息
-        $latestVersion = $versionManager->getLatestVersion();
+        $latestVersion = $versionManager->getCurrentVersion();
 
         // 升级成功后保存升级日志
         if ($failed == 0) {
@@ -2163,7 +2170,7 @@ class UpgradeServices extends BaseService
                 'data_link' => $dataLink
             ]);
 
-            Log::notice(['type' => 'cross_version_upgrade_log', 'before' => $beforeVersionStr, 'after' => $afterVersionStr, 'token' => $token]);
+            Log::notice("跨版本升级记录已保存 {$beforeVersionStr} -> {$afterVersionStr}");
             return true;
         } catch (\Exception $e) {
             Log::error('保存跨版本升级日志失败: ' . $e->getMessage());

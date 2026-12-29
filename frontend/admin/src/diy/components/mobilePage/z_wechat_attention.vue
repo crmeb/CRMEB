@@ -1,6 +1,6 @@
 <template>
   <common_wrapper :config="wrapperConfig">
-    <div class="flex-box" v-if="configObj">
+    <div class="flex-box" v-if="configObj" :style="{ background: colorGradient(configObj.bgColor) }">
       <div class="left">
         <div class="img-box">
           <div class="empty-box on">
@@ -134,6 +134,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref, computed } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -169,7 +170,6 @@ const configObj = ref(null);
 // 默认初始化数据禁止修改
 
 const cSlider = ref('');
-const bgColor = ref('');
 const confObj = ref({});
 const themeColor = ref('');
 const imgUrl = ref('');
@@ -184,7 +184,6 @@ usePreviewConfig(props, setConfig);
 function setConfig(data) {
   if (!data) return;
   configObj.value = data;
-  bgColor.value = data.bgColor.color;
   themeColor.value = data.themeColor.color[0].item;
   imgUrl.value = data.imgConfig.url;
   txt.value = data.titleConfig.value;

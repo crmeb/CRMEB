@@ -110,18 +110,14 @@
                     class="progressBg"
                     v-if="checkboxInfo.indexOf(1) != -1"
                     :style="{
-                      background: toneConfig
-                        ? `linear-gradient(45deg,${progressColorLeft} 0%,${progressColorRight} 100%)`
-                        : themeColor2,
+                      background: toneConfig ? colorGradient(configObj?.progressColor) : themeColor2,
                     }"
                   >
                     <div class="progressBar">
                       <div
                         class="progress"
                         :style="{
-                          background: toneConfig
-                            ? `linear-gradient(45deg,${progressColorLeft} 0%,${progressColorRight} 100%)`
-                            : themeColor2,
+                          background: toneConfig ? colorGradient(configObj?.progressColor) : themeColor2,
                         }"
                       ></div>
                       <img src="@diy/assets/images/dian2.png" />
@@ -164,9 +160,7 @@
                   v-if="!seckillConfig"
                   :style="{
                     color: toneConfig ? goodsBntTxtColor : '#fff',
-                    background: toneConfig
-                      ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                      : themeColor,
+                    background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                   }"
                 >
                   去抢购
@@ -234,9 +228,7 @@
                   v-if="!seckillConfig"
                   :style="{
                     color: toneConfig ? goodsBntTxtColor : '#fff',
-                    background: toneConfig
-                      ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                      : themeColor,
+                    background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                   }"
                 >
                   去抢购
@@ -271,9 +263,7 @@
                 v-if="checkboxInfo.indexOf(2) != -1"
                 :style="{
                   color: toneConfig ? seckillPriceColor2 : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${goodsBntColorLeft} 0%,${goodsBntColorRight} 100%)`
-                    : themeColor2,
+                  background: toneConfig ? colorGradient(configObj?.goodsBntColor) : themeColor2,
                 }"
               >
                 <img src="@diy/assets/images/dian.png" /><span>¥</span>350.00
@@ -349,9 +339,7 @@
                   v-if="!seckillConfig"
                   :style="{
                     color: toneConfig ? goodsBntTxtColor : '#fff',
-                    background: toneConfig
-                      ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                      : themeColor,
+                    background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                   }"
                 >
                   <div class="bntCon">
@@ -1067,6 +1055,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -1138,13 +1127,9 @@ const goodsPriceColor = ref('');
 const seckillPriceColor = ref('');
 const seckillPriceColor2 = ref('');
 const toneConfig = ref(0);
-const goodsBntColorLeft = ref('');
-const goodsBntColorRight = ref('');
 const goodStyleConfig = ref(0);
 const goodsBntTxtColor = ref('');
 const seckillConfig = ref(0);
-const progressColorLeft = ref('');
-const progressColorRight = ref('');
 const numberConfig = ref(1);
 const progressTxtColor = ref('');
 const themeColor = ref('');
@@ -1181,12 +1166,10 @@ function setConfig(data) {
     header.value = getActivityHeader(data);
     tipsColor.value = data.tipsColor.color[0].item;
     tipsColor2.value = data.tipsColor2.color[0].item;
-    let numberBgColorRight = data.numberBgColor.color[1].item;
     numberBgColorLeft.value = data.numberBgColor.color[0].item;
-    numberBgColor.value = `linear-gradient(90deg,${numberBgColorLeft.value} 0%,${numberBgColorRight} 100%)`;
-    let numberBgColorRight2 = data.numberBgColor2.color[1].item;
+    numberBgColor.value = colorGradient(data.numberBgColor);
     numberBgColorLeft2.value = data.numberBgColor2.color[0].item;
-    numberBgColor2.value = `linear-gradient(90deg,${numberBgColorLeft2.value} 0%,${numberBgColorRight2} 100%)`;
+    numberBgColor2.value = colorGradient(data.numberBgColor2);
     numberColor.value = data.numberColor.color[0].item;
     numberColor2.value = data.numberColor2.color[0].item;
     rightBntTxt.value = data.rightBntConfig.value;
@@ -1197,9 +1180,7 @@ function setConfig(data) {
     titleConfig.value = data.titleConfig.tabVal;
     titleTxtConfig.value = data.titleTxtConfig.value;
     // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-    let bgColorLeft = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-    let bgColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
-    bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
+    bgColor.value = contentGradient(data);
 
     checkboxInfo.value = data.checkboxInfo.type;
     let filletImg = data.filletImg.type;
@@ -1221,13 +1202,9 @@ function setConfig(data) {
     toneConfig.value = data.toneConfig.tabVal;
     seckillPriceColor.value = data.seckillPriceColor.color[0].item;
     seckillPriceColor2.value = data.seckillPriceColor2.color[0].item;
-    goodsBntColorLeft.value = data.goodsBntColor.color[0].item;
-    goodsBntColorRight.value = data.goodsBntColor.color[1].item;
     goodStyleConfig.value = data.goodStyleConfig.tabVal;
     goodsBntTxtColor.value = data.goodsBntTxtColor.color[0].item;
     seckillConfig.value = data.seckillConfig.tabVal;
-    progressColorLeft.value = data.progressColor.color[0].item;
-    progressColorRight.value = data.progressColor.color[1].item;
     numberConfig.value = data.numberConfig.val;
     progressTxtColor.value = data.progressTxtColor.color[0].item;
     themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;

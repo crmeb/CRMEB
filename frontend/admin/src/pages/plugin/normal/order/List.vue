@@ -197,7 +197,7 @@ import logisticsIcon from '@/assets/images/expressi.jpg';
 
 import request from '@/libs/request';
 import setting from '@/setting';
-import exportExcel from '@/utils/newToExcel.js';
+import { exportPagedExcel } from '@/utils/newToExcel.js';
 import {
   getOrderList,
   getOrderStatistics,
@@ -797,8 +797,6 @@ function handleExport() {
   })
     .then(() => {
       const params = {
-        page: 1,
-        limit: 200,
         ...searchParams.value,
         is_deleted: statusTab.value === 'deleted' ? 1 : '',
       };
@@ -806,31 +804,10 @@ function handleExport() {
       if (statusTab.value && statusTab.value !== 'deleted') {
         params.business_status = statusTab.value;
       }
-      doExport(params);
+      ElMessage.info('正在导出，请稍候...');
+      return exportPagedExcel(exportNormalOrder, params);
     })
     .catch(() => {});
-}
-
-function doExport(params) {
-  ElMessage.info('正在导出，请稍候...');
-  exportNormalOrder(params)
-    .then((res) => {
-      const data = res.data || {};
-      if (data.export && data.export.length) {
-        exportExcel(
-          data.header || [],
-          data.fileKey || [],
-          data.filename || '订单导出',
-          data.export,
-          data.filename || '订单导出',
-        );
-      } else {
-        ElMessage.info('暂无数据可导出');
-      }
-    })
-    .catch((res) => {
-      ElMessage.error(res.msg || '导出失败');
-    });
 }
 
 onMounted(() => {

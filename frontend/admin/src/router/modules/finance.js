@@ -54,15 +54,6 @@ export default {
       component: () => import('@/pages/finance/financialRecords/recharge'),
     },
     {
-      path: 'finance/bill',
-      name: `${pre}bill`,
-      meta: {
-        auth: ['finance-finance-bill'],
-        title: '资金记录',
-      },
-      component: () => import('@/pages/finance/financialRecords/bill'),
-    },
-    {
       path: 'balance/balance',
       name: `${pre}balance`,
       meta: {

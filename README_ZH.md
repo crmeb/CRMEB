@@ -207,7 +207,7 @@ CRMEB生态市场：<a href="https://www.crmeb.com/plugin" target="_blank">插�
 | **操作系统**     | Linux / Windows                                                          |
 | **WEB 服务**     | Nginx / Apache / IIS                                                     |
 | **PHP 版本**     | PHP 8.2 ~ 8.4（默认 8.4）                                                |
-| **数据库**       | MySQL 8.0（引擎：InnoDB，字符集：utf8mb4，表前缀：eb_）                    |
+| **数据库**       | MySQL 5.7.8+（推荐 8.0，引擎：InnoDB，字符集：utf8mb4，表前缀：eb_）                    |
 | **缓存**         | Redis（生产环境必装，消息队列依赖）                                        |
 | **管理器**       | Supervisor（用于管理消息队列等常驻进程）                                   |
 | **Node.js**      | >= 18（仅前端工程构建需要）                                                |

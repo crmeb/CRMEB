@@ -128,9 +128,7 @@
                 v-if="!pinkConfig"
                 :style="{
                   color: toneConfig ? goodsBntTxtColor : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                    : themeColor,
+                  background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                 }"
               >
                 去拼团
@@ -206,9 +204,7 @@
                 v-if="!pinkConfig"
                 :style="{
                   color: toneConfig ? goodsBntTxtColor : '#fff',
-                  background: toneConfig
-                    ? `linear-gradient(90deg,${goodsBntColorRight} 0%,${goodsBntColorLeft} 100%)`
-                    : themeColor,
+                  background: toneConfig ? colorGradient(configObj?.goodsBntColor, 270) : themeColor,
                 }"
               >
                 去拼团
@@ -901,6 +897,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -952,8 +949,6 @@ const goodsName = ref('');
 const goodsNameColor = ref('');
 const goodsPriceColor = ref('');
 const toneConfig = ref(0);
-const goodsBntColorLeft = ref('');
-const goodsBntColorRight = ref('');
 const goodStyleConfig = ref(0);
 const goodsBntTxtColor = ref('');
 const pinkConfig = ref(0);
@@ -985,9 +980,7 @@ function setConfig(data) {
   titleConfig.value = data.titleConfig.tabVal;
   titleTxtConfig.value = data.titleTxtConfig.value;
   // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  let bgColorLeft = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  let bgColorRight = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
-  bgColor.value = `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`;
+  bgColor.value = contentGradient(data);
   configObj.value = data;
   checkboxInfo.value = data.checkboxInfo.type;
   let filletImg = data.filletImg.type;
@@ -1007,8 +1000,6 @@ function setConfig(data) {
   goodsNameColor.value = data.goodsNameColor.color[0].item;
   goodsPriceColor.value = data.goodsPriceColor.color[0].item;
   toneConfig.value = data.toneConfig.tabVal;
-  goodsBntColorLeft.value = data.goodsBntColor.color[0].item;
-  goodsBntColorRight.value = data.goodsBntColor.color[1].item;
   goodStyleConfig.value = data.goodStyleConfig.tabVal;
   goodsBntTxtColor.value = data.goodsBntTxtColor.color[0].item;
   pinkConfig.value = data.pinkConfig.tabVal;

@@ -9,20 +9,20 @@
     <template v-for="val in chil" :key="val.path">
       <el-sub-menu :index="val.path" v-if="val.is_show && val.children && val.children.length > 0">
         <template #title>
-          <menu-icon :icon="val.icon" />
+          <menu-icon v-if="level <= 2" :icon="val.icon" />
           <span>{{ $t(val.title) }}</span>
         </template>
-        <sub-item :chil="val.children" />
+        <sub-item :chil="val.children" :level="level + 1" />
       </el-sub-menu>
       <template v-else-if="val.is_show">
         <el-menu-item :index="val.path">
           <template v-if="!val.isLink || (val.isLink && val.isIframe)">
-            <menu-icon :icon="val.icon" />
+            <menu-icon v-if="level <= 2" :icon="val.icon" />
             <span>{{ $t(val.title) }}</span>
           </template>
           <template v-else>
             <a :href="val.isLink" target="_blank">
-              <menu-icon :icon="val.icon" />
+              <menu-icon v-if="level <= 2" :icon="val.icon" />
               {{ $t(val.title) }}
             </a>
           </template>
@@ -41,6 +41,10 @@ defineOptions({
 });
 
 defineProps({
+  level: {
+    type: Number,
+    default: 2,
+  },
   chil: {
     type: Array,
     default() {

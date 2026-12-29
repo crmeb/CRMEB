@@ -217,23 +217,6 @@ class ExportExcelController extends AuthController
     }
 
     /**
-     * 保存用户资金监控的excel表格
-     * @param UserBillServices $services
-     * @return mixed
-     */
-    public function userFinance(UserBillServices $services)
-    {
-        $where = $this->request->getMore([
-            ['start_time', ''],
-            ['end_time', ''],
-            ['nickname', ''],
-            ['type', ''],
-        ]);
-        $data = $services->getBillList($where, '*', false);
-        return app('json')->success($this->service->userFinance($data['data'] ?? []));
-    }
-
-    /**
      * 用户积分
      * @param UserBillServices $services
      * @return mixed

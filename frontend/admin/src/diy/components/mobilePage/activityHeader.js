@@ -1,3 +1,4 @@
+import { colorGradient } from './gradient';
 import Setting from '@/setting';
 
 export const imageBaseUrl = Setting.apiBaseURL.replace(/\/adminapi\/?$/, '') + '/statics/images/';
@@ -14,14 +15,11 @@ export function restoreActivityTitleImages(config, defaults) {
 
 export function getActivityHeader(config) {
   const { styleConfig, imgBgConfig, headerBgColor, fillet, titleText, titleColor, titleNumber } = config;
-  const [left, right] = headerBgColor.color;
   const imageMode = styleConfig.tabVal;
   const font = titleText.tabList[titleText.tabVal].style;
   return {
     style: {
-      backgroundImage: imageMode
-        ? `url("${imgBgConfig.url}")`
-        : `linear-gradient(90deg, ${left.item} 0%, ${right.item} 100%)`,
+      backgroundImage: imageMode ? `url("${imgBgConfig.url}")` : colorGradient(headerBgColor),
       borderRadius: fillet.type
         ? `${fillet.valList[0].val}px ${fillet.valList[1].val}px 0 0`
         : `${fillet.val}px ${fillet.val}px 0 0`,

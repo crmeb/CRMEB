@@ -118,14 +118,12 @@ class UserDao extends BaseDao
     public function getAgentUserList(array $where = [], string $field = '*', int $page = 0, int $limit = 0)
     {
         return $this->search($where)->field($field)->with([
-            'extract' => function ($query) {
-                $query->field('sum(extract_price) as extract_count_price,count(id) as extract_count_num,uid')->where('status', '1')->group('uid');
-            }, 'order' => function ($query) {
-                $query->field('sum(pay_price) as order_price,count(id) as order_count,uid')->where('pay_status', 1)->where('refund_status', 0)->group('uid');
+            'order' => function ($query) {
+                $query->field('sum(pay_price) as order_price,count(id) as order_count,uid')->where('pay_status', 1)->where('refund_status', 0)->group('uid')->order('uid');
             }, 'bill' => function ($query) {
-                $query->field('sum(number) as brokerage_money,uid')->where('category', 'now_money')->where('type', 'brokerage')->where('status', 1)->where('pm', 1)->group('uid');
+                $query->field('sum(number) as brokerage_money,uid')->where('category', 'now_money')->where('type', 'brokerage')->where('status', 1)->where('pm', 1)->group('uid')->order('uid');
             }, 'spreadCount' => function ($query) {
-                $query->field('count(*) as spread_count,spread_uid')->group('spread_uid');
+                $query->field('count(*) as spread_count,spread_uid')->group('spread_uid')->order('spread_uid');
             }, 'spreadUser' => function ($query) {
                 $query->field('uid,phone,nickname');
             }
@@ -149,9 +147,9 @@ class UserDao extends BaseDao
     {
         return $this->search($where)->field($field)->with([
             'order' => function ($query) {
-                $query->field('sum(pay_price) as order_price,count(id) as order_count,uid')->where('pay_status', 1)->where('refund_status', 0)->group('uid');
+                $query->field('sum(pay_price) as order_price,count(id) as order_count,uid')->where('pay_status', 1)->where('refund_status', 0)->group('uid')->order('uid');
             }, 'spreadCount' => function ($query) {
-                $query->field('count(*) as spread_count,spread_uid')->group('spread_uid');
+                $query->field('count(*) as spread_count,spread_uid')->group('spread_uid')->order('spread_uid');
             }, 'spreadUser' => function ($query) {
                 $query->field('uid,phone,nickname');
             }
@@ -256,9 +254,9 @@ class UserDao extends BaseDao
     {
         return $this->getModel()
             ->whereBetweenTime('add_time', $starday, $yesterday)
-            ->field("FROM_UNIXTIME(add_time,'%m-%d') as day,count(*) as count")
+            ->field("FROM_UNIXTIME(MIN(add_time),'%m-%d') as day,count(*) as count")
             ->group("FROM_UNIXTIME(add_time, '%Y-%m-%d')")
-            ->order('add_time asc')->select()->toArray();
+            ->orderRaw('MIN(add_time) ASC')->select()->toArray();
     }
 
     /**

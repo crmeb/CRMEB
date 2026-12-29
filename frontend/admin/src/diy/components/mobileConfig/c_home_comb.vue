@@ -18,6 +18,7 @@
 </template>
 <script setup>
 import { nextTick, onMounted, ref, watch } from 'vue';
+import { getDefaultConfig } from '../mobilePage/home_comb.vue';
 import toolCom from '@diy/components/mobileConfigRight/index.js';
 import rightBtn from '@diy/components/rightBtn/index.vue';
 import { useMobildConfigStore } from '@diy/store/mobildConfig';
@@ -222,40 +223,26 @@ let type = 0;
 let type2 = 0;
 let type3 = 0;
 let type4 = 0;
-watch(
-  () => props.num,
-  (nVal) => {
-    const value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[nVal]));
-    if (!value.paddingConfig) {
-      value['paddingConfig'] = {
-        isAll: false,
-        title: '内边距',
-        val: 0,
-        min: 0,
-        max: 100,
-        valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
-      };
-      if (value.topConfig) value.paddingConfig.valList[0].val = value.topConfig.val;
-      if (value.prConfig) {
-        value.paddingConfig.valList[1].val = value.prConfig.val;
-        value.paddingConfig.valList[3].val = value.prConfig.val;
-      }
-      if (value.bottomConfig) value.paddingConfig.valList[2].val = value.bottomConfig.val;
+function loadConfig(num) {
+  const value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[num]));
+  const defaults = getDefaultConfig(num);
+  if (!value.fillet) value.fillet = defaults.fillet;
+  if (!value.paddingConfig) {
+    value.paddingConfig = defaults.paddingConfig;
+    if (value.topConfig) value.paddingConfig.valList[0].val = value.topConfig.val;
+    if (value.prConfig) {
+      value.paddingConfig.valList[1].val = value.prConfig.val;
+      value.paddingConfig.valList[3].val = value.prConfig.val;
     }
-    if (!value.marginConfig) {
-      value['marginConfig'] = {
-        isAll: false,
-        title: '外边距',
-        val: 0,
-        min: 0,
-        max: 100,
-        valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
-      };
-      if (value.mbConfig) value.marginConfig.valList[0].val = value.mbConfig.val;
-    }
-    configObj.value = value;
-  },
-);
+    if (value.bottomConfig) value.paddingConfig.valList[2].val = value.bottomConfig.val;
+  }
+  if (!value.marginConfig) {
+    value.marginConfig = defaults.marginConfig;
+    if (value.mbConfig) value.marginConfig.valList[0].val = value.mbConfig.val;
+  }
+  configObj.value = value;
+}
+watch(() => props.num, loadConfig);
 watch(
   configObj,
   (nVal, oVal) => {
@@ -371,37 +358,7 @@ watch(
   },
 );
 onMounted(() => {
-  nextTick(() => {
-    const value = JSON.parse(JSON.stringify(mobildConfigStore.defaultArray[props.num]));
-    if (!value.paddingConfig) {
-      value['paddingConfig'] = {
-        isAll: false,
-        title: '内边距',
-        val: 0,
-        min: 0,
-        max: 100,
-        valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
-      };
-      if (value.topConfig) value.paddingConfig.valList[0].val = value.topConfig.val;
-      if (value.prConfig) {
-        value.paddingConfig.valList[1].val = value.prConfig.val;
-        value.paddingConfig.valList[3].val = value.prConfig.val;
-      }
-      if (value.bottomConfig) value.paddingConfig.valList[2].val = value.bottomConfig.val;
-    }
-    if (!value.marginConfig) {
-      value['marginConfig'] = {
-        isAll: false,
-        title: '外边距',
-        val: 0,
-        min: 0,
-        max: 100,
-        valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
-      };
-      if (value.mbConfig) value.marginConfig.valList[0].val = value.mbConfig.val;
-    }
-    configObj.value = value;
-  });
+  nextTick(() => loadConfig(props.num));
 });
 function getRComContent(arr) {
   let logoConfig = logoUpContent;

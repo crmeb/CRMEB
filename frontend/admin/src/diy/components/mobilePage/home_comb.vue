@@ -32,7 +32,14 @@
         </div>
         <div class="acea-row row-middle flex-no-wrap">
           <div class="bar"></div>
-          <div class="iconfont iconerweima"></div>
+          <div class="category-trigger" tabindex="0" aria-label="预览下拉分类">
+            <div class="iconfont iconerweima"></div>
+            <div class="category-preview">
+              <div v-for="(item, index) in navList" :key="index" :style="index === 0 ? activeCategoryStyle : {}">
+                {{ item.text.val }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="banner" :class="classConfig == 0 ? '' : 'on'" v-if="styleConfig == 0">
@@ -401,27 +408,13 @@ export const getDefaultConfig = (num) => ({
   },
   contentConfig: {
     title: '内容间距',
-    val: 20,
+    val: 10,
     min: 0,
   },
   classColor: {
     title: '下拉分类',
-    default: [
-      {
-        item: '#E93323',
-      },
-      {
-        item: '#E93323',
-      },
-    ],
-    color: [
-      {
-        item: '#E93323',
-      },
-      {
-        item: '#E93323',
-      },
-    ],
+    default: [{ item: '' }, { item: '' }],
+    color: [{ item: '' }, { item: '' }],
   },
   docConfig: {
     title: '指示器样式',
@@ -508,7 +501,7 @@ export const getDefaultConfig = (num) => ({
       },
     ],
     valName: '圆角值',
-    val: 10,
+    val: 0,
     min: 0,
     valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
   },
@@ -536,10 +529,18 @@ export const getDefaultConfig = (num) => ({
       },
     ],
   },
+  fillet: {
+    title: '背景圆角',
+    type: 0,
+    val: 0,
+    min: 0,
+    valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
+  },
   paddingConfig: {
     title: '内边距',
     val: 0,
     min: 0,
+    max: 100,
     isAll: false,
     valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
   },
@@ -547,6 +548,7 @@ export const getDefaultConfig = (num) => ({
     title: '外边距',
     val: 0,
     min: 0,
+    max: 100,
     isAll: false,
     valList: [{ val: 0 }, { val: 0 }, { val: 0 }, { val: 0 }],
   },
@@ -622,8 +624,8 @@ export const getDefaultConfig = (num) => ({
     tabList: [{ name: '颜色' }, { name: '图片' }],
     colorConfig: {
       title: '背景颜色',
-      default: [{ item: '#E93323' }, { item: '#E93323' }],
-      color: [{ item: '#E93323' }, { item: '#E93323' }],
+      default: [{ item: '' }, { item: '' }],
+      color: [{ item: '' }, { item: '' }],
     },
     colorDirection: {
       title: '渐变方向',
@@ -643,6 +645,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, gradientAngle } from './gradient';
 import { ref, computed } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -675,9 +678,11 @@ const defaultConfig = getDefaultConfig(props.num);
 
 const bgGradientStyle = computed(() => {
   return {
-    'background-image': `linear-gradient(to bottom, rgba(245,245,245,0) 0%, rgba(245,245,245,0) 50%, ${gradientColor.value} 100%)`,
+    'background-image': `linear-gradient(${gradientAngle(
+      configObj.value?.gradientColor?.colorDirection,
+      180,
+    )}, rgba(245,245,245,0) 0%, rgba(245,245,245,0) 50%, ${gradientColor.value} 100%)`,
   };
-  return {};
 });
 
 // 默认初始化数据禁止修改
@@ -705,6 +710,15 @@ const searchFix = ref(0);
 const titleConfig = ref('');
 const gradientColor = ref('#f5f5f5');
 const configObj = ref(null);
+
+const activeCategoryStyle = computed(() => {
+  const group = configObj.value?.classColor;
+  const hasColor = group?.color?.some(({ item }) => item && item !== 'transparent');
+  return {
+    background: colorGradient(group, 90, 50),
+    color: hasColor ? '#fff' : props.colorStyle?.theme,
+  };
+});
 
 usePreviewConfig(props, setConfig);
 
@@ -935,7 +949,33 @@ function setConfig(data) {
   }
   .nav {
     position: relative;
-    z-index: 1;
+    z-index: 2;
+    .category-trigger:hover .category-preview,
+    .category-trigger:focus-within .category-preview {
+      display: grid;
+    }
+    .category-preview {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 0 0 12px 12px;
+      > div {
+        padding: 0 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        border-radius: 4px;
+        background: #f5f5f5;
+        color: #333;
+        text-align: center;
+        font-size: 12px;
+        line-height: 36px;
+      }
+    }
     padding: 0 12px;
     width: 100%;
     box-sizing: border-box;

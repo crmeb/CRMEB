@@ -14,6 +14,7 @@ namespace app\dao\user;
 
 use crmeb\basic\BaseDao;
 use app\model\user\User;
+use think\facade\Db;
 
 /**
  * 用户与订单中台关联 DAO
@@ -38,16 +39,24 @@ class UserOrderCenterDao extends BaseDao
      * @param string $orderBy 排序方式
      * @param int $page 页码
      * @param int $limit 每页数量
+     * @param string|null $relationTable 分销插件提供的关系表名，未启用时使用有效会员
      * @return array
      */
-    public function getUserSpreadCountList(array $where, string $field, string $orderBy, int $page, int $limit): array
+    public function getUserSpreadCountList(array $where, string $field, string $orderBy, int $page, int $limit, ?string $relationTable = null): array
     {
+        $orders = Db::name('order_center')->field('uid, COUNT(*) AS orderCount, SUM(total_num) AS numberCount')
+            ->where(['is_del' => 0, 'pay_status' => 1])->group('uid')->buildSql();
+        $children = Db::name($relationTable ?? 'user')->alias('su')
+            ->when($relationTable === null, fn($query) => $query->where('su.is_del', 0))
+            ->field('COUNT(*)')->whereColumn('su.spread_uid', 'u.uid')->buildSql();
         return $this->getModel()
             ->alias('u')
             ->field($field)
-            ->join('(SELECT uid, COUNT(*) as orderCount, SUM(total_num) as numberCount FROM eb_order_center WHERE is_del = 0 AND pay_status = 1 GROUP BY uid) p', 'p.uid = u.uid', 'LEFT')
+            ->fieldRaw($children . ' AS childCount')
+            ->leftJoin($orders . ' p', 'p.uid = u.uid')
             ->where($where)
             ->order($orderBy)
+            ->order('u.uid', 'desc')
             ->page($page, $limit)
             ->select()
             ->toArray();

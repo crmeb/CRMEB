@@ -140,6 +140,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import {
@@ -207,7 +208,7 @@ const configData = computed(() => {
   };
 });
 const headerStyle = computed(() => {
-  let background = `linear-gradient(90deg, ${props.dataConfig.headerBgColor.color[0].item} 0%, ${props.dataConfig.headerBgColor.color[1].item} 100%)`;
+  let background = colorGradient(props.dataConfig.headerBgColor);
   if (props.dataConfig.styleConfig.tabVal) {
     background = `url(${props.dataConfig.imgBgConfig.url})`;
   }
@@ -215,25 +216,12 @@ const headerStyle = computed(() => {
     "background-image": background,
   };
 });
-// 取有效色值：内容区背景优先，为空时回退组件背景，空字符串色值直接过滤
-const pickBgColors = (bg, fallback) => {
-  const colors = bg && bg.color ? bg.color.map((c) => c.item).filter((c) => c) : [];
-  if (colors.length) return colors;
-  return fallback && fallback.color
-    ? fallback.color.map((c) => c.item).filter((c) => c)
-    : [];
-};
 const goodsWrapperStyle = computed(() => {
   const config = props.dataConfig;
-  const colors = config.styleConfig.tabVal
-    ? pickBgColors(config.bgColor, config.moduleColor)
-    : pickBgColors(config.bgColor2, config.moduleColor2);
-  if (!colors.length) return { "background-image": "" };
-  // 只有一个有效色值时用同色渐变，避免生成非法的渐变色停靠点
-  const endColor = colors[1] || colors[0];
-  return {
-    "background-image": `linear-gradient(270deg, ${colors[0]} 0%, ${endColor} 100%)`,
-  };
+  const background = config.styleConfig.tabVal
+    ? colorGradient(config.bgColor, 270) || colorGradient(config.moduleColor, 270)
+    : colorGradient(config.bgColor2, 270) || colorGradient(config.moduleColor2, 270);
+  return { "background-image": background };
 });
 const pointsMallStyle = computed(() => {
   let borderRadius = `${props.dataConfig.fillet.val * 2}rpx`;
@@ -301,9 +289,7 @@ const priceBoxStyle = computed(() => {
         ? goodsUnitPriceColor2
         : goodsUnitPriceColor;
     } else {
-      styleObject[
-        "background"
-      ] = `linear-gradient(90deg, ${props.dataConfig.priceBgColor.color[0].item} 0%, ${props.dataConfig.priceBgColor.color[1].item} 100%)`;
+      styleObject["background"] = colorGradient(props.dataConfig.priceBgColor);
       styleObject["color"] = props.dataConfig.goodsPriceColor.color[0].item;
     }
   } else {

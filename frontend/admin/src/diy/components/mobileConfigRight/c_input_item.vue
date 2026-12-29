@@ -59,7 +59,7 @@ function getLink(configData) {
   if (configData.title != '链接' && configData.title != '按钮链接' && configData.type != 'link') {
     return;
   }
-  linkaddres.value.modals = true;
+  linkaddres.value.open(configData.value);
 }
 </script>
 

@@ -514,8 +514,8 @@ function setConfig(data) {
   }
 
   if (!data.componentBgConfig && data.moduleColor) {
-    dataClone.componentBgConfig.colorConfig.color[0].item = data.moduleColor.color[0].item;
-    dataClone.componentBgConfig.colorConfig.color[1].item = data.moduleColor.color[1].item;
+    dataClone.componentBgConfig.colorConfig = dataClone.moduleColor;
+    dataClone.componentBgConfig.colorDirection = dataClone.moduleColor.colorDirection;
   }
 
   if (!data.paddingConfig) {

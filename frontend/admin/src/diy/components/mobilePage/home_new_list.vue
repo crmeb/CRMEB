@@ -6,7 +6,7 @@
         v-for="(item, index) in list"
         :key="index"
         :style="{
-          background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+          background: colorGradient(configObj?.bgColor),
           borderRadius: fillet
             ? valList[0].val + 'px ' + valList[1].val + 'px ' + valList[3].val + 'px ' + valList[2].val + 'px'
             : filletVal + 'px',
@@ -79,7 +79,7 @@
         v-for="(item, index) in list"
         :key="index"
         :style="{
-          background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+          background: colorGradient(configObj?.bgColor),
           borderRadius: fillet
             ? valList[0].val + 'px ' + valList[1].val + 'px ' + valList[3].val + 'px ' + valList[2].val + 'px'
             : filletVal + 'px',
@@ -156,7 +156,7 @@
         v-for="(item, index) in list"
         :key="index"
         :style="{
-          background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+          background: colorGradient(configObj?.bgColor),
           borderRadius: fillet
             ? valList[0].val + 'px ' + valList[1].val + 'px ' + valList[3].val + 'px ' + valList[2].val + 'px'
             : filletVal + 'px',
@@ -567,6 +567,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 import { formatDate as formatDateUtil } from '@/utils/validate';
@@ -597,8 +598,6 @@ const defaultConfig = getDefaultConfig(props.num);
 
 // 默认初始化数据禁止修改
 
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const itemStyle = ref(0);
 const prConfig = ref(0);
 const styleConfig = ref(0);
@@ -640,8 +639,6 @@ function setConfig(data) {
   fillet.value = data.fillet.type;
   filletVal.value = data.fillet.val;
   valList.value = data.fillet.valList;
-  bgColorLeft.value = data.bgColor.color[0].item;
-  bgColorRight.value = data.bgColor.color[1].item;
   nameConfig.value = data.nameConfig.tabVal;
   nameColor.value = data.nameColor.color[0].item;
   timeColor.value = data.timeColor.color[0].item;

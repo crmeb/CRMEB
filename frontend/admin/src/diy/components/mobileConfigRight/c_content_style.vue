@@ -2,7 +2,12 @@
   <div class="content-style" v-if="showGroup">
     <section class="style-group">
       <div class="style-group__title">内容区</div>
-      <c_bg_color :configObj="configObj" configNme="bgColor" label="内容区背景" v-if="configObj.bgColor"></c_bg_color>
+      <c_bg_color
+        v-if="configObj.bgColor"
+        :configObj="configObj"
+        :configNme="configObj.bgColor2 && !configObj.styleConfig?.tabVal ? 'bgColor2' : 'bgColor'"
+        label="内容区背景"
+      ></c_bg_color>
       <c_bg_color :configObj="configObj" configNme="textColor" v-if="configObj.textColor"></c_bg_color>
     </section>
   </div>

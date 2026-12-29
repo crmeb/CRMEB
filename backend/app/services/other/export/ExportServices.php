@@ -21,6 +21,7 @@ use app\services\product\CenterProductServices;
 use app\services\system\UserPhoneMaskServices;
 use app\services\user\member\MemberCardServices;
 use app\services\user\UserServices;
+use crmeb\exceptions\AdminException;
 use crmeb\services\SpreadsheetExcelService;
 
 class ExportServices extends BaseService
@@ -392,7 +393,12 @@ class ExportServices extends BaseService
         $filename = '拼团列表_' . date('YmdHis', time());
         $export = $fileKey = [];
         //通过事件代理查询拼团列表，避免 app 层直接引用 modules
-        $data = $this->proxyActivityData('combination', 'systemPage', $where)['list'] ?? [];
+        $page = $this->proxyActivityData('combination', 'systemPage', $where);
+        // 代理查询失败时没有 list，不能当作末页返回，否则会下载不完整的文件。
+        if (!isset($page['list'])) {
+            throw new AdminException('拼团商品导出失败，请检查拼团模块后重试');
+        }
+        $data = $page['list'];
         if (!empty($data)) {
             $i = 0;
             foreach ($data as $item) {
@@ -472,19 +478,13 @@ class ExportServices extends BaseService
         $filename = $data['title'] . '批次列表_' . date('YmdHis', time());
         $export = $fileKey = [];
         if (!empty($data['data'])) {
-            $userIds = array_column($data['data']->toArray(), 'use_uid');
-            /** @var  UserServices $userService */
-            $userService = app()->make(UserServices::class);
-            $userList = $userService->getColumn([['uid', 'in', $userIds]], 'nickname,phone,real_name', 'uid');
-
-
             $i = 0;
             foreach ($data['data'] as $item) {
                 $one_data = [
                     'card_number' => $item['card_number'],
                     'card_password' => $item['card_password'],
-                    'user_name' => $userList[$item['use_uid']]['real_name'] ?? $userList[$item['use_uid']]['nickname'] ?? '',
-                    'user_phone' => $userList[$item['use_uid']]['phone'] ?? "",
+                    'user_name' => $item['user_name'],
+                    'user_phone' => $item['user_phone'],
                     'use_time' => $item['use_time'],
                     'use_uid' => $item['use_uid'] ? '已领取' : '未领取'
                 ];
@@ -533,33 +533,6 @@ class ExportServices extends BaseService
         return $protocol . $domainName;
     }
 
-
-    /**
-     * 用户资金导出
-     * @param $data 导出数据
-     */
-    public function userFinance($data = [])
-    {
-        $export = [];
-        if (!empty($data)) {
-            foreach ($data as $value) {
-                $export[] = [
-                    $value['uid'],
-                    $value['nickname'],
-                    $value['pm'] == 0 ? '-' . $value['number'] : $value['number'],
-                    $value['title'],
-                    $value['mark'],
-                    $value['add_time'],
-                ];
-            }
-        }
-        $header = ['会员ID', '昵称', '金额/积分', '类型', '备注', '创建时间'];
-        $title = ['资金监控', '资金监控', date('Y-m-d H:i:s', time())];
-        $filename = '资金监控_' . date('YmdHis', time());
-        $suffix = 'xlsx';
-        $is_save = true;
-        return $this->export($header, $title, $export, $filename, $suffix, $is_save);
-    }
 
     /**
      * 用户积分导出

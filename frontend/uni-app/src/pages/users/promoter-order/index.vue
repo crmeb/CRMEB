@@ -62,7 +62,13 @@
 					</view>
 				</block>
 			</view>
-			<view v-if="recordList.length == 0">
+			<view v-if="loading" class="loadingicon acea-row row-center-wrapper">
+				<text class="loading iconfont icon-jiazai"></text>{{ $t('加载中') }}
+			</view>
+			<view v-else-if="loadError" class="loadingicon acea-row row-center-wrapper" @click="getRecordOrderList">
+				{{ $t('重新加载') }}
+			</view>
+			<view v-else-if="!recordList.length && finished">
 				<emptyPage :title="$t(`暂无推广订单～`)"></emptyPage>
 			</view>
 		</view>
@@ -102,7 +108,9 @@ const { isLogin } = storeToRefs(appStore);
 // ---------- data ----------
 const page = ref(1);
 const limit = ref(8);
-const status = ref(false);
+const loading = ref(false);
+const finished = ref(false);
+const loadError = ref(false);
 const recordList = ref([]);
 const times = ref([]);
 const recordCount = ref(0);
@@ -114,8 +122,11 @@ const isShowAuth = ref(false); //是否隐藏授权
 // ---------- 生命周期 ----------
 onLoad((options) => {
 	if (isLogin.value) {
-		orderType.value = options.type || 0
-		getRecordOrderList(options.type);
+		orderType.value = options.type || 0;
+		if (orderType.value) {
+			uni.setNavigationBarTitle({ title: i18n.t('推广订单列表') });
+		}
+		getRecordOrderList();
 	} else {
 		toLogin();
 	}
@@ -142,21 +153,13 @@ function onLoadFun() {
 function authColse(e) {
 	isShowAuth.value = e
 }
-function getRecordOrderList() {
-	if (status.value == true) return;
-	let fun
-	if (orderType.value) {
-		fun = divisionOrder
-		uni.setNavigationBarTitle({
-			title: i18n.t(`推广订单列表`)
-		})
-	} else {
-		fun = spreadOrder
-	}
-	fun({
-		page: page.value,
-		limit: limit.value
-	}).then(res => {
+async function getRecordOrderList() {
+	if (loading.value || finished.value) return;
+	loading.value = true;
+	loadError.value = false;
+	try {
+		const fetchOrders = orderType.value ? divisionOrder : spreadOrder;
+		const res = await fetchOrders({ page: page.value, limit: limit.value });
 		for (let i = 0; i < res.data.time.length; i++) {
 			if (!times.value.includes(res.data.time[i].time)) {
 				times.value.push(res.data.time[i].time)
@@ -176,9 +179,13 @@ function getRecordOrderList() {
 			}
 		}
 		count.value = res.data.count || 0;
-		status.value = res.data.list.length < 8;
+		finished.value = res.data.list.length < limit.value;
 		page.value += 1;
-	});
+	} catch {
+		loadError.value = true;
+	} finally {
+		loading.value = false;
+	}
 }
 </script>
 

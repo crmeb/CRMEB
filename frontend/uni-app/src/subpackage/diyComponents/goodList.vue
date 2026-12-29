@@ -863,6 +863,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, watch, nextTick, getCurrentInstance, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import { getProductslist, getAttr, postCartNum } from "@/api/store.js";
@@ -1135,18 +1136,7 @@ const goodsRadius = computed(() => {
 });
 const bgColor = computed(() => {
   // 商品模块背景色：未设置时透明，透出组件背景（兼容历史模板）
-  const goodsBgColor = props.dataConfig.goodsBgColor;
-  const goodsColors = goodsBgColor && goodsBgColor.color ? goodsBgColor.color : [];
-  const left = goodsColors[0] && goodsColors[0].item ? goodsColors[0].item : "";
-  if (!left) {
-    return {
-      background: "transparent",
-    };
-  }
-  const right = goodsColors[1] && goodsColors[1].item ? goodsColors[1].item : left;
-  return {
-    background: `linear-gradient(90deg, ${left} 0%, ${right} 100%)`,
-  };
+  return { background: colorGradient(props.dataConfig.goodsBgColor) || "transparent" };
 });
 const styleConfig = computed(() => {
   return props.dataConfig.styleConfig.tabVal;
@@ -1217,7 +1207,7 @@ const showBtn = computed(() => {
 const btnBgColor = computed(() => {
   return {
     background: props.dataConfig.toneCartConfig.tabVal
-      ? `linear-gradient(90deg,${props.dataConfig.bntBgColor.color[0].item} 0%,${props.dataConfig.bntBgColor.color[1].item} 100%)`
+      ? colorGradient(props.dataConfig.bntBgColor)
       : "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)",
   };
 });
@@ -1225,7 +1215,7 @@ const btnTextColor = computed(() => {
   return {
     color: "#FFFFFF",
     background: props.dataConfig.toneCartConfig.tabVal
-      ? `linear-gradient(90deg, ${props.dataConfig.bntBgColor.color[0].item} 0%, ${props.dataConfig.bntBgColor.color[1].item} 100%)`
+      ? colorGradient(props.dataConfig.bntBgColor)
       : "linear-gradient(90deg, var(--view-theme) 0%, var(--view-gradient) 100%)",
   };
 });

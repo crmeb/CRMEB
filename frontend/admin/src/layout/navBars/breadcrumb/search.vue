@@ -13,7 +13,7 @@
               :placeholder="$t('message.user.searchPlaceholder')"
               @keydown.down.prevent="moveActive(1)"
               @keydown.up.prevent="moveActive(-1)"
-              @keydown.enter.prevent="onHandleSelect(resultList[activeIndex])"
+              @keydown.enter="onEnter"
               @keydown.esc.prevent="closeSearch"
             />
             <transition name="menu-search-fade">
@@ -39,7 +39,7 @@
                 <span class="menu-search-item-path line1">{{ item.path }}</span>
               </div>
             </div>
-            <div v-else class="menu-search-empty">
+            <div v-else-if="!loading" class="menu-search-empty">
               <el-icon><Search /></el-icon>
               <p>未找到相关菜单，换个关键词试试</p>
             </div>
@@ -56,7 +56,7 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { menusSearch } from '@/api/setting';
 import { getAllSiderMenu } from '@/libs/system';
@@ -77,16 +77,10 @@ const loading = ref(false);
 const resultList = ref([]);
 const tagsViewList = ref([]);
 
-let searchTimer = null;
-// 递增序号丢弃过期响应，避免快速输入时旧结果覆盖新结果
-let requestSeq = 0;
-
 // 搜索弹窗打开：重置状态并聚焦输入框
 function openSearch() {
   menuQuery.value = '';
-  activeIndex.value = 0;
   initTageView();
-  resultList.value = tagsViewList.value;
   isShowSearch.value = true;
   nextTick(() => inputRef.value?.focus());
 }
@@ -112,29 +106,34 @@ function initTageView() {
 }
 
 // 关键词搜索：空关键词回落本地全量菜单，有关键词走后端检索（200ms 防抖）
-watch(menuQuery, (val) => {
-  clearTimeout(searchTimer);
-  if (!val) {
-    requestSeq++;
-    loading.value = false;
-    resultList.value = tagsViewList.value;
+watch(
+  [menuQuery, isShowSearch],
+  ([val, visible], _, onCleanup) => {
+    if (!visible) return;
     activeIndex.value = 0;
-    return;
-  }
-  loading.value = true;
-  searchTimer = setTimeout(() => {
-    const seq = ++requestSeq;
-    menusSearch({ keyword: val })
-      .then((res) => {
-        if (seq !== requestSeq) return;
-        resultList.value = res.data || [];
-        activeIndex.value = 0;
-      })
-      .finally(() => {
-        if (seq === requestSeq) loading.value = false;
-      });
-  }, 200);
-});
+    resultList.value = val ? [] : tagsViewList.value;
+    loading.value = !!val;
+    if (!val) return;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      menusSearch({ keyword: val })
+        .then((res) => {
+          if (!cancelled) resultList.value = res.data || [];
+        })
+        .finally(() => {
+          if (!cancelled) loading.value = false;
+        });
+    }, 200);
+
+    // 换词、关闭弹窗或卸载时立即作废上一次搜索，包含已发出的请求。
+    onCleanup(() => {
+      cancelled = true;
+      clearTimeout(timer);
+    });
+  },
+  { flush: 'sync' },
+);
 
 // 键盘高亮项变化时保持可见
 watch(activeIndex, () => {
@@ -149,19 +148,21 @@ function moveActive(step) {
   activeIndex.value = (activeIndex.value + step + len) % len;
 }
 
+function onEnter(event) {
+  if (event.isComposing) return;
+  event.preventDefault();
+  onHandleSelect(resultList.value[activeIndex.value]);
+}
+
 // 当前菜单选中时
 function onHandleSelect(item) {
-  if (!item) return;
+  if (loading.value || !item) return;
   let { path, redirect } = item;
   if (item.isLink && !item.isIframe) window.open(item.isLink);
   else if (redirect) router.push(redirect);
   else router.push(path);
   closeSearch();
 }
-
-onBeforeUnmount(() => {
-  clearTimeout(searchTimer);
-});
 
 defineExpose({ openSearch, closeSearch });
 </script>

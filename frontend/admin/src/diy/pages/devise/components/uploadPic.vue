@@ -117,7 +117,7 @@ function linkUrl(e) {
 }
 function getLink(index) {
   activeIndex.value = index;
-  linkaddres.value.modals = true;
+  linkaddres.value.open(props.listData[index].url);
 }
 function addBox() {
   if (props.listData.length == 0) {

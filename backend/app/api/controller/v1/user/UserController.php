@@ -243,7 +243,7 @@ class UserController
         $uid = (int)$request->uid();
         $where['uid'] = $uid;
         $where['type'] = 'visit';
-        $result = $services->getList($where, 'product_id', 'id,product_id,max(add_time) as add_time');
+        $result = $services->getList($where, 'product_id', 'MAX(id) AS id,product_id,MAX(add_time) AS add_time');
         $time_data = [];
         if ($result['list']) {
             // 非付费会员浏览记录不展示「仅会员可见」商品

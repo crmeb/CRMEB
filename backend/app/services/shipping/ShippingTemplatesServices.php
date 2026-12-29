@@ -140,18 +140,17 @@ class ShippingTemplatesServices extends BaseService
      */
     public function save(int $id, array $temp, array $data)
     {
-        if ($id) {
-            $res = $this->dao->update($id, $temp);
-        } else {
-            $id = $this->dao->insertGetId($temp);
-            $res = true;
-        }
+        // 模板主记录和各项配送规则一起提交，任一明细失败时一并回滚。
+        return $this->transaction(function () use ($id, $temp, $data) {
+            if ($id) {
+                $res = $this->dao->update($id, $temp);
+            } else {
+                $id = $this->dao->insertGetId($temp);
+                $res = $id;
+            }
 
-        /** @var ShippingTemplatesRegionServices $regionServices */
-        $regionServices = app()->make(ShippingTemplatesRegionServices::class);
-
-
-        return $this->transaction(function () use ($regionServices, $data, $id, $res) {
+            /** @var ShippingTemplatesRegionServices $regionServices */
+            $regionServices = app()->make(ShippingTemplatesRegionServices::class);
             //设置区域配送
             $res = $res && $regionServices->saveRegion($data['region_info'], (int)$data['type'], (int)$id);
             if (!$res) {

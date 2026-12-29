@@ -372,7 +372,7 @@ import vipPriceSet from '../../../product/components/vipPriceSet.vue';
 import goodsImport from './goodsImport.vue';
 import { exportProductList, exportProductExport } from '@/api/export';
 import { modalSure } from '@/utils/public';
-import exportExcel from '@/utils/newToExcel.js';
+import { exportPagedExcel } from '@/utils/newToExcel.js';
 import Setting from '@/setting';
 
 defineOptions({ name: 'normalProductList' });
@@ -662,26 +662,9 @@ function closeImport() {
   goodHeade();
 }
 async function onExports(type) {
-  let [header, fileKey, data, fileName] = [[], [], [], ''];
   const excelData = JSON.parse(JSON.stringify(artFrom.value));
-  excelData.page = 1;
-  excelData.limit = 50;
   excelData.ids = ids.value;
-  const requestExport = type ? exportProductExport : exportProductList;
-
-  while (true) {
-    const res = await requestExport(excelData);
-    const exportData = res.data;
-    if (!fileName) fileName = exportData.filename;
-    if (!fileKey.length) fileKey = exportData.fileKey;
-    if (!header.length) header = exportData.header;
-    if (!exportData.export.length) {
-      exportExcel(header, fileKey, fileName, data);
-      return;
-    }
-    data = data.concat(exportData.export);
-    excelData.page++;
-  }
+  return exportPagedExcel(type ? exportProductExport : exportProductList, excelData, 50);
 }
 function activeData(list) {
   labelShow.value = false;

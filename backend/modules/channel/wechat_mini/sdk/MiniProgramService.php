@@ -30,6 +30,8 @@ use think\Response;
  */
 class MiniProgramService
 {
+    public const CONFIG_REQUIRED = '请先在「应用 → 小程序 → 小程序配置」中填写小程序的 AppID 和 AppSecret';
+
     const MSG_CODE = [
         '1' => '未创建直播间',
         '1003' => '商品id不存在',
@@ -77,8 +79,8 @@ class MiniProgramService
         '40002' => '请确保grant_type字段值为client_credential',
         '40013' => '不合法的AppID，请检查AppID的正确性，避免异常字符，注意大小写',
         '40125' => '小程序配置无效，请检查配置',
-        '41002' => '缺少appid参数',
-        '41004' => '缺少secret参数',
+        '41002' => self::CONFIG_REQUIRED,
+        '41004' => self::CONFIG_REQUIRED,
         '43104' => 'appid与openid不匹配',
         '48001' => '微信接口暂无权限，请先去获取',
         '-1' => '系统错误',
@@ -87,6 +89,19 @@ class MiniProgramService
      * @var Application
      */
     protected static $instance;
+
+    /**
+     * 检查微信直播所需的小程序配置。
+     * @return void
+     * @throws AdminException
+     */
+    public static function checkLiveConfig(): void
+    {
+        $config = sys_config_more(['routine_appId', 'routine_appsecret']);
+        if (trim((string)($config['routine_appId'] ?? '')) === '' || trim((string)($config['routine_appsecret'] ?? '')) === '') {
+            throw new AdminException(self::CONFIG_REQUIRED);
+        }
+    }
 
     /**
      * @return array
@@ -623,18 +638,22 @@ class MiniProgramService
         }
     }
 
-    public static function getValidMessgae(\Throwable $e)
+    /**
+     * 将微信直播接口和获取凭证时的异常转换为操作提示。
+     * @param \Throwable $e
+     * @return string
+     */
+    public static function getValidMessgae(\Throwable $e): string
     {
-        $message = '';
-        if (!isset(self::MSG_CODE[$e->getCode()]) && strstr($e->getMessage(), 'Request AccessToken fail') !== false) {
-            $message = str_replace('Request AccessToken fail. response:', '', $e->getMessage());
-            $message = json_decode($message, true) ?: [];
-            $errcode = $message['errcode'] ?? false;
-            if ($errcode) {
-                $message = self::MSG_CODE[$errcode] ?? $message;
+        $message = $e->getMessage();
+        // 兼容新旧版 EasyWeChat 的凭证异常，避免将微信原始响应直接展示给管理员。
+        foreach (['Failed to get stable access_token:', 'Failed to get access_token:', 'Request AccessToken fail. response:'] as $prefix) {
+            if (str_starts_with($message, $prefix)) {
+                $response = json_decode(substr($message, strlen($prefix)), true);
+                return self::MSG_CODE[$response['errcode'] ?? $e->getCode()] ?? '获取小程序凭证失败，请检查小程序配置后重试';
             }
         }
-        return $message ?: self::MSG_CODE[$e->getCode()] ?? $e->getMessage();
+        return self::MSG_CODE[$e->getCode()] ?? $message;
     }
 
 

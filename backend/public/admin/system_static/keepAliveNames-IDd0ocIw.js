@@ -1,0 +1,1 @@
+import{Hu as e,Wu as t,qd as n}from"./common-DD62-K3K.js";t();var r=e(`keepAliveNames`,()=>{let e=n([]);function t(t){e.value=t}async function r(e){t(e)}return{keepAliveNames:e,getCacheKeepAlive:t,setCacheKeepAlive:r}},{persist:!0});export{r as t};

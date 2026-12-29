@@ -83,23 +83,13 @@ class OfflineReceiptDao extends BaseDao
         $timeKey = $where['timeKey'] ?? [];
         unset($where['timeKey']);
         $query = $this->getModel()->where($where);
-        $timeUinx = "%H";
+        $timeFormat = "%H";
         if ($timeKey) {
             $query->whereBetweenTime('pay_time', $timeKey['start_time'], $timeKey['end_time']);
-            if ($timeKey['days'] == 1) {
-                $timeUinx = "%H";
-            } elseif ($timeKey['days'] == 30) {
-                $timeUinx = "%Y-%m-%d";
-            } elseif ($timeKey['days'] == 365) {
-                $timeUinx = "%Y-%m";
-            } elseif ($timeKey['days'] > 1 && $timeKey['days'] < 30) {
-                $timeUinx = "%Y-%m-%d";
-            } elseif ($timeKey['days'] > 30 && $timeKey['days'] < 365) {
-                $timeUinx = "%Y-%m";
-            }
+            $timeFormat = trade_trend_format($timeKey['days'], true);
         }
-        return $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeUinx') as time")
-            ->group("FROM_UNIXTIME($group, '$timeUinx')")
-            ->order('pay_time ASC')->select()->toArray();
+        return $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeFormat') as time")
+            ->group("FROM_UNIXTIME($group, '$timeFormat')")
+            ->order('time ASC')->select()->toArray();
     }
 }

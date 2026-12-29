@@ -3,7 +3,7 @@
     <div
       class="mobile-page"
       :style="{
-        background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+        background: colorGradient(configObj?.bgColor),
         borderRadius: fillet
           ? valList[0].val + 'px ' + valList[1].val + 'px ' + valList[3].val + 'px ' + valList[2].val + 'px'
           : filletVal + 'px',
@@ -793,6 +793,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref, computed } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -823,8 +824,6 @@ const defaultConfig = getDefaultConfig(props.num);
 // 默认初始化数据禁止修改
 
 const vuexMenu = ref([]);
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const bottomBgColor = ref('');
 const number = ref(0);
 const rowsNum = ref(0);
@@ -948,8 +947,6 @@ function setConfig(data) {
       if (data.mbConfig) data.marginConfig.valList[0].val = data.mbConfig.val;
     }
 
-    bgColorLeft.value = data.bgColor.color[0].item;
-    bgColorRight.value = data.bgColor.color[1].item;
     // 新增配置
     gridStyle.value = data.gridStyle ? data.gridStyle.tabVal : 0;
     leftTopText.value = data.leftTopText || { enable: false, text: '左上角文字', link: '' };
@@ -1008,6 +1005,8 @@ function setConfig(data) {
 
 <style scoped lang="scss">
 .mobile-page {
+  // 让 html2canvas 先绘制导航组背景，避免 inline-block 背景盖住菜单文字。
+  position: relative;
   display: inline-block;
   width: -webkit-fill-available;
 }

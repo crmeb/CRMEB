@@ -311,6 +311,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref, computed, watch } from 'vue';
 import { useMobildConfigStore } from '@diy/store/mobildConfig';
 
@@ -450,13 +451,9 @@ function setConfig(data) {
   // Style
   toneConfig.value = data.toneConfig.tabVal;
 
-  let cartC1 = data.cartColor.color[0].item;
-  let cartC2 = data.cartColor.color[1].item;
-  cartBtnColor.value = `linear-gradient(90deg,${cartC1} 0%,${cartC2} 100%)`;
+  cartBtnColor.value = colorGradient(data.cartColor);
 
-  let buyC1 = data.buyColor.color[0].item;
-  let buyC2 = data.buyColor.color[1].item;
-  buyBtnColor.value = `linear-gradient(90deg,${buyC1} 0%,${buyC2} 100%)`;
+  buyBtnColor.value = colorGradient(data.buyColor);
 
   if (!data.componentBgConfig) {
     data.componentBgConfig = {

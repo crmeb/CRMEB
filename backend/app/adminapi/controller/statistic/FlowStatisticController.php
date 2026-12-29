@@ -43,7 +43,8 @@ class FlowStatisticController extends AuthController
             ['time', ''],
             ['trading_type', 0],
             ['keywords', ''],
-            ['ids', ''],
+            ['ids', null],
+            ['bill_range', null],
             ['export', 0]
         ]);
         $date = $this->services->getFlowList($where);
@@ -72,6 +73,7 @@ class FlowStatisticController extends AuthController
     {
         $where = $this->request->getMore([
             ['type', 'day'],
+            ['compact', 0],
             ['time', '']
         ]);
 

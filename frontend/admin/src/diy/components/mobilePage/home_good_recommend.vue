@@ -622,6 +622,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref, computed } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -831,9 +832,7 @@ function setConfig(data) {
     scoreColor.value = dataClone.scoreColor.color[0].item;
 
     toneCartConfig.value = dataClone.toneCartConfig.tabVal;
-    let bntBgColorLeft = dataClone.bntBgColor.color[0].item;
-    let bntBgColorRight = dataClone.bntBgColor.color[1].item;
-    bntBgColor.value = `linear-gradient(90deg,${bntBgColorLeft} 0%,${bntBgColorRight} 100%)`;
+    bntBgColor.value = colorGradient(dataClone.bntBgColor);
 
     bottomBgColor.value = dataClone.bottomBgColor.color[0].item;
     themeColor.value = `linear-gradient(90deg,${props.colorStyle.theme} 0%,${props.colorStyle.gradient} 100%)`;

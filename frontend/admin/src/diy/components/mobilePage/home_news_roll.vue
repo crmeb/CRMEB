@@ -4,7 +4,7 @@
       <div
         class="item"
         :style="{
-          background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+          background: contentGradient(configObj),
           borderRadius: bgRadius,
         }"
         v-if="styleConfig == 0"
@@ -15,9 +15,7 @@
           v-else
           :style="{
             color: toneConfig ? titleColor : '#fff',
-            background: toneConfig
-              ? `linear-gradient(90deg,${titleBgColorLeft} 0%,${titleBgColorRight} 100%)`
-              : colorStyle.theme,
+            background: toneConfig ? colorGradient(configObj?.titleBgColor) : colorStyle.theme,
           }"
         >
           {{ titleTxtConfig || '商城头条' }}
@@ -42,7 +40,7 @@
         class="list"
         v-else
         :style="{
-          background: `linear-gradient(90deg,${bgColorLeft} 0%,${bgColorRight} 100%)`,
+          background: contentGradient(configObj),
           borderRadius: bgRadius,
         }"
       >
@@ -448,6 +446,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient, contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 import __asset_news2_0 from '@/assets/images/news2.png';
@@ -493,12 +492,8 @@ const textConfig = ref('');
 const toneConfig = ref(0);
 const newsColor = ref('');
 const bntColor = ref('');
-const bgColorLeft = ref('');
-const bgColorRight = ref('');
 const bgRadius = ref(0);
 const titleConfig = ref(0);
-const titleBgColorLeft = ref('');
-const titleBgColorRight = ref('');
 const titleColor = ref('');
 const titleTxtConfig = ref('');
 
@@ -558,15 +553,10 @@ function setConfig(data) {
   toneConfig.value = data.toneConfig.tabVal;
   newsColor.value = data.newsColor.color[0].item;
   bntColor.value = data.bntColor.color[0].item;
-  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  bgColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-  bgColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
   // this.prConfig = this.paddingConfig.valList[1].val;
   // this.topConfig = this.paddingConfig.valList[0].val;
   // this.bottomConfig = this.paddingConfig.valList[2].val;
   titleConfig.value = data.titleConfig.tabVal;
-  titleBgColorLeft.value = data.titleBgColor.color[0].item;
-  titleBgColorRight.value = data.titleBgColor.color[1].item;
   titleColor.value = data.titleColor.color[0].item;
   titleTxtConfig.value = data.titleTxtConfig.value;
   let fillet = data.fillet.type;

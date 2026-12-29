@@ -54,21 +54,27 @@ class CapitalFlowDao extends BaseDao
      */
     public function getRecordList($where, int $page = 0, int $limit = 0)
     {
-        // type 只表示分组粒度，不是表字段；从 where 剥离，避免 search=true 时误写成 where type=day
         $type = (string)($where['type'] ?? 'day');
-        unset($where['type']);
+        $compact = !empty($where['compact']);
+        unset($where['type'], $where['compact']);
 
-        $timeUnix = match ($type) {
-            'week' => '%u',
+        $format = match ($type) {
+            // 周一作为一周的起点，按周所属年份分组，跨年周只生成一张账单。
+            'week' => '%x-%v',
             'month' => '%Y-%m',
             default => '%Y-%m-%d',
         };
-        // max(add_time) 满足 ONLY_FULL_GROUP_BY；裸 add_time 在严格 sql_mode 下会直接报错
-        $field = "FROM_UNIXTIME(add_time,'{$timeUnix}') as day,"
+        // 按商城时区（东八区）计算本地时间，避免 MySQL 会话使用 UTC 时将凌晨流水归到前一天。
+        $epoch = date('Y-m-d H:i:s', 0);
+        $group = "DATE_FORMAT(TIMESTAMPADD(SECOND, add_time, '{$epoch}'), '{$format}')";
+        $field = "{$group} as day,"
             . "sum(if(price >= 0,price,0)) as income_price,"
             . "sum(if(price < 0,price,0)) as exp_price,"
+            . "min(add_time) as first_time,"
             . "max(add_time) as add_time";
-        $group = "FROM_UNIXTIME(add_time, '{$timeUnix}')";
+        if ($compact) {
+            $field .= ",max(id) as max_id";
+        }
 
         // countWithGroup 会把当前查询的 field 改成 count(*)，不能与 select 共用同一条 query
         $count = (int)$this->search($where, false)->field($field)->group($group)->count();
@@ -82,45 +88,35 @@ class CapitalFlowDao extends BaseDao
             ->select()
             ->toArray();
 
-        $cashOnly = !empty($where['cash_only']);
+        // 账单页只回传本组实际交易范围，避免大量流水 ID 超出请求参数上限。
+        if ($compact) {
+            foreach ($list as &$item) {
+                $item['bill_range'] = [
+                    'start' => $item['first_time'],
+                    'end' => $item['add_time'],
+                    'max_id' => $item['max_id'],
+                ];
+                unset($item['first_time'], $item['max_id']);
+            }
+            return compact('list', 'count');
+        }
+        if (!$list) {
+            return compact('list', 'count');
+        }
+
+        // 按本页账单的首末交易时间批量取明细，复用汇总的筛选条件和分组表达式。
+        $flows = $this->search($where, false)
+            ->whereBetween('add_time', [end($list)['first_time'], $list[0]['add_time']])
+            ->fieldRaw("id, {$group} as day")
+            ->cursor();
+        $ids = [];
+        foreach ($flows as $flow) {
+            $ids[$flow['day']][] = $flow['id'];
+        }
         foreach ($list as &$item) {
-            $idsQuery = $this->getModel();
-            if ($cashOnly) {
-                $idsQuery = $idsQuery->whereNotIn('pay_type', ['', 'yue', 'admin']);
-            }
-            if ($type === 'day') {
-                $item['ids'] = array_values($idsQuery->whereDay('add_time', $item['day'])->column('id'));
-            } elseif ($type === 'week') {
-                $day = $this->weekDayTime((int)date('Y'), (int)$item['day']);
-                $item['ids'] = array_values($idsQuery->whereWeek('add_time', $day)->column('id'));
-            } elseif ($type === 'month') {
-                $item['ids'] = array_values($idsQuery->whereMonth('add_time', $item['day'])->column('id'));
-            }
+            $item['ids'] = $ids[$item['day']] ?? [];
+            unset($item['first_time']);
         }
         return compact('list', 'count');
-    }
-
-    /**
-     * 获取某年第几周的开始日期
-     * @param int $year
-     * @param int $week
-     * @return array|false|string
-     */
-    public function weekDayTime(int $year, int $week = 1)
-    {
-        $year_start = mktime(0, 0, 0, 1, 1, $year);
-        // 判断第一天是否为第一周的开始
-        if (intval(date('W', $year_start)) === 1) {
-            $start = $year_start;//把第一天做为第一周的开始
-        } else {
-            $start = strtotime('+1 monday', $year_start);//把第一个周一作为开始
-        }
-        // 第几周的开始时间
-        if ($week === 1) {
-            $weekday = $start;
-        } else {
-            $weekday = strtotime('+' . ($week - 0) . ' monday', $start);
-        }
-        return date('Y-m-d', $weekday);
     }
 }

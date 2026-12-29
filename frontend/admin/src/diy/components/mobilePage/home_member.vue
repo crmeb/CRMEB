@@ -703,6 +703,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { getGradient } from './gradient';
 import { ref, computed, watch } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -748,7 +749,7 @@ const moduleCardStyle = computed(() => {
     let color1 = moduleBgColor.value && moduleBgColor.value.color[0] ? moduleBgColor.value.color[0].item : '#fff';
     let color2 = moduleBgColor.value && moduleBgColor.value.color[1] ? moduleBgColor.value.color[1].item : '#fff';
     return {
-      background: `linear-gradient(90deg, ${color1} 0%, ${color2} 100%)`,
+      background: getGradient([color1, color2], moduleBgColor.value?.colorDirection),
       borderRadius: moduleRadius.value ? moduleRadius.value : '0px',
     };
   }
@@ -768,14 +769,14 @@ const cardStyle = computed(() => {
     let color1 = cardBgColor.value && cardBgColor.value.color[0] ? cardBgColor.value.color[0].item : '#fff';
     let color2 = cardBgColor.value && cardBgColor.value.color[1] ? cardBgColor.value.color[1].item : '#fff';
     return {
-      background: `linear-gradient(90deg, ${color1} 0%, ${color2} 100%)`,
+      background: getGradient([color1, color2], cardBgColor.value?.colorDirection),
       borderRadius: cardBgRadius.value ? cardBgRadius.value : '0px',
     };
   } else if (memberStyleConfig.value == 1) {
     let color1 = cardBgColor.value && cardBgColor.value.color[0] ? cardBgColor.value.color[0].item : '#fff';
     let color2 = cardBgColor.value && cardBgColor.value.color[1] ? cardBgColor.value.color[1].item : '#fff';
     return {
-      background: `linear-gradient(90deg, ${color1} 0%, ${color2} 100%)`,
+      background: getGradient([color1, color2], cardBgColor.value?.colorDirection),
       borderRadius: cardBgRadius.value ? cardBgRadius.value : '0px',
     };
   } else if (memberStyleConfig.value == 2) {
@@ -787,7 +788,7 @@ const cardStyle = computed(() => {
     } else {
       const c1 = cardBgColor.value && cardBgColor.value.color[0] ? cardBgColor.value.color[0].item : '#fff';
       const c2 = cardBgColor.value && cardBgColor.value.color[1] ? cardBgColor.value.color[1].item : c1;
-      style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} 100%)`;
+      style.background = getGradient([c1, c2], cardBgColor.value?.colorDirection);
     }
     return style;
   } else if (memberStyleConfig.value == 3) {
@@ -799,7 +800,7 @@ const cardStyle = computed(() => {
     } else {
       const c1 = cardBgColor.value && cardBgColor.value.color[0] ? cardBgColor.value.color[0].item : '#fff';
       const c2 = cardBgColor.value && cardBgColor.value.color[1] ? cardBgColor.value.color[1].item : c1;
-      style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} 100%)`;
+      style.background = getGradient([c1, c2], cardBgColor.value?.colorDirection);
     }
     return style;
   }

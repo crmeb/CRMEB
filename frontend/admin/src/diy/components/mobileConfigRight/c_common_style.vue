@@ -120,11 +120,6 @@ function ensureStyleFields(config) {
         color: [{ item: '' }, { item: '' }],
         default: [{ item: '' }, { item: '' }],
       },
-      colorDirection: {
-        title: '渐变方向',
-        tabVal: 0,
-        tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
-      },
       imageConfig: {
         header: '背景图片',
         title: '',
@@ -139,15 +134,15 @@ function ensureStyleFields(config) {
     if (!config.componentBgConfig.tabList) {
       config.componentBgConfig.tabList = [{ name: '颜色' }, { name: '图片' }];
     }
-    if (!config.componentBgConfig.colorDirection) {
-      config.componentBgConfig.colorDirection = {
-        title: '渐变方向',
-        tabVal: 0,
-        tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
-      };
-    }
   }
 
+  if (!config.componentBgConfig.colorDirection) {
+    config.componentBgConfig.colorDirection = {
+      title: '渐变方向',
+      tabVal: 0,
+      tabList: [{ name: '横向' }, { name: '纵向' }, { name: '左斜' }, { name: '右斜' }],
+    };
+  }
   ensureGradientColor(config.componentBgConfig.colorConfig);
   ensureGradientColor(config.moduleColor);
 

@@ -73,6 +73,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { storeToRefs } from "pinia";
 import commonWrapper from "./commonWrapper.vue";
@@ -154,9 +155,7 @@ const configData = computed(() => {
 const buttonStyle = computed(() => {
   let styleObject = {};
   if (props.dataConfig.toneConfig.tabVal) {
-    styleObject[
-      "background"
-    ] = `linear-gradient(90deg, ${props.dataConfig.bntBgColor.color[0].item} 0%, ${props.dataConfig.bntBgColor.color[1].item} 100%)`;
+    styleObject["background"] = colorGradient(props.dataConfig.bntBgColor);
     styleObject["color"] = props.dataConfig.bntTxtColor.color[0].item;
   }
   return styleObject;

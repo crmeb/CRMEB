@@ -47,7 +47,7 @@ class CapitalFlow extends BaseModel
      */
     public function searchKeywordsAttr($query, $value)
     {
-        if ($value !== '') $query->where('order_id|uid|nickname|phone', 'like', '%' . $value . '%');
+        if ($value !== '') $query->where('flow_id|order_id|uid|nickname|phone', 'like', '%' . $value . '%');
     }
 
     /**
@@ -57,7 +57,29 @@ class CapitalFlow extends BaseModel
      */
     public function searchIdsAttr($query, $value)
     {
-        if (!empty($value)) $query->whereIn('id', $value);
+        // 资金流水页不传 ids；账单明确传入空集合时，不能退回全部流水。
+        if ($value !== null) {
+            $query->whereIn('id', $value === '' ? [] : $value);
+        }
+    }
+
+    /**
+     * 按账单汇总时的首末交易时间和最大流水 ID 查询，排除汇总后新增的流水。
+     * @param Model $query
+     * @param array|null $value
+     * @return void
+     */
+    public function searchBillRangeAttr($query, $value)
+    {
+        if ($value === null) return;
+        $start = (int)($value['start'] ?? 0);
+        $end = (int)($value['end'] ?? 0);
+        $maxId = (int)($value['max_id'] ?? 0);
+        if ($start <= 0 || $end < $start || $maxId <= 0) {
+            $query->whereIn('id', []);
+            return;
+        }
+        $query->whereBetween('add_time', [$start, $end])->where('id', '<=', $maxId);
     }
 
     /**

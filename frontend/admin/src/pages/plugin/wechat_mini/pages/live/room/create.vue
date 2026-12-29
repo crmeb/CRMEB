@@ -224,7 +224,7 @@ function anchorName(e) {
 }
 
 function getLive() {
-  liveAnchorListApi({ kerword: '', page: '', limit: '' })
+  liveAnchorListApi({ for_room: 1, kerword: '', page: '', limit: '' })
     .then((res) => {
       liveList.value = res.data.list;
     })

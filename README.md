@@ -181,7 +181,7 @@ Performance & extensibility:
 | **OS** | Linux / Windows |
 | **Web Server** | Nginx / Apache / IIS |
 | **PHP** | PHP 8.2 ~ 8.4 (default 8.4) |
-| **Database** | MySQL 8.0 (engine: InnoDB, charset: utf8mb4, table prefix: `eb_`) |
+| **Database** | MySQL 5.7.8+ (8.0 recommended, engine: InnoDB, charset: utf8mb4, table prefix: `eb_`) |
 | **Cache** | Redis (required in production; message queue depends on it) |
 | **Process Manager** | Supervisor (for queue and other daemons) |
 | **Node.js** | >= 18 (frontend builds only) |

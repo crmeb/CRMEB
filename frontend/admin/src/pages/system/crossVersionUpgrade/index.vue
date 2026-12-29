@@ -25,41 +25,29 @@
             </div>
           </div>
         </div>
-        <!-- 发现新版本摘要（status = 1） -->
-        <div v-if="remoteStatus.status === 1 && downloadStage === 'idle' && !showUpgradeComplete"
-          class="new-version-summary">
+        <!-- 发现新版本摘要 -->
+        <div v-if="upgradeablePackage && downloadStage === 'idle' && !showUpgradeComplete" class="new-version-summary">
           <div class="summary-header">
             <span class="summary-icon-wrap">
               <img src="@/assets/images/upgrade.png" class="summary-icon-img" alt="upgrade" />
             </span>
-            <div class="summary-title">
-              发现新版本
-              <span v-if="upgradeablePackage">
-                v{{ upgradeablePackage.first_version }}.{{ upgradeablePackage.second_version }}.{{
-                  upgradeablePackage.third_version
-                }}
-              </span>
-            </div>
+            <div class="summary-title">发现新版本 {{ upgradeablePackage.version }}</div>
             <div class="summary-sub">发现可升级的新版本，点击立即升级</div>
             <div class="summary-actions">
               <el-button type="primary" @click="startDownload" :disabled="startingDownload" :loading="startingDownload">立即升级</el-button>
               <el-button class="ml8 check-update-btn" @click="checkRemoteUpdate" :loading="checkingRemote">检测更新</el-button>
             </div>
           </div>
-          <div v-if="upgradeablePackage" class="summary-content">
+          <div class="summary-content">
             <div class="content-title">
-              V{{ upgradeablePackage.first_version }}.{{ upgradeablePackage.second_version }}.{{
-                upgradeablePackage.third_version
-              }}
-              更新说明
+              {{ upgradeablePackage.version }} 更新说明
               <span class="release-time" v-if="upgradeablePackage.release_time">更新日期：{{ upgradeablePackage.release_time }}</span>
             </div>
             <div class="content-desc" v-html="upgradeablePackage.content"></div>
           </div>
         </div>
 
-        <div v-if="(remoteStatus.status === 0 || remoteStatus.status === -1) && downloadStage === 'idle'"
-          class="new-version-summary">
+        <div v-if="!upgradeablePackage && downloadStage === 'idle' && !showUpgradeComplete" class="new-version-summary">
           <div class="summary-header">
             <span class="summary-icon-wrap">
               <img src="@/assets/images/new.png" class="summary-icon-img" alt="upgrade" />
@@ -349,9 +337,8 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { useUpgradeStore } from '@/store/module/upgrade';
 import {
-  upgradeStatusApi,
-  upgradeableListApi,
   downloadApi,
   downloadProgressApi,
   checkCrossVersionUpgradeApi,
@@ -370,12 +357,9 @@ const currentTab = ref('upgrade');
 const versionInfo = ref({});
 // 远程检测
 const checkingRemote = ref(false);
-const remoteStatus = ref({
-  status: -1, // -1未检测, 0无更新, 1有更新
-  title: '',
-  force_reminder: 0,
-});
-const upgradeablePackage = ref(null); // 可升级包信息
+const upgradeStore = useUpgradeStore();
+const upgradeablePackage = ref(upgradeStore.pendingPackage);
+upgradeStore.pendingPackage = null;
 // 下载状态
 const startingDownload = ref(false);
 const downloadStage = ref('idle'); // idle，loading，error，success, complete
@@ -449,34 +433,11 @@ async function initPage() {
 async function checkRemoteUpdate() {
   checkingRemote.value = true;
   try {
-    const res = await upgradeStatusApi();
-    remoteStatus.value = {
-      status: res.data.status || 0,
-      title: res.data.title || '',
-      force_reminder: res.data.force_reminder || 0,
-    };
-
-    // 如果有更新，获取可升级包列表
-    if (res.data.status === 1) {
-      await loadUpgradeableList();
-    }
+    upgradeablePackage.value = await upgradeStore.checkUpgrade();
   } catch (err) {
     ElMessage.error(err.msg || '检测远程更新失败');
   } finally {
     checkingRemote.value = false;
-  }
-}
-
-// 获取可升级包列表
-async function loadUpgradeableList() {
-  try {
-    const res = await upgradeableListApi();
-    const list = res.data?.list || res.data || [];
-    if (list.length> 0) {
-      upgradeablePackage.value = list[0]; // 取第一个
-    }
-  } catch (err) {
-    console.error('获取可升级包列表失败', err);
   }
 }
 
@@ -622,7 +583,7 @@ function cancelUpgrade() {
   downloadProgress.value = 0;
   downloadMessage.value = '';
   checkErrorFiles.value = [];
-  remoteStatus.value.status = -1;
+  upgradeablePackage.value = null;
 }
 // 忽略并执行（尝试继续）
 async function ignoreAndProceed(type) {

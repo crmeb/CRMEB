@@ -172,17 +172,6 @@ class UserBillDao extends BaseDao
     }
 
     /**
-     *
-     * @param array $where
-     * @param string $filed
-     * @return mixed
-     */
-    public function getType(array $where, string $filed = 'title,type')
-    {
-        return $this->search($where)->distinct(true)->field($filed)->group('type')->select();
-    }
-
-    /**
      * 获取签到用户数量
      * @param array $where
      * @return mixed
@@ -265,22 +254,11 @@ class UserBillDao extends BaseDao
         return $this->search($where, false)
             ->when(isset($where['timeKey']), function ($query) use ($where, $field, $group) {
                 $query->whereBetweenTime('add_time', $where['timeKey']['start_time'], $where['timeKey']['end_time']);
-                $timeUinx = "%H";
-                if ($where['timeKey']['days'] == 1) {
-                    $timeUinx = "%H";
-                } elseif ($where['timeKey']['days'] == 30) {
-                    $timeUinx = "%Y-%m-%d";
-                } elseif ($where['timeKey']['days'] == 365) {
-                    $timeUinx = "%Y-%m";
-                } elseif ($where['timeKey']['days'] > 1 && $where['timeKey']['days'] < 30) {
-                    $timeUinx = "%Y-%m-%d";
-                } elseif ($where['timeKey']['days'] > 30 && $where['timeKey']['days'] < 365) {
-                    $timeUinx = "%Y-%m";
-                }
-                $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeUinx') as time");
-                $query->group("FROM_UNIXTIME($group, '$timeUinx')");
+                $timeFormat = trade_trend_format($where['timeKey']['days'], true);
+                $query->field("sum($field) as number,FROM_UNIXTIME($group, '$timeFormat') as time");
+                $query->group("FROM_UNIXTIME($group, '$timeFormat')");
             })
-            ->order('add_time ASC')->select()->toArray();
+            ->order(isset($where['timeKey']) ? 'time ASC' : 'add_time ASC')->select()->toArray();
     }
 
     /**

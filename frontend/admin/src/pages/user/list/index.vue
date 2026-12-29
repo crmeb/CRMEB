@@ -372,7 +372,7 @@ import { pluginListApi } from '@/api/plugin';
 import { membershipDataListApi } from '@/api/membershipLevel';
 import modalForm from '@/utils/modalForm';
 import { modalSure } from '@/utils/public';
-import exportExcel from '@/utils/newToExcel.js';
+import { exportPagedExcel } from '@/utils/newToExcel.js';
 
 defineOptions({ name: 'user_list' });
 
@@ -873,31 +873,7 @@ async function exportList() {
   excelData.field_key = field_key.value === 'all' ? '' : field_key.value;
   excelData.level = level.value === 'all' ? '' : level.value;
   excelData.group_id = group_id.value === 'all' ? '' : group_id.value;
-  let [th, filekey, data, fileName] = [[], [], [], ''];
-  excelData.page = 1;
-  for (let i = 0; i < excelData.page + 1; i++) {
-    let lebData = await getExcelData(excelData);
-    if (!fileName) fileName = lebData.filename;
-    if (!filekey.length) {
-      filekey = lebData.fileKey;
-    }
-    if (!th.length) th = lebData.header;
-    if (lebData.export.length) {
-      data = data.concat(lebData.export);
-      excelData.page++;
-    } else {
-      exportExcel(th, filekey, fileName, data);
-      return;
-    }
-  }
-}
-
-function getExcelData(excelData) {
-  return new Promise((resolve, reject) => {
-    exportUserList(excelData).then((res) => {
-      resolve(res.data);
-    });
-  });
+  return exportPagedExcel(exportUserList, excelData);
 }
 
 function pageChange() {

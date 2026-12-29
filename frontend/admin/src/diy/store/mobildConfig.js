@@ -531,6 +531,8 @@ export const useMobildConfigStore = defineStore(
           ['marginConfig', '外边距', noMargin ? 0 : 10],
           ['paddingConfig', '内边距', noPadding ? 0 : 10],
         ].forEach(([key, title, val]) => {
+          // 轮播搜索的圆角与内外边距由组件自身配置，和样式面板共用同一套默认值。
+          if (defaultConf.name === 'homeComb' && defaultConf[key]) return;
           if (!defaultConf[key]) {
             defaultConf[key] = { title, min: 0 };
           }

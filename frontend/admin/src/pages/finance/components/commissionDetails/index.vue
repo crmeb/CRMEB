@@ -86,13 +86,9 @@ import { getFlowList } from '@/api/finance';
 defineOptions({ name: 'commissionDetails' });
 
 const props = defineProps({
-  ids: {
-    type: String,
-    default: '',
-  },
-  time: {
-    type: String,
-    default: '',
+  billRange: {
+    type: Object,
+    required: true,
   },
 });
 
@@ -170,9 +166,8 @@ function onchangeTime(e) {
 }
 // 列表
 function getList() {
-  formValidate.value.ids = props.ids;
   loading.value = true;
-  getFlowList(formValidate.value)
+  getFlowList({ ...formValidate.value, bill_range: props.billRange })
     .then(async (res) => {
       let data = res.data;
       tabList.value = data.list;
@@ -185,15 +180,8 @@ function getList() {
     });
 }
 function reset() {
-  formValidate.value = {
-    ids: props.ids,
-    store_id: '',
-    keywork: '',
-    data: '',
-    page: 1,
-    limit: 15,
-  };
-  getList();
+  formValidate.value.keywords = '';
+  searchs();
 }
 // 关闭按钮
 function cancel() {

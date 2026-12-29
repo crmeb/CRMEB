@@ -12,7 +12,7 @@
         :style="
           styleConfig
             ? 'backgroundImage:url(' + imgBgUrl + ')'
-            : `background:linear-gradient(90deg,${headerBgColorLeft} 0%,${headerBgColorRight} 100%)`
+            : `background:${colorGradient(configObj?.headerBgColor)}`
         "
       >
         <div
@@ -68,9 +68,7 @@
               class="bottom"
               :style="{
                 color: toneConfig ? goodsPriceColor : '#fff',
-                background: toneConfig
-                  ? `linear-gradient(90deg,${priceBgColorRight} 0%,${priceBgColorLeft} 100%)`
-                  : themeColor,
+                background: toneConfig ? colorGradient(configObj?.priceBgColor) : themeColor,
               }"
             >
               68880积分
@@ -718,6 +716,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { colorGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 import __asset_points01_0 from '@diy/assets/images/points01.png';
@@ -776,8 +775,6 @@ const bottomConfig = ref(0);
 const prConfig = ref(0);
 const styleConfig = ref(0);
 const imgBgUrl = ref(0);
-const headerBgColorLeft = ref('');
-const headerBgColorRight = ref('');
 const titleConfig = ref(0);
 const imgUrl = ref('');
 const imgColorUrl = ref('');
@@ -796,8 +793,6 @@ const imgRadius = ref(0);
 const toneConfig = ref(0);
 const goodsPriceColor = ref('');
 const goodsPriceColor2 = ref('');
-const priceBgColorLeft = ref('');
-const priceBgColorRight = ref('');
 const bgColor = ref('');
 const bgColor2 = ref('');
 const mTop = ref(0);
@@ -858,8 +853,6 @@ function setConfig(data) {
 
   styleConfig.value = dataClone.styleConfig.tabVal;
   imgBgUrl.value = dataClone.imgBgConfig.url;
-  headerBgColorLeft.value = dataClone.headerBgColor.color[0].item;
-  headerBgColorRight.value = dataClone.headerBgColor.color[1].item;
   titleConfig.value = dataClone.titleConfig.tabVal;
   imgUrl.value = dataClone.imgConfig.url;
   imgColorUrl.value = dataClone.imgConfig2.url;
@@ -884,18 +877,9 @@ function setConfig(data) {
   toneConfig.value = dataClone.toneConfig.tabVal;
   goodsPriceColor.value = dataClone.goodsPriceColor.color[0].item;
   goodsPriceColor2.value = dataClone.goodsPriceColor2.color[0].item;
-  priceBgColorLeft.value = dataClone.priceBgColor.color[0].item;
-  priceBgColorRight.value = dataClone.priceBgColor.color[1].item;
   // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  let bgColorLeft = dataClone.bgColor?.color?.[0]?.item || dataClone.moduleColor.color[0].item;
-  let bgColorRight = dataClone.bgColor?.color?.[1]?.item || dataClone.moduleColor.color[1].item;
-  bgColor.value = `linear-gradient(90deg,${bgColorRight} 0%,${bgColorLeft} 100%)`;
-  // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-  let bgColorLeft2 =
-    dataClone.bgColor2?.color?.[0]?.item || dataClone.bgColor?.color?.[0]?.item || dataClone.moduleColor2.color[0].item;
-  let bgColorRight2 =
-    dataClone.bgColor2?.color?.[1]?.item || dataClone.bgColor?.color?.[1]?.item || dataClone.moduleColor2.color[1].item;
-  bgColor2.value = `linear-gradient(90deg,${bgColorRight2} 0%,${bgColorLeft2} 100%)`;
+  bgColor.value = colorGradient(dataClone.bgColor, 270) || colorGradient(dataClone.moduleColor, 270);
+  bgColor2.value = colorGradient(dataClone.bgColor2, 270) || colorGradient(dataClone.moduleColor2, 270);
   bottomBgColor.value = dataClone.bottomBgColor.color[0].item;
   let fillet = dataClone.fillet.type;
   let filletVal = dataClone.fillet.val;

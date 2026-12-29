@@ -65,7 +65,7 @@ function handleChange() {
   emit('getConfig', configData.value);
 }
 function getLink() {
-  linkaddres.value.modals = true;
+  linkaddres.value.open(configData.value.link);
 }
 function linkUrl(e) {
   configData.value.link = e;

@@ -294,6 +294,15 @@ class UserServices extends BaseService
         }
         [$page, $limit] = $this->getPageValue($is_page);
         $list = $this->dao->getAgentUserList($where_data, $field, $page, $limit);
+        // 提现记录由分销插件管理，未启用时保持空关联。
+        $totals = proxy_event_result(event('DistributionServiceProxy', [
+            'service' => 'DistributionUserServices', 'action' => 'extractTotals', 'args' => [array_column($list, 'uid')],
+        ]), []);
+        foreach ($list as &$item) {
+            $uid = $item['uid'] ?? 0;
+            $item['extract'] = isset($totals[$uid]) ? [$totals[$uid]] : [];
+        }
+        unset($item);
         $count = $this->dao->count($where_data);
         return compact('count', 'list');
     }

@@ -139,7 +139,20 @@ class UserWechatUserDao extends BaseDao
      */
     public function getListByModel(array $where = [], string $field = '', string $order = '', int $page = 0, int $limit = 0): array
     {
-        return $this->searchWhere($where)->field($field)->page($page, $limit)->group($this->alias . '.uid')->order(($order ? $order . ' ,' : '') . $this->alias . '.uid desc')->select()->toArray();
+        $query = $this->searchWhere($where);
+        $sort = ($order ? $order . ',' : '') . 'u.uid desc';
+        if (!$this->canJoinWechatUser()) {
+            return $query->field($field)->order($sort)->page($page, $limit)->select()->toArray();
+        }
+
+        // 按会员分页，取符合筛选条件的最新一条微信记录，避免多条绑定混用不同记录的字段。
+        $matches = $query->field('u.uid, MAX(w.id) AS wechat_id')->group('u.uid')
+            ->order($sort)->page($page, $limit)->buildSql();
+        $wechatTable = app()->make($this->joinModel())->getName();
+        return parent::getModel()->alias('u')
+            ->join($matches . ' matched', 'matched.uid = u.uid')
+            ->leftJoin($wechatTable . ' w', 'w.id = matched.wechat_id')
+            ->field($field)->order($sort)->select()->toArray();
     }
 
     /**

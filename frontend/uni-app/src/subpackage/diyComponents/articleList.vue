@@ -75,6 +75,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, onMounted } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import { getArticleList } from "@/api/api.js";
@@ -186,7 +187,7 @@ const articleItemStyle = computed(() => {
   }
   return {
     "border-radius": borderRadius,
-    background: `linear-gradient(90deg, ${props.dataConfig.bgColor.color[0].item} 0%, ${props.dataConfig.bgColor.color[1].item} 100%)`,
+    background: colorGradient(props.dataConfig.bgColor),
   };
 });
 const titleStyle = computed(() => {

@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { colorGradient } from "./gradient";
 import { ref, computed, watch, nextTick, getCurrentInstance, onMounted, onBeforeUnmount } from "vue";
 import commonWrapper from "./commonWrapper.vue";
 import goodList from "./goodList.vue";
@@ -172,12 +173,9 @@ const configData = computed(() => {
 });
 const decorateColor = computed(() => {
   if (props.dataConfig.toneConfig.tabVal) {
-    let color = props.dataConfig.decorateColor.color;
-    let background = `linear-gradient(90deg, ${color[0].item} 0%, ${color[1].item} 100%)`;
-    if (props.dataConfig.styleConfig.tabVal == 2) {
-      color = props.dataConfig.decorateColor2.color;
-      background = color[0].item;
-    }
+    const background = props.dataConfig.styleConfig.tabVal == 2
+      ? props.dataConfig.decorateColor2.color[0].item
+      : colorGradient(props.dataConfig.decorateColor);
     return {
       background: background,
     };
@@ -190,7 +188,6 @@ const decorateColor = computed(() => {
 const textColor = computed(() => {
   if (props.dataConfig.toneConfig.tabVal) {
     let style = props.dataConfig.styleConfig.tabVal;
-    let bgColor = props.dataConfig.decorateColor.color;
     let background = "";
     let color = "";
     // 样式 0、2 选中文字使用 textColor2，样式 1 使用 textColor，样式 3、4 使用 textColor3 配渐变背景
@@ -205,7 +202,7 @@ const textColor = computed(() => {
           props.dataConfig.textColor3.color[0] &&
           props.dataConfig.textColor3.color[0].item) ||
         "#ffffff";
-      background = `linear-gradient(90deg, ${bgColor[0].item} 0%, ${bgColor[1].item} 100%)`;
+      background = colorGradient(props.dataConfig.decorateColor);
     }
     return {
       color: color,
@@ -239,8 +236,7 @@ const textColor = computed(() => {
 const lineColor = computed(() => {
   let diy = props.dataConfig.toneConfig.tabVal;
   let type = props.dataConfig.styleConfig.tabVal;
-  let color = props.dataConfig.decorateColor.color;
-  let bgColor = `linear-gradient(90deg, ${color[0].item} 0%, ${color[1].item} 100%)`;
+  let bgColor = colorGradient(props.dataConfig.decorateColor);
   if (type == 1) {
     return {
       background: diy

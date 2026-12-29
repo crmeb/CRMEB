@@ -4,7 +4,7 @@
       <div
         class="title"
         :style="{
-          background: `linear-gradient(90deg,${titleColorLeft} 0%,${titleColorRight} 100%)`,
+          background: contentGradient(configObj),
           borderRadius: fillet
             ? valList[0].val + 'px ' + valList[1].val + 'px ' + valList[3].val + 'px ' + valList[2].val + 'px'
             : filletVal + 'px',
@@ -332,6 +332,7 @@ export const getDefaultConfig = (num) => ({
 </script>
 
 <script setup>
+import { contentGradient } from './gradient';
 import { ref } from 'vue';
 import { usePreviewConfig } from './usePreviewConfig';
 
@@ -363,8 +364,6 @@ const link = ref('');
 const txtPosition = ref('');
 const txtStyle = ref('');
 const fontSize = ref(0);
-const titleColorLeft = ref('');
-const titleColorRight = ref('');
 const themeColor = ref('');
 const paddingConfig = ref({
   title: '内边距',
@@ -406,9 +405,6 @@ function setConfig(data) {
     txtStyle.value = data.textStyle.tabList[data.textStyle.tabVal].style;
     themeColor.value = data.themeColor.color[0].item;
     fontSize.value = data.fontSize.val;
-    // 内容区背景优先，未设置时回退组件背景（底部背景），保证历史模板视觉不变
-    titleColorLeft.value = data.bgColor?.color?.[0]?.item || data.moduleColor.color[0].item;
-    titleColorRight.value = data.bgColor?.color?.[1]?.item || data.moduleColor.color[1].item;
     bottomBgColor.value = data.bottomBgColor.color[0].item;
     buttonConfig.value = data.buttonConfig.tabVal;
     buttonTitle.value = data.titleConfigRight.value;
